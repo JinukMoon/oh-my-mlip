@@ -65,4 +65,5 @@ How to read the columns:
 | TECE-OAM-RRA-1.0 | TACE | on-demand-hf | no | not checked | [GitHub](https://github.com/xvzemin/tace){ .md-button .omm-repo } |
 | Prophet-OAME-MBD | Prophet | on-demand-hf | no | unsupported | [GitHub](https://github.com/kairosmaterial/prophet){ .md-button .omm-repo } |
 | MACE-SOYO-OAM | MACE-SOYO | on-demand-hf | no | unsupported | [GitHub](https://github.com/PrincessHakuryu/MACE-SOYO){ .md-button .omm-repo } |
+| DPA-4.1-Air-OAM | DPA41 | on-demand-hf | no | unsupported | [GitHub](https://github.com/deepmodeling/deepmd-kit){ .md-button .omm-repo } |
 <!-- STATUS_TABLE_DETAILED_END -->

@@ -60,6 +60,7 @@ CHK = {
     "DPA4": "DPA-4.0.1-pro-MPtrj", "TACE": "TACE-OAM-L", "EquFlash": "EquFlashV2",
     "Prophet": "Prophet-OAME-MBD",
     "MACE-SOYO": "MACE-SOYO-OAM",
+    "DPA41": "DPA-4.1-Air-OAM",
 }
 
 
