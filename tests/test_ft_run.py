@@ -1182,3 +1182,14 @@ def test_finetune_script_puts_the_env_bin_first_on_path(tmp_path):
     body = ft_run._render_body({"python": str(env / "bin" / "python")}, ["tace-train"], tmp_path)
     assert f'export PATH="{env / "bin"}:$PATH"' in body
     assert body.index("export PATH=") < body.index("exec tace-train")
+
+
+def test_grace_finetune_names_the_upstream_foundation_model(tmp_path):
+    """gracemaker looks the foundation model up by its upstream name, which for the
+    -OAM-L variants differs from the registry key (GRACE-3L-OMAT-large-ft-AM)."""
+    import yaml
+    for version, upstream in (("GRACE-2L-OAM", "GRACE-2L-OAM"), ("GRACE-3L-OAM-L", "GRACE-3L-OMAT-large-ft-AM")):
+        ctx = _ctx(version, tmp_path / version)
+        spec = ft_run.build_grace(ctx)
+        cfg = yaml.safe_load(spec.config_text)
+        assert cfg["potential"]["finetune_foundation_model"] == upstream

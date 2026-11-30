@@ -265,9 +265,14 @@ def test_committed_docs_mark_only_the_candidate_entries_as_candidate():
     passed = {e for e in flagged if e != "tace"}
     rows = [ln.split(" | ") for ln in doc.splitlines() if ln.startswith("| ") and "| candidate |" in ln]
     assert {env_of[r[1]] for r in rows} == passed
+    # the README has one row per framework: "candidate" only when every variant is;
+    # GRACE-2L/3L-OAM-L (tensorpotential 0.6) have not been run on sm120, so GRACE
+    # reads "partly validated" there
+    unchecked = {env_of[r[1]] for r in (ln.split(" | ") for ln in doc.splitlines()
+                 if ln.startswith("| ") and "| not checked |" in ln) if r[1] in env_of}
     readme = (REPO / "README.md").read_text()
     rows = [ln for ln in readme.splitlines() if ln.startswith("| ") and ln.rstrip().endswith("| candidate |")]
-    assert {env_of[r.split(" | ")[0][2:]] for r in rows} == passed
+    assert {env_of[r.split(" | ")[0][2:]] for r in rows} == passed - unchecked
 
 
 def test_mcp_status_agrees_with_the_generated_table():
