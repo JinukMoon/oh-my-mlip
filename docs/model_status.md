@@ -63,4 +63,5 @@ How to read the columns:
 | DPA-4.0.1-pro-MPtrj | DPA4 | on-demand-hf | no | candidate | [GitHub](https://github.com/deepmodeling/deepmd-kit){ .md-button .omm-repo } |
 | TACE-OAM-L | TACE | on-demand-hf | no | not checked | [GitHub](https://github.com/xvzemin/tace){ .md-button .omm-repo } |
 | TECE-OAM-RRA-1.0 | TACE | on-demand-hf | no | not checked | [GitHub](https://github.com/xvzemin/tace){ .md-button .omm-repo } |
+| Prophet-OAME-MBD | Prophet | on-demand-hf | no | unsupported | [GitHub](https://github.com/kairosmaterial/prophet){ .md-button .omm-repo } |
 <!-- STATUS_TABLE_DETAILED_END -->
