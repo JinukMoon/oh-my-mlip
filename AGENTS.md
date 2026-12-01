@@ -58,10 +58,10 @@ command that starts with `sleep` may be blocked). Repeat it until
    pip-into-env builds at the same time: they race on the shared package cache
    and the env prefix, and stack GPU compiles that interfere with each other.
    `install.sh` and `scripts/setup_sweep.py` are serial by design; do not work
-   around that with `&`, `xargs -P` or several shells. Before retrying a failed
-   build, make sure no process from the earlier attempt is still running, and
-   check free disk space first (`DISK_FLOOR_GB` in `oh_my_mlip/hub.py`, 30 GB;
-   `install.sh` refuses to start a build below it).
+   around that with `&`, `xargs -P` or several shells. You do not check
+   processes or disk yourself: `install.sh` refuses a second build of an env,
+   and the sweep and `install.sh` refuse to start a build below `DISK_FLOOR_GB`
+   (30 GB) and record why.
 2. **Done means energy and forces on the GPU.** A model is installed only when
    `scripts/setup_verify.py <model> --json` passes: it computes energy and forces
    and confirms the GPU was used. A zero exit code from `install.sh` is not
@@ -513,17 +513,17 @@ The working directory does not matter:
 
 ### 9.1 Listing what can be installed (installs nothing)
 
-Read `models.json`, or call `oh_my_mlip.list_models()`, and report name,
-framework and whether each model is gated. `docs/model_status.md` is the same list
-for people. Offer the install step, and mention that gated models need the user's
-own Hugging Face login (§5).
+Run `python3 scripts/setup_survey.py --table` and show its table as printed: every
+env with its state, disk need and gated models. Do not read `models.json`
+yourself. Offer the install step, and mention that gated models need the
+user's own Hugging Face login (§5).
 
 ### 9.2 Which targets
 
-- Named models: resolve each through the registry, keep the user's order;
-  `install.sh` accepts several targets.
-- `all`: every framework in `models.json`, one env each.
-- `all except <names>`: `all` minus those; list the exclusions in the plan.
+- Named models: pass them as given (`--targets A,B`); the sweep resolves each
+  through the registry and keeps the user's order.
+- `all`: `--targets all` (every framework in `models.json`, one env each).
+- `all except <names>`: `--targets all --exclude <names>`.
 - Naming the models, one or several, is the approval; `all` and
   `all except <names>` go through the gate in §9.3. Either way, a survey
   showing the disk will not fit, or a gated model without a token, is put to
@@ -645,8 +645,9 @@ Follow `docs/host_requirements.md` "HPC clusters". In short:
   `nohup` launch (§9.4) does not outlive the session: keep this session running
   until the install ends. If it was cut, run the same command again (finished
   envs are skipped; an interrupted env asks for `--rebuild <env>`).
-- After each env, read `envs/<env>/.omm_prefetch.json`: a variant marked
-  `failed` may not load on an offline GPU node. For NequIP, Allegro and MACE-SOYO, run the
+- The sweep's `summary.json` gives each target an `offline_weights` state
+  (from `envs/<env>/.omm_prefetch.json`). A variant marked `failed` there may
+  not load on an offline GPU node; report it as printed. For NequIP, Allegro and MACE-SOYO, run the
   compile command the install printed as the first step of the GPU job.
 
 ## 10. Recipes — from request to plan, approval, run and evidence

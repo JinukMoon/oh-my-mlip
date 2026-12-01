@@ -36,6 +36,7 @@ live in the ledger -- same convention as setup_survey/setup_guardrail).
 Usage:
   python3 scripts/setup_sweep.py --targets MACE,SevenNet,ORB [--structure Cu4.vasp]
   python3 scripts/setup_sweep.py --targets-file roster.json [--structure FILE]
+  python3 scripts/setup_sweep.py --targets all [--exclude UMA,eSEN]
   python3 scripts/setup_sweep.py report --wait [SECONDS] [--ledger PATH]   # blocks until something changes
 
 Maintainer validation only (not for installing models):
@@ -236,6 +237,23 @@ def read_targets_file(path: Path) -> list[str]:
     return out
 
 
+def expand_targets(names: list[str], exclude: list[str], home: Path) -> list[str]:
+    """`all` -> every family in models.json (each verifies its default variant);
+    then drop every name in `exclude` (a family name drops its variants too)."""
+    registry = json.loads((home / "models.json").read_text(encoding="utf-8"))
+    families = [k for k in registry if not k.startswith("_")]
+    out: list[str] = []
+    for name in names:
+        out.extend(families if name.lower() == "all" else [name])
+    if not exclude:
+        return out
+    drop = {e.lower() for e in exclude}
+    for family in families:
+        if family.lower() in drop:
+            drop.update(v.lower() for v in (registry[family].get("versions") or {}))
+    return [n for n in out if n.lower() not in drop]
+
+
 def unique(names: list[str]) -> list[str]:
     seen, out = set(), []
     for name in names:
@@ -314,7 +332,8 @@ def sweep(targets: list[str], home: Path, ledger: Path,
     run_dir = run_dir_for(ledger)
     run_dir.mkdir(parents=True, exist_ok=True)
     append(ledger, {"seq": 0, "phase": "plan", "targets": targets, "at": utc_now(),
-                    "structure": str(structure) if structure else None, "run_dir": str(run_dir)})
+                    "structure": str(structure) if structure else None, "run_dir": str(run_dir),
+                    "home": str(home)})
     token_missing = token_source() == "none"
     seq = 0
 
@@ -1560,6 +1579,25 @@ def target_note(status: str, records: list[dict]) -> tuple[str, str | None]:
     return "", None
 
 
+def _prefetch_state(plan: dict | None, env: str | None, records: list[dict]) -> str | None:
+    """From <env prefix>/.omm_prefetch.json (written by install.sh): whether this
+    target's weights are on disk for a GPU node without internet."""
+    if not plan or not plan.get("home") or not env:
+        return None
+    verdict = next((r.get("verdict") for r in reversed(records) if r.get("verdict")), None) or {}
+    try:
+        data = json.loads((Path(plan["home"]) / "envs" / env / ".omm_prefetch.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    variants = data.get("variants") or {}
+    row = variants.get(verdict.get("version") or "")
+    if row is None and len(variants) == 1:
+        row = next(iter(variants.values()))
+    if not isinstance(row, dict) or "state" not in row:
+        return None
+    return f"{row['state']}: {row.get('detail', '')}".strip()
+
+
 def summarize(ledger: Path, running: list[str] | None = None, done: bool = False) -> dict:
     lines = [json.loads(ln) for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()]
     plan = next((ln for ln in lines if ln.get("phase") == "plan"), None)
@@ -1571,6 +1609,9 @@ def summarize(ledger: Path, running: list[str] | None = None, done: bool = False
         note, log = target_note(status, records)
         env = next((r.get("env") for r in records if r.get("env")), None)
         rows[target] = {"status": status, "env": env, "note": note, "log": log}
+        offline = _prefetch_state(plan, env, records)
+        if offline:
+            rows[target]["offline_weights"] = offline
         counts[status] = counts.get(status, 0) + 1
         if status == "not_attempted":
             pending.append(target)
@@ -1648,7 +1689,8 @@ def report(ledger: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("mode", nargs="?", default="sweep", choices=("sweep", "report"))
-    ap.add_argument("--targets", default="", help="comma-separated model names (families or versions)")
+    ap.add_argument("--targets", default="", help="comma-separated model names (families or versions), or all")
+    ap.add_argument("--exclude", default="", help="comma-separated names to leave out (use with --targets all)")
     ap.add_argument("--targets-file", default=None,
                     help="file of targets: roster JSON {\"variants\": [...]} or a JSON list, or one name per line")
     ap.add_argument("--structure", default=None,
@@ -1714,7 +1756,7 @@ def main() -> int:
         except (OSError, ValueError) as exc:
             print(f"cannot read --targets-file: {exc}", file=sys.stderr)
             return 1
-    targets = unique(targets)
+    targets = unique(expand_targets(targets, [e.strip() for e in args.exclude.split(",") if e.strip()], home))
     if not targets:
         print("no targets given (--targets M1,M2,... or --targets-file FILE)", file=sys.stderr)
         return 1

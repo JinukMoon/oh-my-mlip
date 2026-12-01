@@ -45,7 +45,7 @@ reviewed change to the owner file followed by a rebuild through
 Required inputs (skip any the user already gave):
 
 - **Targets** — one model, several, `all`, or `all except ...`. A bare "set
-  up an MLIP" gets the roster (`oh_my_mlip.list_models()`) and a confirmed
+  up an MLIP" gets the roster (`python3 scripts/setup_survey.py --table`) and a confirmed
   choice.
 - **Adopting** — an existing healthy env may be adopted (`install.sh`
   adopt-or-heal inside the sweep, or `scripts/adopt_env.py <model> <prefix>`

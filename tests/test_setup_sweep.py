@@ -294,6 +294,29 @@ def test_real_runs_record_the_dry_run_plan(tmp_path):
     assert prov["envs"]["alpha"]["dry_run"]["returncode"] == 0
     assert Path(prov["envs"]["alpha"]["dry_run"]["log"]).read_text().strip() == "plan for alpha"
 
+def test_all_and_exclude_expand_from_the_registry(tmp_path):
+    home = _grouped_home(tmp_path)
+    assert driver.expand_targets(["all"], [], home) == ["Alpha", "Beta", "Gated"]
+    assert driver.expand_targets(["all"], ["Gated"], home) == ["Alpha", "Beta"]
+    # a family name in --exclude drops its variants named explicitly too
+    assert driver.expand_targets(["A-1", "Beta"], ["alpha"], home) == ["Beta"]
+
+
+def test_summary_carries_the_offline_weight_state(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    home = _grouped_home(tmp_path)
+    (home / "envs" / "alpha").mkdir(parents=True)
+    (home / "envs" / "alpha" / ".omm_prefetch.json").write_text(json.dumps(
+        {"env": "alpha", "ok": False, "variants": {"A-1": {"state": "ok", "detail": "weights at their registry path"},
+                                                   "A-2": {"state": "failed", "detail": "download: 403"}}}))
+    install = _script(tmp_path / "i.sh", "exit 0")
+    verify = _script(tmp_path / "v.sh", 'echo "{\\"pass\\": true, \\"degraded\\": false, \\"version\\": \\"$1\\"}"')
+    driver.sweep(["A-1", "A-2", "Beta"], home, tmp_path / "l.jsonl", [install], [verify], min_free_gb=0)
+    rows = json.loads((tmp_path / "l" / "summary.json").read_text())["targets"]
+    assert rows["A-1"]["offline_weights"] == "ok: weights at their registry path"
+    assert rows["A-2"]["offline_weights"] == "failed: download: 403"
+    assert "offline_weights" not in rows["Beta"]
+
 def test_targets_file_formats(tmp_path):
     roster = tmp_path / "roster.json"
     roster.write_text(json.dumps({"variants": ["MACE-MPA-0", {"version": "7net-omni"}, {"name": "ORB"}]}))
