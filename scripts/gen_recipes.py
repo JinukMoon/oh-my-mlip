@@ -59,6 +59,7 @@ CHK = {
     "EquiformerV3": "EqV3-OMatMPtrjSalex", "MatRIS": "MatRIS-10M-OAM",
     "DPA4": "DPA-4.0.1-pro-MPtrj", "TACE": "TACE-OAM-L", "EquFlash": "EquFlashV2",
     "Prophet": "Prophet-OAME-MBD",
+    "MACE-SOYO": "MACE-SOYO-OAM",
 }
 
 
