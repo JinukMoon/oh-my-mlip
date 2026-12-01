@@ -41,6 +41,7 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("OH_MY_MLIP_HOME") or Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _campaign_lock as lockmod  # noqa: E402
 
 
 def utc_now() -> str:
@@ -71,10 +72,14 @@ def extxyz_frames(text: str) -> list[str]:
 
 
 def split_dataset(dataset: Path, out: Path, test_frac: float, seed: int) -> dict:
+    if not 0 < test_frac < 1:
+        raise ValueError(f"--test-frac must be between 0 and 1, got {test_frac}")
     frames = extxyz_frames(dataset.read_text(encoding="utf-8"))
+    if len(frames) < 2:
+        raise ValueError(f"{dataset} holds {len(frames)} frame(s); a train/test split needs at least 2")
     order = list(range(len(frames)))
     random.Random(seed).shuffle(order)
-    n_test = max(1, round(len(frames) * test_frac))
+    n_test = min(len(frames) - 1, max(1, round(len(frames) * test_frac)))
     test_idx = sorted(order[:n_test])
     train_idx = sorted(order[n_test:])
     d = out / "split"
@@ -107,13 +112,48 @@ def run_logged(cmd: list[str], log: Path, cwd: Path, timeout: float | None = Non
         try:
             return proc.wait(timeout=timeout), False
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGTERM)
-            try:
-                proc.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
+            stop_group(proc)
             return proc.returncode, True
+
+
+def _group_alive(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    # members that exited but are not yet reaped do not count
+    for d in Path("/proc").glob("[0-9]*"):
+        try:
+            fields = (d / "stat").read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            continue
+        if int(fields[2]) == pgid and fields[0] != "Z":
+            return True
+    return False
+
+
+def stop_group(proc: subprocess.Popen, grace: float = 60.0) -> None:
+    """SIGTERM the whole process group, wait until EVERY member is gone (not only
+    the leader), SIGKILL whatever is left at the grace deadline, reap the child."""
+    pgid = proc.pid
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    deadline = time.monotonic() + grace
+    while time.monotonic() < deadline:
+        proc.poll()
+        if not _group_alive(pgid):
+            break
+        time.sleep(0.5)
+    else:
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    proc.wait()
 
 
 def last_json(log: Path) -> dict | None:
@@ -131,16 +171,14 @@ class Campaign:
         self.out, self.home, self.python = out, home, python
         self.dir = out / ".campaign"
         self.dir.mkdir(parents=True, exist_ok=True)
-        self.state: dict = {"finished": False, "started": utc_now(), "models": {}}
+        self.state: dict = {"finished": False, "started": utc_now(), "driver_pid": os.getpid(), "models": {}}
 
     def save(self) -> None:
         counts: dict[str, int] = {}
         for row in self.state["models"].values():
             counts[row["status"]] = counts.get(row["status"], 0) + 1
         self.state.update(updated=utc_now(), counts=counts)
-        tmp = self.dir / "status.json.tmp"
-        tmp.write_text(json.dumps(self.state, indent=1) + "\n", encoding="utf-8")
-        tmp.replace(self.dir / "status.json")
+        lockmod.write_json_atomic(self.dir / "status.json", self.state)
 
     def evaluate(self, model: str, ckpt: Path | None, tag: str) -> dict:
         cmd = [self.python, str(self.home / "scripts" / "ft_verify.py"), *([str(ckpt)] if ckpt else []),
@@ -190,8 +228,39 @@ class Campaign:
         (self.out / "results.csv").write_text("\n".join(",".join(r) for r in [head] + rows) + "\n", encoding="utf-8")
 
 
+def _alive(pid) -> bool:
+    if not pid:
+        return False
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
+
+
+def row_status(row: dict) -> tuple[str, str]:
+    """ok only when every stage did its part: zero-shot scored, training ended
+    normally or at the budget cap, a checkpoint found, and that checkpoint scored."""
+    train, z, f = row.get("train") or {}, row.get("zero_shot") or {}, row.get("fine_tuned") or {}
+    if not train.get("ckpt"):
+        return "failed", "no checkpoint"
+    if train.get("returncode") not in (0, None) and not train.get("stopped_at_cap"):
+        return "failed", f"ft_run exited {train['returncode']}; see {train.get('log')}"
+    if not f.get("ok"):
+        return "failed", "fine-tuned evaluation: " + str(f.get("reason", ""))[-300:]
+    if not z.get("ok"):
+        return "failed", "zero-shot evaluation: " + str(z.get("reason", ""))[-300:]
+    return "ok", "stopped at the budget cap" if train.get("stopped_at_cap") else ""
+
+
 def final_line(state: dict, out: Path) -> str:
-    return json.dumps({"finished": state.get("finished", False), "counts": state.get("counts", {}),
+    return json.dumps({"finished": state.get("finished", False), "error": state.get("error"),
+                       "counts": state.get("counts", {}),
                        "results": str(out / "results.md") if state.get("finished") else None,
                        "status": str(out / ".campaign" / "status.json")})
 
@@ -219,6 +288,8 @@ def report(out: Path, wait: float | None) -> int:
         print(json.dumps({"finished": False, "started": False, "status": str(status)}))
         return 0
     state = json.loads(status.read_text(encoding="utf-8"))
+    if not state.get("finished") and not _alive(state.get("driver_pid")):
+        state.update(finished=True, error="the campaign driver is no longer running; see .campaign/*.log")
     for name, row in state.get("models", {}).items():
         print(f"  {name:<24} {row['status']}" + (f"  {row.get('note')}" if row.get("note") else ""))
     print(final_line(state, out))
@@ -250,8 +321,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     models = builder_families() if args.models.lower() == "all" else [m.strip() for m in args.models.split(",") if m.strip()]
     out.mkdir(parents=True, exist_ok=True)
+    try:
+        lock = lockmod.acquire(out / ".campaign")
+    except lockmod.Busy:
+        print(json.dumps({"started": False, "error": f"another campaign is running in {out}"}))
+        return 2
+    try:
+        split = split_dataset(dataset, out, args.test_frac, args.split_seed)
+    except ValueError as exc:
+        print(json.dumps({"started": False, "error": str(exc)}))
+        return 2
     camp = Campaign(out)
-    camp.state.update(split=split_dataset(dataset, out, args.test_frac, args.split_seed),
+    camp.state.update(split=split,
                       budget={"epochs": args.epochs, "gpu_hours_cap": args.gpu_hours_cap,
                               "default": "each family's own fine-tune recipe" if not (args.epochs or args.gpu_hours_cap) else None})
     for m in models:
@@ -259,24 +340,24 @@ def main(argv: list[str] | None = None) -> int:
     camp.save()
     print(f"ft_campaign: {len(models)} model(s); poll with: python3 scripts/ft_campaign.py report --out {out} --wait",
           flush=True)
-    for m in models:
-        row = camp.state["models"][m]
-        row["status"] = "running"
-        camp.save()
-        row["zero_shot"] = camp.evaluate(m, None, "zero_shot")
-        row["train"] = camp.finetune(m, args.epochs, args.gpu_hours_cap, args.split_seed)
-        if row["train"]["ckpt"]:
-            row["fine_tuned"] = camp.evaluate(m, Path(row["train"]["ckpt"]), "fine_tuned")
-        ok = bool(row["train"]["ckpt"]) and (row.get("fine_tuned") or {}).get("ok")
-        row["status"] = "ok" if ok else "failed"
-        if not ok:
-            row["note"] = ("no checkpoint" if not row["train"]["ckpt"]
-                           else (row.get("fine_tuned") or {}).get("reason", "")[-300:])
-        camp.save()
-        camp.write_tables()
+    try:
+        for m in models:
+            row = camp.state["models"][m]
+            row["status"] = "running"
+            camp.save()
+            row["zero_shot"] = camp.evaluate(m, None, "zero_shot")
+            row["train"] = camp.finetune(m, args.epochs, args.gpu_hours_cap, args.split_seed)
+            if row["train"]["ckpt"]:
+                row["fine_tuned"] = camp.evaluate(m, Path(row["train"]["ckpt"]), "fine_tuned")
+            row["status"], row["note"] = row_status(row)
+            camp.save()
+            camp.write_tables()
+    except Exception as exc:  # noqa: BLE001 - published as a terminal state, never a silent stop
+        camp.state["error"] = f"{type(exc).__name__}: {exc}"
     camp.state["finished"] = True
     camp.save()
     camp.write_tables()
+    lock.close()
     print(final_line(camp.state, out))
     return 0
 

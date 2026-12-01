@@ -92,3 +92,45 @@ def test_models_selection_and_missing_inputs(tmp_path, capsys):
     camp.quickstart("T", "MACE,ORB", A)
     argv = json.loads((tmp_path / "c" / "argv.json").read_text())
     assert argv[argv.index("--only") + 1] == "MACE,ORB" and "--all-versions" in argv
+
+
+
+def test_stale_jobs_other_settings_and_driver_death(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    out = tmp_path / "camp"
+    (out / "jobs").mkdir(parents=True)
+    (out / "jobs" / "run_catbench_Old-1.sh").write_text("echo old\n")
+    monkeypatch.setattr(cc, "catbench_pin", lambda home=None: "1.1.7")
+    assert cc.main(["--dataset", "T", "--models", "A", "--out", str(out)]) == 2
+    assert "another run" in json.loads(capsys.readouterr().out)["error"]
+    (out / "jobs" / "run_catbench_Old-1.sh").unlink()
+    (out / ".campaign").mkdir(exist_ok=True)
+    (out / ".campaign" / "status.json").write_text(json.dumps(
+        {"dataset": "T", "models_arg": "B", "finished": False, "driver_pid": 999999999, "models": {}}))
+    assert cc.main(["--dataset", "T", "--models", "A", "--out", str(out)]) == 2
+    assert "other settings" in json.loads(capsys.readouterr().out)["error"]
+    assert cc.main(["report", "--out", str(out)]) == 0
+    last = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert last["finished"] is True and "no longer running" in last["error"]
+
+
+def test_failed_jobgen_runs_nothing(tmp_path, monkeypatch):
+    hub = _hub(tmp_path)
+    (hub / "run_examples" / "catbench_quickstart.py").write_text(QUICKSTART + "\nraise SystemExit('fetch failed')\n")
+    camp = cc.Campaign(tmp_path / "c", home=hub)
+    class A:  # noqa: D401
+        catbench_version, calc_num, all_versions, d3 = "1.1.7", 3, False, False
+    assert camp.quickstart("T", "all", A) == []
+    assert camp.state["models"] == {"(jobgen)": {"status": "failed", "note": "fetch failed",
+                                                "log": str(tmp_path / "c" / ".campaign" / "quickstart.log")}}
+
+
+def test_second_campaign_on_the_same_out_is_refused(tmp_path, capsys):
+    import _campaign_lock as lk
+    out = tmp_path / "camp"
+    held = lk.acquire(out / ".campaign")
+    try:
+        assert cc.main(["--dataset", "T", "--models", "A", "--out", str(out), "--catbench-version", "1"]) == 2
+        assert "another campaign" in json.loads(capsys.readouterr().out)["error"]
+    finally:
+        held.close()

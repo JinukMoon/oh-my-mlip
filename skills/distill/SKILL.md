@@ -20,7 +20,7 @@ It does every step:
 Running the same `start` again resumes a stopped run and never starts a second one.
 
 Follow it with `python3 scripts/distill_campaign.py report --work <dir> --wait`,
-repeated until `"finished": true`. Report its `al_status` and `verify` as printed.
+repeated until `"finished": true`. Report its `ok`, `al_status`, `verify` and any `error` as printed.
 
 Never edit the generated loop or its inputs.
 

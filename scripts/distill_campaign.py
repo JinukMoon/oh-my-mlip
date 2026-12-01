@@ -31,6 +31,8 @@ import time
 from pathlib import Path
 
 HOME = Path(os.environ.get("OH_MY_MLIP_HOME") or Path(__file__).resolve().parent.parent)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _campaign_lock as lockmod  # noqa: E402
 LMP = Path(os.environ.get("HOME", "~")).expanduser() / ".cache" / "oh-my-mlip" / "lammps" / "build" / "lmp"
 
 
@@ -53,19 +55,29 @@ def pid_alive(pid: int | None) -> bool:
         return True
 
 
-def chain_script(work: Path, repo: str | None, lmp: Path, home: Path = HOME) -> str:
+def chain_script(work: Path, repo: str | None, lmp: Path, home: Path = HOME, run_id: str = "") -> str:
+    """The detached chain. It ends by publishing .campaign/result.json (atomic
+    rename) with every step's return code, so `report` never has to guess."""
     q = shlex.quote
-    lines = ["set -u", f"cd {q(str(work))}"]
+    lines = ["set -u", f"cd {q(str(work))}", f"RUN_ID={q(run_id)}",
+             "build_rc=null; loop_rc=null; verify_rc=null",
+             "publish() { printf '{\"run_id\": \"%s\", \"build_rc\": %s, \"loop_rc\": %s, \"verify_rc\": %s}\\n' "
+             "\"$RUN_ID\" \"$build_rc\" \"$loop_rc\" \"$verify_rc\" > .campaign/result.json.tmp && "
+             "mv .campaign/result.json.tmp .campaign/result.json; }"]
     if not lmp.exists():
         if repo:
-            lines.append(f"bash {q(str(home / 'scripts' / 'build_lammps_nnmtp.sh'))} --repo {q(repo)} || exit 10")
+            lines.append(f"bash {q(str(home / 'scripts' / 'build_lammps_nnmtp.sh'))} --repo {q(repo)}; build_rc=$?")
         else:
-            lines.append("echo 'no nnmtp LAMMPS binary and no --repo to build it' >&2; exit 10")
-    lines.append("bash run_distill.sh; rc=$?")
+            lines.append("echo 'no nnmtp LAMMPS binary and no --repo to build it' >&2; build_rc=10")
+        lines.append('if [ "$build_rc" != 0 ]; then publish; exit 10; fi')
+    lines.append("bash run_distill.sh; loop_rc=$?")
     lines.append(f"if [ -f acceptance.json ]; then {q(sys.executable)} "
                  f"{q(str(home / 'scripts' / 'distill_verify.py'))} --work {q(str(work))} --json "
-                 f"> .campaign/verify.json; fi")
-    lines.append("exit $rc")
+                 f"> .campaign/verify.json; verify_rc=$?; fi")
+    lines.append("publish")
+    lines.append('if [ "$loop_rc" != 0 ]; then exit "$loop_rc"; fi')
+    lines.append('if [ "$verify_rc" != null ] && [ "$verify_rc" != 0 ]; then exit 20; fi')
+    lines.append("exit 0")
     return "\n".join(lines) + "\n"
 
 
@@ -76,6 +88,11 @@ def start(argv: list[str], home: Path = HOME, lmp: Path = LMP, bootstrap_cmd: li
     known, rest = ap.parse_known_args(argv)
     work = Path(known.work).expanduser().resolve()
     camp = work / ".campaign"
+    try:
+        lock = lockmod.acquire(camp, "start.lock")   # held through bootstrap and launch
+    except lockmod.Busy:
+        print(json.dumps({"started": False, "running": True, "note": "another start is in progress"}))
+        return 0
     state = json.loads(_status_path(work).read_text()) if _status_path(work).exists() else {}
     if pid_alive(state.get("pid")):
         print(json.dumps({"started": False, "running": True, "pid": state["pid"],
@@ -94,14 +111,18 @@ def start(argv: list[str], home: Path = HOME, lmp: Path = LMP, bootstrap_cmd: li
         (camp / "bootstrap.log").write_text(proc.stdout + proc.stderr)
         state["bootstrap"] = {"command": cmd}
     camp.mkdir(parents=True, exist_ok=True)
+    for stale in ("verify.json", "result.json"):   # never report an earlier run's outcome
+        (camp / stale).unlink(missing_ok=True)
+    run_id = time.strftime("%Y%m%dT%H%M%S") + f"-{os.getpid()}"
     script = camp / "chain.sh"
-    script.write_text(chain_script(work, known.repo, lmp, home))
+    script.write_text(chain_script(work, known.repo, lmp, home, run_id))
     with (camp / "chain.log").open("a") as log:
         proc = subprocess.Popen(["bash", str(script)], cwd=str(work), stdout=log, stderr=subprocess.STDOUT,
                                 stdin=subprocess.DEVNULL, start_new_session=True)
-    state.update(pid=proc.pid, started=time.strftime("%Y-%m-%dT%H:%M:%S%z"), chain=str(script),
+    state.update(pid=proc.pid, run_id=run_id, started=time.strftime("%Y-%m-%dT%H:%M:%S%z"), chain=str(script),
                  log=str(camp / "chain.log"), resumed=bool(state.get("pid")))
-    _status_path(work).write_text(json.dumps(state, indent=1) + "\n")
+    lockmod.write_json_atomic(_status_path(work), state)
+    lock.close()
     print(json.dumps({"started": True, "pid": proc.pid, "work": str(work),
                       "poll": f"python3 {home / 'scripts' / 'distill_campaign.py'} report --work {work} --wait"}))
     return 0
@@ -119,8 +140,32 @@ def snapshot(work: Path) -> dict:
             verify = json.loads(vpath.read_text().strip().splitlines()[-1])
         except (json.JSONDecodeError, IndexError):
             verify = {"unreadable": str(vpath)}
-    return {"finished": bool(state) and not running, "running": running, "pid": state.get("pid"),
-            "al_status": al_status, "verify": verify, "log": state.get("log"), "work": str(work)}
+    result = None
+    rpath = work / ".campaign" / "result.json"
+    if rpath.exists():
+        try:
+            result = json.loads(rpath.read_text())
+        except json.JSONDecodeError:
+            result = None
+    if result and result.get("run_id") != state.get("run_id"):
+        result = None
+    finished = bool(state) and not running
+    out = {"finished": finished, "running": running, "pid": state.get("pid"), "run_id": state.get("run_id"),
+           "al_status": al_status, "result": result, "verify": verify if result else None,
+           "log": state.get("log"), "work": str(work)}
+    if finished:
+        if result is None:
+            out["ok"], out["error"] = False, f"the chain ended without publishing its result; see {state.get('log')}"
+        else:
+            out["ok"] = result.get("build_rc") in (None, 0) and result.get("loop_rc") == 0 \
+                and result.get("verify_rc") in (None, 0)
+            if result.get("build_rc") not in (None, 0):
+                out["error"] = f"LAMMPS build failed (rc {result['build_rc']}); see {state.get('log')}"
+            elif result.get("loop_rc") != 0:
+                out["error"] = f"the distillation loop exited {result.get('loop_rc')}; see {state.get('log')}"
+            elif result.get("verify_rc") not in (None, 0):
+                out["error"] = f"distill_verify did not pass (rc {result['verify_rc']})"
+    return out
 
 
 def report(work: Path, wait: float | None) -> int:

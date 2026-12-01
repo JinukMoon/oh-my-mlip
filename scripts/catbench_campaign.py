@@ -32,6 +32,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HOME = Path(os.environ.get("OH_MY_MLIP_HOME") or Path(__file__).resolve().parent.parent)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _campaign_lock as lockmod  # noqa: E402
 OOM_RE = re.compile(r"CUDA out of memory|OutOfMemoryError|CUBLAS_STATUS_ALLOC_FAILED")
 
 
@@ -68,7 +70,8 @@ class Campaign:
         self.runner = runner or ["bash"]
         self.dir = out / ".campaign"
         self.dir.mkdir(parents=True, exist_ok=True)
-        self.state: dict = {"finished": False, "started": utc_now(), "models": {}, "steps": {}}
+        self.state: dict = {"finished": False, "started": utc_now(), "driver_pid": os.getpid(),
+                            "models": {}, "steps": {}}
 
     def save(self) -> None:
         self.state["updated"] = utc_now()
@@ -76,9 +79,7 @@ class Campaign:
         for row in self.state["models"].values():
             counts[row["status"]] = counts.get(row["status"], 0) + 1
         self.state["counts"] = counts
-        tmp = self.dir / "status.json.tmp"
-        tmp.write_text(json.dumps(self.state, indent=1) + "\n", encoding="utf-8")
-        tmp.replace(self.dir / "status.json")
+        lockmod.write_json_atomic(self.dir / "status.json", self.state)
 
     def run(self, cmd: list[str], log_name: str, cwd: Path | None = None) -> tuple[int, Path]:
         log = self.dir / log_name
@@ -98,12 +99,14 @@ class Campaign:
             cmd.append("--d3")
         rc, log = self.run(cmd, "quickstart.log")
         self.state["steps"]["jobgen"] = {"returncode": rc, "log": str(log), "command": cmd}
+        if rc != 0:   # never run jobs that this invocation did not write
+            self.state["models"]["(jobgen)"] = {"status": "failed", "note": _tail(log), "log": str(log)}
+            self.save()
+            return []
         jobs = sorted((self.out / "jobs").glob("run_catbench_*.sh"))
         names = [j.name[len("run_catbench_"):-3] for j in jobs]
         for name in names:
             self.state["models"].setdefault(name, {"status": "not_attempted", "note": "", "log": None})
-        if rc != 0 and not names:
-            self.state["models"]["(jobgen)"] = {"status": "failed", "note": _tail(log), "log": str(log)}
         self.save()
         return names
 
@@ -173,8 +176,27 @@ def _tail(log: Path) -> str:
     return lines[-1][:300] if lines else ""
 
 
+def _alive(pid) -> bool:
+    if not pid:
+        return False
+    try:
+        os.kill(int(pid), 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return True
+
+
+SETTINGS = ("dataset", "models_arg", "d3", "catbench_version", "calc_num", "all_versions")
+
+
 def final_line(state: dict, out: Path) -> str:
-    return json.dumps({"finished": state.get("finished", False), "counts": state.get("counts", {}),
+    return json.dumps({"finished": state.get("finished", False), "error": state.get("error"),
+                       "counts": state.get("counts", {}),
                        "mae_table": (state.get("steps", {}).get("report") or {}).get("mae_table"),
                        "status": str(out / ".campaign" / "status.json")})
 
@@ -208,6 +230,8 @@ def print_report(out: Path) -> int:
         print(json.dumps({"finished": False, "started": False, "status": str(path)}))
         return 0
     state = json.loads(path.read_text(encoding="utf-8"))
+    if not state.get("finished") and not _alive(state.get("driver_pid")):
+        state.update(finished=True, error="the campaign driver is no longer running; see .campaign/*.log")
     print(f"catbench_campaign -- {out}")
     for name, row in state.get("models", {}).items():
         print(f"  {name:<28} {row['status']}" + (f"  {row['note']}" if row.get("note") else ""))
@@ -253,17 +277,38 @@ def main(argv: list[str] | None = None) -> int:
         print("no --catbench-version and no CATBENCH_PIN in install.sh", file=sys.stderr)
         return 2
     out.mkdir(parents=True, exist_ok=True)
+    try:
+        lock = lockmod.acquire(out / ".campaign")
+    except lockmod.Busy:
+        print(json.dumps({"started": False, "error": f"another campaign is running in {out}"}))
+        return 2
+    settings = {"dataset": args.dataset, "models_arg": models, "d3": args.d3, "catbench_version":
+                args.catbench_version, "calc_num": args.calc_num, "all_versions": args.all_versions}
+    old = out / ".campaign" / "status.json"
+    if old.exists():
+        prev = json.loads(old.read_text(encoding="utf-8"))
+        if any(prev.get(k) != v for k, v in settings.items()):
+            print(json.dumps({"started": False, "error": f"{out} holds a campaign with other settings; use a new --out",
+                              "previous": {k: prev.get(k) for k in SETTINGS}}))
+            return 2
+    elif (out / "jobs").is_dir() and any((out / "jobs").glob("run_catbench_*.sh")):
+        print(json.dumps({"started": False, "error": f"{out}/jobs holds jobs from another run; use a new --out"}))
+        return 2
     camp = Campaign(out, runner=args.runner.split() if args.runner else None)
-    tag = stage_dataset(args.dataset, out)
-    camp.state.update(dataset=args.dataset, tag=tag, models_arg=models, d3=args.d3,
-                      catbench_version=args.catbench_version, calc_num=args.calc_num, all_versions=args.all_versions)
-    print(f"catbench_campaign: {out}; poll with: python3 scripts/catbench_campaign.py report --out {out} --wait",
-          flush=True)
-    names = camp.quickstart(tag, models, args)
-    camp.run_models(names, tag, args)
-    camp.report(args)
+    camp.state.update(settings)
+    try:
+        tag = stage_dataset(args.dataset, out)
+        camp.state["tag"] = tag
+        print(f"catbench_campaign: {out}; poll with: python3 scripts/catbench_campaign.py report --out {out} --wait",
+              flush=True)
+        names = camp.quickstart(tag, models, args)
+        camp.run_models(names, tag, args)
+        camp.report(args)
+    except Exception as exc:  # noqa: BLE001 - published as a terminal state, never a silent stop
+        camp.state["error"] = f"{type(exc).__name__}: {exc}"
     camp.state["finished"] = True
     camp.save()
+    lock.close()
     print(final_line(camp.state, out))
     return 0
 

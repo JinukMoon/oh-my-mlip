@@ -53,6 +53,7 @@ def test_start_bootstraps_runs_the_loop_and_verifies(tmp_path, capsys):
     assert "--teacher MACE-MPA-0" in (work / "argv.txt").read_text() and "--target-ps 5" in (work / "argv.txt").read_text()
     snap = _wait_done(work)
     assert snap["al_status"] == "done: target reached" and snap["verify"] == {"pass": True}
+    assert snap["ok"] is True and snap["result"]["loop_rc"] == 0 and snap["result"]["verify_rc"] == 0
     # a second start resumes without bootstrapping again
     (work / "argv.txt").unlink()
     assert dc.start(["--work", str(work)], home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)]) == 0
@@ -71,7 +72,7 @@ def test_running_chain_is_not_started_twice(tmp_path, capsys):
 
 def test_missing_lmp_builds_first_or_stops(tmp_path):
     script = dc.chain_script(tmp_path, "/engine", tmp_path / "nope", home=Path("/hub"))
-    assert "build_lammps_nnmtp.sh --repo /engine || exit 10" in script
+    assert "build_lammps_nnmtp.sh --repo /engine; build_rc=$?" in script and "publish; exit 10" in script
     assert "no --repo to build it" in dc.chain_script(tmp_path, None, tmp_path / "nope", home=Path("/hub"))
     assert "build_lammps" not in dc.chain_script(tmp_path, "/e", Path(__file__), home=Path("/hub"))
 
@@ -95,3 +96,27 @@ def test_bootstrap_failure_is_one_json_line(tmp_path, capsys):
     rc = dc.start(["--work", str(tmp_path / "w")], bootstrap_cmd=[sys.executable, str(bad)])
     out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
     assert rc == 2 and out["step"] == "bootstrap" and "4 species" in out["error"]
+
+
+
+def test_failed_build_and_stale_verify_are_reported_honestly(tmp_path, capsys):
+    hub, boot, _lmp = _hub(tmp_path)
+    work = tmp_path / "work"
+    (work / ".campaign").mkdir(parents=True)
+    (work / ".campaign" / "verify.json").write_text('{"pass": true}\n')   # left by an earlier run
+    dc.start(["--teacher", "T", "--structure", "s", "--work", str(work)], home=hub, lmp=tmp_path / "missing-lmp",
+             bootstrap_cmd=[sys.executable, str(boot)])
+    snap = _wait_done(work)
+    assert snap["ok"] is False and "no --repo" not in snap["error"] and "build failed (rc 10)" in snap["error"]
+    assert snap["verify"] is None and not (work / ".campaign" / "verify.json").exists()
+
+
+def test_concurrent_start_is_refused_by_the_lock(tmp_path, capsys):
+    import _campaign_lock as lk
+    work = tmp_path / "w"
+    held = lk.acquire(work / ".campaign", "start.lock")
+    try:
+        assert dc.start(["--work", str(work)]) == 0
+        assert json.loads(capsys.readouterr().out)["note"] == "another start is in progress"
+    finally:
+        held.close()

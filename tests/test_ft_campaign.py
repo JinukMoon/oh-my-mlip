@@ -86,3 +86,52 @@ def test_report_and_inputs(tmp_path, capsys):
     assert fc.main(["report", "--out", str(tmp_path / "x"), "--wait", "0.1"]) == 0
     assert json.loads(capsys.readouterr().out)["started"] is False
     assert fc.main(["--out", str(tmp_path / "y"), "--dataset", str(tmp_path / "d.traj"), "--models", "A"]) == 2
+
+
+
+def test_bad_splits_are_refused(tmp_path, capsys):
+    import pytest
+    one = tmp_path / "one.extxyz"
+    one.write_text(_frames(1))
+    with pytest.raises(ValueError):
+        fc.split_dataset(one, tmp_path / "a", 0.1, 0)
+    many = tmp_path / "many.extxyz"
+    many.write_text(_frames(4))
+    for frac in (0, 1, -0.2, 1.5):
+        with pytest.raises(ValueError):
+            fc.split_dataset(many, tmp_path / "b", frac, 0)
+    assert fc.split_dataset(many, tmp_path / "c", 0.99, 0)["n_train"] == 1
+    assert fc.main(["--dataset", str(one), "--models", "A", "--out", str(tmp_path / "o")]) == 2
+    assert "at least 2" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_row_status_needs_every_stage():
+    good = {"zero_shot": {"ok": True}, "train": {"ckpt": "c", "returncode": 0}, "fine_tuned": {"ok": True}}
+    assert fc.row_status(good) == ("ok", "")
+    assert fc.row_status({**good, "zero_shot": {"ok": False, "reason": "x"}})[0] == "failed"
+    assert fc.row_status({**good, "train": {"ckpt": "c", "returncode": 1}})[0] == "failed"
+    assert fc.row_status({**good, "train": {"ckpt": "c", "returncode": -15, "stopped_at_cap": True}}) == \
+        ("ok", "stopped at the budget cap")
+
+
+def test_stop_group_waits_for_descendants(tmp_path):
+    import subprocess
+    import time
+    marker = tmp_path / "child.pid"
+    # the leader exits on SIGTERM, a descendant ignores SIGTERM
+    proc = subprocess.Popen(["bash", "-c", f"(trap '' TERM; echo $BASHPID > {marker}; sleep 60) & wait"],
+                            start_new_session=True)
+    deadline = time.monotonic() + 5
+    while not marker.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    child = int(marker.read_text())
+    fc.stop_group(proc, grace=1.0)
+    time.sleep(0.2)
+    assert not fc._group_alive(proc.pid)
+    import os
+    try:
+        os.kill(child, 0)
+        alive = fc._alive(child)
+    except ProcessLookupError:
+        alive = False
+    assert not alive
