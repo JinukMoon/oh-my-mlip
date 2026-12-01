@@ -5,18 +5,18 @@ A recipe turns a natural-language request ("benchmark my adsorption data",
 into a scoped plan, an explicit approval, an execution made of rerunnable
 user files, and a verification record. One recipe per workflow; the same
 text serves Claude Code (reached through `skills/<name>/SKILL.md`), Codex
-(reached through `AGENTS.md §10`), and a human reading it directly.
+(reached through `docs/agent/recipes.md §10`), and a human reading it directly.
 
 These are workflow protocols. `docs/recipes.md` is a different, GENERATED
 file (the per-env environment-recipe listing) — do not confuse the two.
 
 | Request kind | Recipe | Mechanics it layers on |
 |---|---|---|
-| install / set up one, several or all model envs | `recipes/setup.md` | `AGENTS.md §9` (with §5, §6, §8) |
-| single-point energy/forces or relaxation | `recipes/run.md` | `AGENTS.md §3A` (with §4) |
-| catbench adsorption benchmark | `recipes/catbench.md` | `AGENTS.md §3B` |
-| fine-tune from a foundation checkpoint | `recipes/finetune.md` | `AGENTS.md §3C` |
-| distill a teacher into a LAMMPS student | `recipes/distill.md` | `AGENTS.md §3D` |
+| install / set up one, several or all model envs | `recipes/setup.md` | `docs/agent/install.md §9` (with §5, §6, §8) |
+| single-point energy/forces or relaxation | `recipes/run.md` | `docs/agent/workflows.md §3A` (with §4) |
+| catbench adsorption benchmark | `recipes/catbench.md` | `docs/agent/workflows.md §3B` |
+| fine-tune from a foundation checkpoint | `recipes/finetune.md` | `docs/agent/workflows.md §3C` |
+| distill a teacher into a LAMMPS student | `recipes/distill.md` | `docs/agent/workflows.md §3D` |
 
 ## Reading rule — on demand, one recipe at a time
 
@@ -64,7 +64,7 @@ Consequences the recipes enforce:
    different flag — is a reviewed change to the owner file, followed by a
    rebuild through the same chain. Nothing is installed, upgraded or edited
    inside an env by hand to make a verdict pass. The one listed exception is
-   the `pypi.nvidia.com` recovery in `AGENTS.md §8`, owned by
+   the `pypi.nvidia.com` recovery in `docs/agent/recovery.md §8`, owned by
    `scripts/install_nvidia_wheels.py`: it installs the exact `nvidia-*` pins
    torch declares, from pypi.org instead of an unreachable host, and then
    `install.sh` finishes the build as usual.
@@ -101,7 +101,7 @@ it never substitutes.
    hidden alternative path.
 3. **Approve** — present the plan and wait for an explicit approval; use the
    host's interactive question UI when it has one. Approval covers the
-   disclosed scope only. One exception, stated in `AGENTS.md §9.2`:
+   disclosed scope only. One exception, stated in `docs/agent/install.md §9.2`:
    installing models the user named is approved by the naming.
 4. **Execute** — run the approved commands. Every executed action exists
    first as a file the user can rerun without the agent (`.sh`, `.py`,

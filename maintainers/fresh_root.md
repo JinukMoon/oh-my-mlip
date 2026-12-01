@@ -125,7 +125,7 @@ Two kinds of evidence are labelled separately in the report and never
 merged: a verdict from an adopted env proves the model runs here; only a
 verdict from the fresh-install root proves the recipe builds from scratch.
 Historical verdicts from another host or campaign are claims, not evidence
-(`AGENTS.md` header constraint 7).
+(`docs/agent/basics.md` header constraint 7).
 
 ## Planned helpers (as it stood)
 

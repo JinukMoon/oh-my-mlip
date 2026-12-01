@@ -281,7 +281,7 @@ def test_more_than_4_species_is_refused_actionably(tmp_path, fake_d):
     assert "v1" in msg
     assert "4" in msg
     # refusal happens before ANYTHING is written -- not even the work dir
-    # or its bootstrap.log (AGENTS.md §3D: species is validated before
+    # or its bootstrap.log (docs/agent/workflows.md §3D: species is validated before
     # distill_bootstrap.py creates anything on disk).
     assert not work.exists()
     assert not (work / "bootstrap.log").exists()

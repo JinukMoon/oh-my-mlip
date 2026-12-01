@@ -159,7 +159,7 @@ workflow only extends that workflow's recipe and tests.
 |---|---|---|
 | Scripts | `scripts/<tool>.py` (or `run_examples/`) | every action the workflow executes, as a file a user can rerun without an agent |
 | Recipe | `recipes/<tool>.md` | the agent procedure: inputs to ask for, the plan, approval, the commands, and the evidence that counts as done |
-| Agent section | `AGENTS.md` §3 (a new request kind) and the §10 recipe map | when this workflow applies and which recipe it follows |
+| Agent section | `docs/agent/workflows.md` §3 (a new request kind) and the §10 recipe map | when this workflow applies and which recipe it follows |
 | Skill | `skills/<tool>/SKILL.md` | the trigger description and a pointer to its `AGENTS.md` section and recipe; no procedure of its own |
 | How-to page | `docs/howto/<tool>.md`, plus a `mkdocs.yml` nav entry | the user's view: what to ask, what to prepare, what it asks, what you get, and a "Run it yourself" block |
 | Tests | `tests/test_<tool>*.py` | GPU-free tests of the scripts, run in CI |
@@ -195,7 +195,7 @@ Registering a new skill with the Claude Code plugin:
 2. run `python3 scripts/plugin_version.py --bump` (any change under
    `skills/` or to `AGENTS.md` needs a new plugin version, or installed
    plugins never receive it; `tests/test_plugin_manifest.py` enforces this);
-3. add the `AGENTS.md` §3 section the skill points to, and the how-to page
+3. add the `docs/agent/workflows.md` §3 section the skill points to, and the how-to page
    to the docs navigation.
 
 A tool PR carries GPU-free tests that pass in CI and, if it runs models, a

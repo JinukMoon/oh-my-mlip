@@ -674,7 +674,7 @@ def read_structure(path: Path):
 
     Runs BEFORE the work dir (and bootstrap.log) is created: a structure
     with too many distinct elements must be refused with nothing written to
-    disk, not after a work dir and log file already exist (AGENTS.md §3D).
+    disk, not after a work dir and log file already exist (docs/agent/workflows.md §3D).
 
     First-seen element order is used for `specorder` (and therefore
     `species`/`masses`) so the mapping is deterministic for a given file.

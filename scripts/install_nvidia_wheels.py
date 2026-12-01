@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""install_nvidia_wheels.py — the pypi.nvidia.com recovery of AGENTS.md §8, as one command.
+"""install_nvidia_wheels.py — the pypi.nvidia.com recovery of docs/agent/recovery.md §8, as one command.
 
 torch `+cuNNN` envs pull their `nvidia-*` wheels through pypi.nvidia.com; when
 that host is unreachable every torch env fails in the pip step, although the

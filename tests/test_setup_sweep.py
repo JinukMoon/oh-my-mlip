@@ -317,6 +317,84 @@ def test_summary_carries_the_offline_weight_state(tmp_path, monkeypatch):
     assert rows["A-2"]["offline_weights"] == "failed: download: 403"
     assert "offline_weights" not in rows["Beta"]
 
+def test_targets_accept_commas_spaces_and_repeats(tmp_path, monkeypatch, capsys):
+    import sys as _sys
+    from collections import namedtuple
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    (tmp_path / "hub").mkdir()
+    home = _grouped_home(tmp_path / "hub")
+    install, verify, calls = _recording_scripts(tmp_path)
+    monkeypatch.setenv("OH_MY_MLIP_HOME", str(home))
+    usage = namedtuple("usage", "total used free")
+    monkeypatch.setattr(driver.shutil, "disk_usage", lambda _p: usage(10**15, 0, 10**15))
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "--targets", "A-1", "Beta", "--targets", "A-2,Gated",
+                                       "--exclude", "Gated", "--install-cmd", install, "--verify-cmd", verify])
+    assert driver.main() == 0
+    final = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert final["counts"] == {"verified": 3}
+    assert [ln.split()[1] for ln in calls.read_text().splitlines() if ln.startswith("verify")] == ["A-1", "A-2", "Beta"]
+
+
+def test_unknown_names_and_usage_errors_fail_fast_as_json(tmp_path, monkeypatch, capsys):
+    import sys as _sys
+    import pytest
+    (tmp_path / "hub").mkdir()
+    home = _grouped_home(tmp_path / "hub")
+    monkeypatch.setenv("OH_MY_MLIP_HOME", str(home))
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "start", "--targets", "A-1", "Nope"])
+    assert driver.main() == 2
+    out = json.loads(capsys.readouterr().out.strip())
+    assert out["started"] is False and out["unknown"] == ["Nope"]
+    assert not list((home / ".sweep").glob("*.jsonl")) if (home / ".sweep").exists() else True
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "start", "--bogus"])
+    with pytest.raises(SystemExit) as exc:
+        driver.main()
+    assert exc.value.code == 2
+    assert "unrecognized arguments" in json.loads(capsys.readouterr().out.strip())["error"]
+
+
+def test_start_detaches_and_returns_once_the_ledger_exists(tmp_path, monkeypatch, capsys):
+    import sys as _sys
+    import time as _time
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    (tmp_path / "hub").mkdir()
+    home = _grouped_home(tmp_path / "hub")
+    install = _script(tmp_path / "slow_install.sh", "sleep 1")
+    verify = _script(tmp_path / "v.sh", 'echo \'{"pass": true, "degraded": false}\'')
+    monkeypatch.setenv("OH_MY_MLIP_HOME", str(home))
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "start", "--targets", "A-1",
+                                       "--install-cmd", install, "--verify-cmd", verify])
+    t0 = _time.monotonic()
+    assert driver.main() == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["started"] is True and Path(out["ledger"]).exists() and _time.monotonic() - t0 < 30
+    assert out["poll"].endswith("report --wait")
+    last = json.loads((home / ".sweep" / "last_start.json").read_text())
+    assert last["ledger"] == out["ledger"]
+    deadline = _time.monotonic() + 60
+    summary = Path(out["run_dir"]) / "summary.json"
+    while _time.monotonic() < deadline and not (summary.exists() and json.loads(summary.read_text())["finished"]):
+        _time.sleep(0.2)
+    assert json.loads(summary.read_text())["finished"] is True
+    assert (Path(out["run_dir"]) / "sweep.out").exists()
+
+
+def test_report_without_a_ledger_explains_itself(tmp_path, monkeypatch, capsys):
+    import sys as _sys
+    home = tmp_path
+    (home / "models.json").write_text("{}")
+    (home / ".sweep").mkdir()
+    out = home / ".sweep" / "x.out"
+    out.write_text("Traceback ...\nValueError: boom\n")
+    (home / ".sweep" / "last_start.json").write_text(json.dumps({"pid": 1, "out": str(out)}))
+    monkeypatch.setenv("OH_MY_MLIP_HOME", str(home))
+    monkeypatch.setattr(driver, "running_sweeps", lambda proc_root=None: [])
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "report"])
+    assert driver.main() == 0
+    info = json.loads(capsys.readouterr().out.strip())
+    assert info["started"] is False and info["running_pids"] == []
+    assert info["last_start_output_tail"][-1] == "ValueError: boom" and "start --targets" in info["note"]
+
 def test_targets_file_formats(tmp_path):
     roster = tmp_path / "roster.json"
     roster.write_text(json.dumps({"variants": ["MACE-MPA-0", {"version": "7net-omni"}, {"name": "ORB"}]}))

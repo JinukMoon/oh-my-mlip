@@ -4,20 +4,18 @@ description: Fine-tune an oh-my-mlip model on your own dataset from a foundation
 argument-hint: "<model> --dataset PATH [--out DIR] [--epochs N] [--emit-only] [--slurm]"
 ---
 
-The hub is `$OH_MY_MLIP_HOME` (default `~/.oh-my-mlip`); if neither exists,
-clone it there first (`$OH_MY_MLIP_HOME/AGENTS.md §9.0`). Read the AGENTS.md
-and run the scripts of that clone, never the copy inside the plugin directory.
+Every command runs from the hub: `cd "$OH_MY_MLIP_HOME" && source env.sh && <command>`.
 
-Defer entirely to `AGENTS.md §3C` (fine-tune a model on your own dataset).
+1. Your only judgment here is the data. Convert the user's raw data with
+   `python3 scripts/ft_dataset.py <input> ...`, choosing the energy and force keys
+   the data uses.
+2. `python3 scripts/ft_run.py <Model> --dataset <file> [--out DIR] [--epochs N]`.
+   It applies the framework's own default recipe. Use `--epochs` only when the
+   user gives a budget.
+3. `python3 scripts/ft_verify.py <ckpt> --model <Model> --json`. Report its JSON as printed.
 
-Read `AGENTS.md §3C` now. Do not reproduce its content here; follow it verbatim.
-Key entry points: `scripts/ft_dataset.py` (canonical dataset converter),
-`scripts/ft_run.py <model> --dataset <path>` (resolves `models.json`'s
-`finetune` block and materializes the run), `scripts/ft_verify.py <ckpt>
---model <M> --json` (the checkpoint-loads-and-computes oracle).
+Never write a trainer config or a training loop yourself.
 
-If the model's env is not yet materialized, run `/oh-my-mlip:setup <model>` first.
-
-Whole-job requests (interview, scoped plan, approval, execution, evidence)
-follow the shared recipe `recipes/finetune.md` — read it after the section
-above; it says which helpers exist today and which are still planned.
+Read further only if needed:
+- per-framework settings and families without a builder: `docs/agent/workflows.md §3C`;
+- a whole job: `recipes/finetune.md`.

@@ -16,7 +16,7 @@ upstream changes its documented fine-tuning procedure, edit THIS file — never
 a generated doc.
 
 Field guide (one row per family; per-variant divergences live in
-`models.json`'s `finetune.variant_args`, not here — see AGENTS.md §3C):
+`models.json`'s `finetune.variant_args`, not here — see docs/agent/workflows.md §3C):
 
   status                  'documented' | 'code-excavation-needed' | 'not-supported'
                            (what upstream documents; NOT a claim that a run on

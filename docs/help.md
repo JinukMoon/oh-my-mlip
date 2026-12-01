@@ -10,7 +10,7 @@ setup_verify failed for NequIP-OAM-L. Find out why and fix it.
 Which oh-my-mlip envs are installed, how much disk do they use, and which can I remove?
 ```
 
-Your agent follows the recovery rules in `AGENTS.md` (§8): it retries a
+Your agent follows the recovery rules in `docs/agent/recovery.md` (§8): it retries a
 recoverable error with a different strategy, stops after repeated failures, and
 tells you what it needs from you.
 

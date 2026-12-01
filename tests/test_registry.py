@@ -531,7 +531,7 @@ def test_worker_missing_env_raises_actionable_message(monkeypatch, tmp_path):
         w.start()
     msg = str(ei.value)
     assert "not materialized" in msg
-    assert "scripts/setup_sweep.py\" --targets MACE" in msg   # the one install command
+    assert "scripts/setup_sweep.py\" start --targets MACE" in msg   # the one install command
     assert "install.sh" not in msg
 
 

@@ -1,6 +1,6 @@
 # Recipe: distill a teacher into a LAMMPS NN-MTP student (active learning)
 
-Mechanics live in `AGENTS.md §3D` (the three bootstrap files,
+Mechanics live in `docs/agent/workflows.md §3D` (the three bootstrap files,
 `run_distill.sh`, stop conditions, the species bound). The engine is
 `onthefly-distill`, a separate GPL-2.0 repository that is invoked, never
 absorbed; its README sections 8 (configuration reference) and 9

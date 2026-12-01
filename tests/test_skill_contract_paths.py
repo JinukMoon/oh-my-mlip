@@ -107,9 +107,10 @@ def test_every_agents_section_the_skills_and_recipes_cite_exists():
     import re
     from pathlib import Path
     repo = Path(__file__).resolve().parents[1]
-    headings = [l for l in (repo / "AGENTS.md").read_text(encoding="utf-8").splitlines() if l.startswith("#")]
+    def headings_of(rel: str) -> list[str]:
+        return [l for l in (repo / rel).read_text(encoding="utf-8").splitlines() if l.startswith("#")]
 
-    def exists(ref: str) -> bool:
+    def exists(ref: str, headings: list[str]) -> bool:
         m = re.fullmatch(r"(\d+)([A-Z])?(?:\.(\d+))?", ref)
         top, letter, sub = m.groups()
         if letter:
@@ -118,12 +119,15 @@ def test_every_agents_section_the_skills_and_recipes_cite_exists():
             return any(h.startswith(f"### {top}.{sub} ") for h in headings)
         return any(h.startswith(f"## {top}.") for h in headings)
 
-    files = list((repo / "skills").glob("*/SKILL.md")) + list((repo / "recipes").glob("*.md"))
+    files = (list((repo / "skills").glob("*/SKILL.md")) + list((repo / "recipes").glob("*.md"))
+             + list((repo / "docs" / "agent").glob("*.md")) + [repo / "AGENTS.md"])
     missing = []
     for f in files:
-        for ref in re.findall(r"AGENTS\.md`? ?§ ?(\d+[A-Z]?(?:\.\d+)?)", f.read_text(encoding="utf-8")):
-            if not exists(ref):
-                missing.append((f.relative_to(repo).as_posix(), ref))
+        text = f.read_text(encoding="utf-8")
+        assert not re.search(r"AGENTS\.md`? ?§", text), f"{f}: AGENTS.md has no numbered sections any more"
+        for rel, ref in re.findall(r"(docs/agent/[a-z]+\.md)`?,? ?§ ?(\d+[A-Z]?(?:\.\d+)?)", text):
+            if not (repo / rel).is_file() or not exists(ref, headings_of(rel)):
+                missing.append((f.relative_to(repo).as_posix(), rel, ref))
     assert not missing, missing
 
 

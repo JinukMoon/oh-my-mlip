@@ -1,6 +1,6 @@
 # Recipe: fine-tune a registered model on your own data
 
-Mechanics live in `AGENTS.md §3C` (convert → `ft_run` → `ft_verify`, exit
+Mechanics live in `docs/agent/workflows.md §3C` (convert → `ft_run` → `ft_verify`, exit
 codes, licence notice) and `docs/finetune.md` (generated per-framework
 audit: upstream command, dataset format, per-variant status matrix). This
 recipe adds the job protocol from `recipes/README.md`, the executable
@@ -76,7 +76,7 @@ section of `docs/finetune.md`, then classify:
 | status `not-supported` | `unsupported` with the citation from `models.json` or the audit file; without any citation the state is `failed(uncited_unsupported)` |
 | status `documented`, `runnable_as_installed: true`, family not in `BUILDERS` | `failed(no_builder)` — `ft_run.py` exits 4 before writing anything; listed in the plan as such, not attempted, and never `unsupported` (the gap is this hub's, not upstream's) |
 | `gated: true` and no token reachable | `access-blocked` until the licence is accepted and a token is available |
-| `finetune.licence` set (the licence-gated checkpoints of `AGENTS.md §3C` item 4) | trains anyway; the licence name and URL that `ft_run.py` prints are relayed to the user, and a derivative checkpoint inherits those terms |
+| `finetune.licence` set (the licence-gated checkpoints of `docs/agent/workflows.md §3C` item 4) | trains anyway; the licence name and URL that `ft_run.py` prints are relayed to the user, and a derivative checkpoint inherits those terms |
 
 `PLAN.md` records the required set as an explicit variant list, and the
 excluded variants each with their citation. Only the current `models.json`

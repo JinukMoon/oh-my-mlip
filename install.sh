@@ -69,7 +69,7 @@ case "$OMM_REAL_HOME/" in
     echo "[stop] $OH_MY_MLIP_HOME is the copy of oh-my-mlip inside the agent's plugin cache, not a hub:" >&2
     echo "       it is replaced on every plugin update, and envs built there are lost." >&2
     echo "       Use your own clone: export OH_MY_MLIP_HOME=<clone> (default ~/.oh-my-mlip; clone" >&2
-    echo "       https://github.com/JinukMoon/oh-my-mlip.git there if it does not exist). AGENTS.md §9.0." >&2
+    echo "       https://github.com/JinukMoon/oh-my-mlip.git there if it does not exist). docs/agent/install.md §9.0." >&2
     exit 2 ;;
 esac
 ENVS_DIR="$OH_MY_MLIP_HOME/envs"
@@ -274,7 +274,7 @@ warn_driver_skew() {
     echo "  WARNING driver skew for '$env_name': recipe torch is +$cu (needs CUDA ${env_major}.${env_minor} runtime),"
     echo "    but the host NVIDIA driver exposes only CUDA ${host_mm} -> torch.cuda will be UNAVAILABLE."
     echo "    The MLIP will build and run on CPU. GPU inference requires a newer"
-    echo "    NVIDIA driver with CUDA ${env_major}.x support. See AGENTS.md, ground rule 6."
+    echo "    NVIDIA driver with CUDA ${env_major}.x support. See docs/agent/basics.md, ground rule 6."
   fi
 }
 
@@ -1059,9 +1059,9 @@ if [ "$rc" -eq 0 ]; then
   echo "install.sh: done. Try: $OH_MY_MLIP_HOME/run_examples/single_point.py"
 else
   echo "install.sh: completed with one or more skipped/failed envs (see above)." >&2
-  echo "  Next (AGENTS.md §9.4, \"After the sweep\"): save this run's stderr to a file, then run" >&2
+  echo "  Next (docs/agent/install.md §9.4, \"After the sweep\"): save this run's stderr to a file, then run" >&2
   echo "    python3 scripts/setup_guardrail.py gate --state <state-file> --stderr-file <that file>" >&2
-  echo "  and follow its verdict; classify the error with AGENTS.md §8. Do not install another" >&2
+  echo "  and follow its verdict; classify the error with docs/agent/recovery.md §8. Do not install another" >&2
   echo "  package version into the env by hand: change the recipe and use --rebuild <env>." >&2
 fi
 exit "$rc"

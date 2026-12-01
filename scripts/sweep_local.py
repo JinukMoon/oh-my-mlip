@@ -60,7 +60,7 @@ def _conda_bin_dirs() -> list[Path]:
     return seen
 
 MAX_REPEAT = 2
-# Bounded self-heal stop set (mirrors setup_guardrail.py defaults; AGENTS.md section 8):
+# Bounded self-heal stop set (mirrors setup_guardrail.py defaults; docs/agent/recovery.md section 8):
 # cumulative attempt cap is signature-agnostic (bounds "different strategy each round"),
 # wall-clock cap is per-install elapsed (None = off by default).
 CUMULATIVE_MAX = 5

@@ -1,6 +1,6 @@
 # Recipe: install and verify model environments
 
-Mechanics live in `AGENTS.md §9` (bootstrapping, roster listing, target
+Mechanics live in `docs/agent/install.md §9` (bootstrapping, roster listing, target
 resolution, the survey → approve → sweep loop), `§5` (gated weights), `§6`
 (first-run compilation) and `§8` (error-class policy). This recipe adds the
 job protocol from `recipes/README.md` and the executable chain that owns every
@@ -29,10 +29,10 @@ Host and arch branches already inside those files — the agent names the
 branch, never adds one: a host driver below the recipe's CUDA runtime →
 `install.sh` prints a driver-skew warning and the env installs, but runs
 on CPU only for variants whose inference line takes a device; the rest
-are refused (`AGENTS.md` ground rule 6) and the fix is a newer driver;
+are refused (`docs/agent/basics.md` ground rule 6) and the fix is a newer driver;
 `nvcc` absent → D3 is left off and the MLIP still runs; an arch-pinned
 model → `--arch` on `run_examples/single_point.py`; a gated checkpoint →
-the token rules of `AGENTS.md §5`.
+the token rules of `docs/agent/gated.md §5`.
 
 Anything the chain does not do — another package, a different version, a
 dependency workaround, an edit inside an env prefix — is not done during
@@ -75,7 +75,7 @@ each env's recipe files with sha256, each env's `install.sh --dry-run` plan).
 ## 3. Approve
 
 - Named targets, one or several, are approved by being named
-  (`AGENTS.md §9.2`), unless the survey shows the disk will not fit or a
+  (`docs/agent/install.md §9.2`), unless the survey shows the disk will not fit or a
   gated target has no token; then the user is asked first.
 - `all` and `all except <names>` go through the `§9.3` gate with the
   survey table rendered first.
@@ -83,8 +83,8 @@ each env's recipe files with sha256, each env's `install.sh --dry-run` plan).
 ## 4. Execute
 
 - One target or many, the same single command (the top of `AGENTS.md`):
-  `python3 scripts/setup_sweep.py --targets M1,M2,... [--targets-file <roster>] [--structure <file>]`
-  launched in the background, then
+  `python3 scripts/setup_sweep.py start --targets M1,M2,... [--targets-file <roster>] [--structure <file>]`
+  (it validates the call, then backgrounds itself), then
   `python3 scripts/setup_sweep.py report --wait` (blocking, at most 540 s
   per call) until its last line reads `"finished": true`. The sweep's `summary.json` (beside its ledger) is the
   per-target record: status, note, log path.
@@ -109,7 +109,7 @@ each env's recipe files with sha256, each env's `install.sh --dry-run` plan).
 ## 5. Verify
 
 Evidence per variant is the `setup_verify.py --json` verdict, whose fields
-`AGENTS.md §9.4` step 4 lists; the three that decide the state are `pass`,
+`docs/agent/install.md §9.4` step 4 lists; the three that decide the state are `pass`,
 `degraded` and `reason`. Map the verdict onto the result states of
 `recipes/README.md`:
 
@@ -132,7 +132,7 @@ versions, not package versions; the recipe decides the packages.
 A verdict from an adopted or built env proves the model runs here; it does
 not prove the recipe builds from scratch on another host (a maintainer
 validation, `maintainers/fresh_root.md`). Historical verdicts from another
-host or campaign are claims, not evidence (`AGENTS.md` header constraint 7).
+host or campaign are claims, not evidence (`docs/agent/basics.md` header constraint 7).
 
 ## 6. Out of scope
 
