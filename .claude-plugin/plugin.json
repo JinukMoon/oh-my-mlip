@@ -1,6 +1,6 @@
 {
   "name": "oh-my-mlip",
-  "version": "skills-2026.12.01.7",
+  "version": "skills-2026.12.01.8",
   "description": "oh-my-mlip: install, benchmark, fine-tune, and distill 20+ MLIP frameworks. One registry, many MLIPs — every action a rerunnable file.",
   "author": {
     "name": "Jinuk Moon"
@@ -23,6 +23,6 @@
     "./skills/distill/"
   ],
   "metadata": {
-    "content_sha256": "57ff3a73da7f92aea02b840b4081a8b16d22e751a5342dd76f3f477a1fe9cc18"
+    "content_sha256": "b5fd1c5c1413071d82a4bdecaa1b3744f85f843b651f44c783e5cb18f8438bdf"
   }
 }

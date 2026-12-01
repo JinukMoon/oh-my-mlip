@@ -22,6 +22,14 @@ error signal); per env, in the order the env first appears:
      setup_verify owns ALL verify judgment; this driver records returncodes and
      verdicts, it never re-judges.
 
+HPC login node (no GPU here, SLURM present): the GPU architecture comes from
+`sinfo` (scripts/cluster_arch.py); several or unknown GPU types stop the sweep
+before anything is installed, with one JSON question (exit 3) answered by
+--gpu-arch smNN or --partition P. Envs are installed but not verified here:
+targets end `awaiting_gpu_job` and <run dir>/gpu_verify_job.sh (deferred compile
+commands + this sweep with --verify-only) is written; summary `next` gives the
+sbatch and `report --wait --ledger` commands.
+
 <run dir> is the ledger path without `.jsonl` (.sweep/setup_sweep_NNNN/).
 provenance.json there records the hub commit, the CATBENCH_PIN, each env's
 recipe files with sha256 and its `install.sh --dry-run` plan. Its
@@ -124,6 +132,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cluster_arch  # noqa: E402
 import fresh_root  # noqa: E402
 from _setup_common import load_local_env_map, refuse_plugin_copy, resolve_home, utc_now  # noqa: E402
 from setup_survey import token_source  # noqa: E402
@@ -277,7 +286,8 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def record_provenance(home: Path, run_dir: Path, envs: list[str], dry_run_cmd: list[str] | None) -> Path:
+def record_provenance(home: Path, run_dir: Path, envs: list[str], dry_run_cmd: list[str] | None,
+                      gpu_arch: dict | None = None) -> Path:
     """What a job record needs, written by the sweep so the agent writes none of
     it: hub commit (+ dirty paths), the CATBENCH_PIN in force, each env's recipe
     files with sha256, and (real runs) each env's `install.sh --dry-run` plan."""
@@ -296,7 +306,7 @@ def record_provenance(home: Path, run_dir: Path, envs: list[str], dry_run_cmd: l
     record: dict = {"hub_commit": git("rev-parse", "HEAD"),
                     "dirty": (git("status", "--porcelain") or "").splitlines(),
                     "catbench_pin": os.environ.get("OMM_CATBENCH_VERSION") or pin,
-                    "use_lock": os.environ.get("OMM_USE_LOCK") == "1", "envs": {}}
+                    "use_lock": os.environ.get("OMM_USE_LOCK") == "1", "gpu_arch": gpu_arch, "envs": {}}
     for env in envs:
         files = {}
         for name in (f"{env}.yml", f"{env}.build.sh"):
@@ -318,13 +328,72 @@ def record_provenance(home: Path, run_dir: Path, envs: list[str], dry_run_cmd: l
     return path
 
 
+JOB_EXPORTS = ("OH_MY_MLIP_HOME", "OMM_INSTALL_ARCH", "OMM_SHARED_CACHE_ROOT", "CONDA_PKGS_DIRS",
+               "PIP_CACHE_DIR", "XDG_CACHE_HOME", "TORCH_EXTENSIONS_DIR", "TRITON_CACHE_DIR", "TMPDIR",
+               "HF_HOME", "HF_TOKEN_PATH", "OMM_OFFLINE_ALLOW", "OMM_HF_TOKEN_FILE")
+_DEFERRED_RE = re.compile(r"first step of the GPU job:\s*$")
+
+
+def deferred_gpu_commands(install_log: Path) -> list[str]:
+    """Commands install.sh printed for a GPU node (NequIP / Allegro compile,
+    MACE-SOYO export): the line after "... first step of the GPU job:"."""
+    try:
+        lines = install_log.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    out = []
+    for i, line in enumerate(lines[:-1]):
+        if _DEFERRED_RE.search(line) and lines[i + 1].strip() and lines[i + 1].strip() not in out:
+            out.append(lines[i + 1].strip())
+    return out
+
+
+def write_gpu_job(run_dir: Path, home: Path, targets: list[str], structure: Path | None,
+                  gpu: dict, account: str | None, pre_cmds: list[str], env: dict | None = None) -> Path:
+    """The SLURM script that finishes a login-node sweep on a GPU node: the
+    deferred compile/export commands, then the sweep in --verify-only mode with
+    its own ledger, so `report --wait --ledger <it>` follows it."""
+    import shlex
+    env = os.environ if env is None else env
+    gres_type = gpu.get("gres_type")
+    sbatch = [f"--job-name=omm_verify", f"--output={run_dir}/gpu_job_%j.out",
+              f"--gres=gpu:{gres_type}:1" if gres_type else "--gres=gpu:1",
+              f"--time={min(8 * 60, 30 + 15 * len(targets))}"]
+    if gpu.get("partition"):
+        sbatch.append(f"--partition={gpu['partition']}")
+    if account:
+        sbatch.append(f"--account={account}")
+    lines = ["#!/bin/bash", *(f"#SBATCH {o}" for o in sbatch),
+             "# written by scripts/setup_sweep.py on the login node; submit it unchanged", "set -u"]
+    for name in JOB_EXPORTS:
+        value = str(home) if name == "OH_MY_MLIP_HOME" else env.get(name)
+        if value:
+            lines.append(f"export {name}={shlex.quote(value)}")
+    lines.append('source "$OH_MY_MLIP_HOME/env.sh"')
+    lines += pre_cmds
+    verify = ["python3", '"$OH_MY_MLIP_HOME/scripts/setup_sweep.py"', "--verify-only",
+              "--targets", shlex.quote(",".join(targets)), "--ledger", shlex.quote(str(run_dir / "gpu_verify.jsonl"))]
+    if structure:
+        verify += ["--structure", shlex.quote(str(structure))]
+    lines.append(" ".join(verify))
+    path = run_dir / "gpu_verify_job.sh"
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
 def sweep(targets: list[str], home: Path, ledger: Path,
           install_cmd: list[str] | None, verify_cmd: list[str] | None,
-          min_free_gb: float | None = None, structure: Path | None = None) -> None:
+          min_free_gb: float | None = None, structure: Path | None = None,
+          gpu: dict | None = None, account: str | None = None, verify_only: bool = False) -> None:
     """Install and verify `targets`, grouped by env: install.sh runs once per
     env (in the order the env first appears), then setup_verify runs for each
     target of that env. Full logs go under run_dir_for(ledger); summary.json
-    there is rewritten after every step."""
+    there is rewritten after every step.
+
+    gpu["gpu_job"] (a login node: no GPU here, SLURM present): targets are
+    installed but not verified here; a SLURM script that verifies them on a GPU
+    node is written instead. verify_only (inside that job): no install."""
     if min_free_gb is None:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from oh_my_mlip.hub import DISK_FLOOR_GB
@@ -352,7 +421,10 @@ def sweep(targets: list[str], home: Path, ledger: Path,
         else:
             groups.setdefault(env_name, []).append(target)
     record_provenance(home, run_dir, list(groups),
-                      None if install_cmd else [str(home / "install.sh")])
+                      None if (install_cmd or verify_only) else [str(home / "install.sh")], gpu)
+    gpu_job = bool(gpu and gpu.get("gpu_job")) and not verify_only
+    waiting: list[str] = []
+    pre_cmds: list[str] = []
     write_summary(ledger)
 
     envs = list(groups)
@@ -378,15 +450,23 @@ def sweep(targets: list[str], home: Path, ledger: Path,
             continue
 
         write_summary(ledger, running=runnable)
-        install = (install_cmd or [str(home / "install.sh")]) + [env_name]
-        log = run_dir / f"install_{_safe(env_name)}.log"
-        err = run_dir / f"install_{_safe(env_name)}.stderr.log"
-        rc, _out, tail = run_logged(install, home, log, err)
-        for target in runnable:
-            row(target, env_name, "install", rc, tail, log=str(log), stderr_log=str(err))
-        if rc != 0:
-            write_summary(ledger)
-            continue  # NEVER stops the sweep; these targets are simply failed
+        if not verify_only:
+            install = (install_cmd or [str(home / "install.sh")]) + [env_name]
+            log = run_dir / f"install_{_safe(env_name)}.log"
+            err = run_dir / f"install_{_safe(env_name)}.stderr.log"
+            rc, _out, tail = run_logged(install, home, log, err)
+            for target in runnable:
+                row(target, env_name, "install", rc, tail, log=str(log), stderr_log=str(err))
+            if rc != 0:
+                write_summary(ledger)
+                continue  # NEVER stops the sweep; these targets are simply failed
+            if gpu_job:
+                pre_cmds += [c for c in deferred_gpu_commands(log) if c not in pre_cmds]
+                for target in runnable:
+                    row(target, env_name, "awaiting_gpu_job", 0, "", log=str(log))
+                waiting += runnable
+                write_summary(ledger)
+                continue
 
         for target in runnable:
             write_summary(ledger, running=[target])
@@ -397,6 +477,13 @@ def sweep(targets: list[str], home: Path, ledger: Path,
             rc, out, tail = run_logged(verify, home, log, err)
             row(target, env_name, "verify", rc, tail, last_json_line(out), log=str(log), stderr_log=str(err))
         write_summary(ledger)
+    if waiting:
+        job = write_gpu_job(run_dir, home, waiting, structure, gpu or {}, account, pre_cmds)
+        append(ledger, {"seq": 10**6, "phase": "gpu_job", "script": str(job),
+                        "targets": waiting, "verify_ledger": str(run_dir / "gpu_verify.jsonl"),
+                        "next": [f"sbatch {job}",
+                                 f"python3 {home / 'scripts' / 'setup_sweep.py'} report --wait "
+                                 f"--ledger {run_dir / 'gpu_verify.jsonl'}"]})
     write_summary(ledger, done=True)
 
 
@@ -1540,6 +1627,8 @@ def target_status(records: list[dict]) -> str:
             return "degraded"
         if verdict.get("pass"):
             return "verified"
+    if records[-1]["phase"] == "awaiting_gpu_job":
+        return "awaiting_gpu_job"
     if records[-1]["phase"] == "install" and records[-1]["returncode"] == 0:
         return "not_attempted"   # installed, verify not run yet (or cut off)
     return "failed"
@@ -1561,6 +1650,8 @@ def target_note(status: str, records: list[dict]) -> tuple[str, str | None]:
         return "gated model and no Hugging Face token found (AGENTS.md section 5)", None
     if status == "skipped_disk":
         return last.get("stderr_tail", ""), None
+    if status == "awaiting_gpu_job":
+        return "installed; verified by the GPU job (see `next`)", last.get("log")
     if status in ("verified", "degraded"):
         note = f"device={verdict.get('device')} energy_ev={verdict.get('energy_ev')}"
         if status == "degraded":
@@ -1620,6 +1711,7 @@ def summarize(ledger: Path, running: list[str] | None = None, done: bool = False
             "provenance": str(Path(run_dir) / "provenance.json") if run_dir else None,
             "structure": plan.get("structure") if plan else None, "finished": done,
             "updated": utc_now(), "running": running or [], "pending": pending,
+            "next": next((ln.get("next") for ln in lines if ln.get("phase") == "gpu_job"), None),
             "counts": counts, "targets": rows}
 
 
@@ -1681,7 +1773,10 @@ def report(ledger: Path) -> str:
         if info["status"] == "failed" and info["log"]:
             out.append(f"  {'':<22} log: {info['log']}")
     out.append("  " + " / ".join(f"{k}: {v}" for k, v in sorted(summary["counts"].items())))
-    out.append(json.dumps({"finished": finished, "counts": summary["counts"], "running": summary["running"],
+    if summary.get("next"):
+        out.append("  next: " + " ; then ".join(summary["next"]))
+    out.append(json.dumps({"finished": finished, "next": summary.get("next"),
+                           "counts": summary["counts"], "running": summary["running"],
                            "pending": summary["pending"], "summary": str(summary_path), "ledger": str(ledger)}))
     return "\n".join(out)
 
@@ -1691,6 +1786,12 @@ def main() -> int:
     ap.add_argument("mode", nargs="?", default="sweep", choices=("sweep", "report"))
     ap.add_argument("--targets", default="", help="comma-separated model names (families or versions), or all")
     ap.add_argument("--exclude", default="", help="comma-separated names to leave out (use with --targets all)")
+    ap.add_argument("--gpu-arch", default=None,
+                    help="GPU architecture to install for (smNN); only when the sweep asked for it")
+    ap.add_argument("--partition", default=None, help="SLURM partition of the GPU jobs (login nodes)")
+    ap.add_argument("--account", default=None, help="SLURM account for the GPU verify job (login nodes)")
+    ap.add_argument("--verify-only", action="store_true",
+                    help="inside the GPU verify job the sweep wrote: verify without installing")
     ap.add_argument("--targets-file", default=None,
                     help="file of targets: roster JSON {\"variants\": [...]} or a JSON list, or one name per line")
     ap.add_argument("--structure", default=None,
@@ -1739,6 +1840,14 @@ def main() -> int:
     refuse_plugin_copy(home)
     if args.mode == "report":
         ledger = Path(args.ledger) if args.ledger else latest_ledger_path(home)
+        if args.wait is not None and ledger is not None and not ledger.exists():
+            deadline = time.monotonic() + args.wait
+            while not ledger.exists() and time.monotonic() < deadline:
+                time.sleep(5)
+            if not ledger.exists():
+                print(json.dumps({"finished": False, "started": False, "ledger": str(ledger),
+                                  "note": "the GPU job has not started yet (check squeue); run report --wait again"}))
+                return 0
         if ledger is None or not ledger.exists():
             print("no sweep ledger found", file=sys.stderr)
             return 1
@@ -1799,14 +1908,30 @@ def main() -> int:
         print(fresh_report(ledger))
         return 0
 
+    gpu = None
+    if not args.verify_only:
+        gpu = cluster_arch.detect(args.partition, args.gpu_arch)
+        if gpu["state"] == "invalid":
+            print(json.dumps({"finished": False, "error": gpu["error"]}))
+            return 2
+        if gpu["state"] == "choice":
+            # the one question the agent puts to the user; nothing has been installed
+            print(json.dumps({"finished": False, "needs_answer": True, **gpu["question"],
+                              "gpu_types": gpu.get("types", {})}))
+            return 3
+        if gpu["state"] in ("given", "single"):
+            os.environ["OMM_INSTALL_ARCH"] = gpu["arch"]
     ledger = Path(args.ledger) if args.ledger else next_ledger_path(home)
+    if gpu and gpu.get("gpu_job"):
+        print(f"setup_sweep: login node (no GPU here, SLURM present): installing for {gpu.get('arch')}; "
+              "models are verified by a GPU job this sweep writes", flush=True)
     print(f"setup_sweep: {len(targets)} target(s); ledger {ledger}; logs and summary.json in "
           f"{run_dir_for(ledger)}; poll with: python3 scripts/setup_sweep.py report --wait", flush=True)
     sweep(
         targets, home, ledger,
         args.install_cmd.split() if args.install_cmd else None,
         args.verify_cmd.split() if args.verify_cmd else None,
-        structure=structure,
+        structure=structure, gpu=gpu, account=args.account, verify_only=args.verify_only,
     )
     print(report(ledger))
     return 0
