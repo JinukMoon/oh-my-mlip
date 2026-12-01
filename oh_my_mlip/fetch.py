@@ -165,7 +165,7 @@ def ensure_weights(
         )
     # Hash once, here, rather than on every readiness probe: this runs after a
     # real download, and rehashing a multi-GB checkpoint on each resolve() would
-    # make every call pay for it (AGENTS.md ground rule 5).
+    # make every call pay for it (docs/agent/basics.md ground rule 5).
     expected_sha = resolved.get("weights_sha256") if checkable else None
     if expected_sha and not _looks_like_dir_target(targets[0]):
         _verify_sha256(str(targets[0]), expected_sha)

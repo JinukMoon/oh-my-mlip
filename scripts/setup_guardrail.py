@@ -357,7 +357,7 @@ def cmd_gate(args: argparse.Namespace) -> None:
                            strategy and thus a fresh signature)
       wallclock_halt     - elapsed since first attempt >= wallclock_max_s
       guardrail_halt     - disk headroom below ceiling (highest priority)
-    These four conditions are the bounded-self-heal stop set (AGENTS.md section 8).
+    These four conditions are the bounded-self-heal stop set (docs/agent/recovery.md section 8).
     """
     # 1. Disk check
     check_path = Path(args.path).resolve() if hasattr(args, "path") and args.path else Path.cwd().resolve()

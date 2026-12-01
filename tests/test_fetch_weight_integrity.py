@@ -3,7 +3,7 @@
 Size > 0 was the whole check, so a 1-byte leftover from an interrupted download
 counted as ready and shadowed the real weight -- resolve() then handed the user
 a path to a broken file. models.json records weights_size/weights_sha256 for the
-variants that have them (AGENTS.md ground rule 5).
+variants that have them (docs/agent/basics.md ground rule 5).
 """
 from __future__ import annotations
 

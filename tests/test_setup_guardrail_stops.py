@@ -3,7 +3,7 @@
 Proves the four stop conditions (signature stall / cumulative N / wallclock /
 disk) keep the self-heal loop bounded even under the "different strategy each
 round" policy that produces a fresh stderr signature every attempt. This is the
-divergence-prevention guarantee from the approved plan (AGENTS.md section 8).
+divergence-prevention guarantee from the approved plan (docs/agent/recovery.md section 8).
 """
 import importlib.util
 import time

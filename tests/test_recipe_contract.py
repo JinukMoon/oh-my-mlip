@@ -2,7 +2,7 @@
 
 The recipes are the workflow home (ask → plan → approve → execute → verify
 → out of scope) that both host adapters point at: Claude Code through
-skills/*/SKILL.md, Codex through AGENTS.md §10. Five things must stay true
+skills/*/SKILL.md, Codex through docs/agent/recipes.md §10. Five things must stay true
 without anyone remembering to check:
 
   * discovery — every skill points at its recipe, and AGENTS.md points at
@@ -41,6 +41,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RECIPE_DIR = REPO_ROOT / "recipes"
 AGENTS = REPO_ROOT / "AGENTS.md"
+AGENT_DOCS = REPO_ROOT / "docs" / "agent"
+
+
+def _guide_text() -> str:
+    """The agent guide: AGENTS.md (the front page) plus docs/agent/*.md."""
+    return "".join(p.read_text(encoding="utf-8") for p in [AGENTS, *sorted(AGENT_DOCS.glob("*.md"))])
 
 # One recipe per plugin skill; the skill directory name IS the recipe name.
 SKILL_NAMES = sorted(p.name for p in (REPO_ROOT / "skills").iterdir() if (p / "SKILL.md").is_file())
@@ -201,8 +207,11 @@ def _untested_list(planned: str) -> set[str]:
 
 
 def _ngrams(text: str, n: int = 10) -> set[tuple[str, ...]]:
-    words = re.sub(r"[^a-z0-9 ]", " ", text.lower()).split()
-    return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+    # Inline code (`...`) is left out: the same exact command is meant to appear
+    # wherever its workflow is named; what must not repeat is the prose around it.
+    text = re.sub(r"`[^`\n]*`", " | ", text)
+    words = re.sub(r"[^a-z0-9 |]", " ", text.lower()).split()
+    return {g for g in (tuple(words[i : i + n]) for i in range(len(words) - n + 1)) if "|" not in g}
 
 
 # --- discovery ---------------------------------------------------------------
@@ -221,8 +230,8 @@ def test_each_skill_points_at_its_recipe():
 
 
 def test_agents_points_at_every_recipe():
-    text = AGENTS.read_text(encoding="utf-8")
-    assert "recipes/README.md" in text, "AGENTS.md does not point at recipes/README.md"
+    text = _guide_text()
+    assert "recipes/README.md" in text, "the agent guide does not point at recipes/README.md"
     for name in SKILL_NAMES:
         assert f"recipes/{name}.md" in text, f"AGENTS.md does not point at recipes/{name}.md"
 
@@ -410,9 +419,9 @@ def test_candidate_local_discovery_is_documented():
     `--plugin-dir`, Codex through the AGENTS.md of its cwd. The docs must say
     so and must not claim the default-installed plugin exercises a candidate."""
     readme = (RECIPE_DIR / "README.md").read_text(encoding="utf-8")
-    agents = AGENTS.read_text(encoding="utf-8")
+    agents = _guide_text()
     assert CANDIDATE_FLAG in readme, f"recipes/README.md lacks the {CANDIDATE_FLAG} candidate invocation"
-    assert CANDIDATE_FLAG in agents, f"AGENTS.md §10 lacks the {CANDIDATE_FLAG} candidate invocation"
+    assert CANDIDATE_FLAG in agents, f"docs/agent/recipes.md §10 lacks the {CANDIDATE_FLAG} candidate invocation"
 
 
 # --- no duplicated bodies / public framing -----------------------------------
@@ -496,9 +505,9 @@ def test_finetune_recipe_names_exactly_the_families_without_a_builder():
 
 def test_agent_facing_install_text_carries_no_maintainer_modes():
     """The fresh-root validation cycle is a maintainer tool: agent-facing install
-    guidance (AGENTS.md, the skills, the recipes) names only the one install
+    guidance (the agent guide, the skills, the recipes) names only the one install
     command and points maintainers elsewhere."""
-    surfaces = [AGENTS, *sorted(RECIPE_DIR.glob("*.md")),
+    surfaces = [AGENTS, *sorted(AGENT_DOCS.glob("*.md")), *sorted(RECIPE_DIR.glob("*.md")),
                 *(REPO_ROOT / "skills" / n / "SKILL.md" for n in SKILL_NAMES)]
     bad = [str(p.relative_to(REPO_ROOT)) for p in surfaces
            if "--fresh-root" in p.read_text(encoding="utf-8")]
@@ -506,12 +515,34 @@ def test_agent_facing_install_text_carries_no_maintainer_modes():
     assert "--fresh-root" in (REPO_ROOT / "maintainers" / "fresh_root.md").read_text(encoding="utf-8")
 
 
-def test_agents_and_setup_skill_open_with_the_one_install_command():
-    agents = AGENTS.read_text(encoding="utf-8")
-    first = agents.index("## ")
-    assert agents[first:].startswith("## Installing or verifying models: one command")
-    assert "scripts/setup_sweep.py\" --targets" in agents[first:first + 1500]
-    assert "do not write your\n  own driver script" in agents[first:first + 2500]
+AGENTS_LINE_BUDGET = 50
+WORKFLOW_COMMANDS = {
+    "list": "scripts/setup_survey.py --table",
+    "install": "scripts/setup_sweep.py --targets",
+    "wait": "scripts/setup_sweep.py report --wait",
+    "single point": "run_examples/single_point.py",
+    "relax": "run_examples/relax.py",
+    "catbench": "run_examples/catbench_quickstart.py",
+    "fine-tune": "scripts/ft_run.py",
+    "distill": "scripts/distill_bootstrap.py",
+}
+
+
+def test_agents_md_is_a_short_front_page_with_every_workflow_command():
+    """AGENTS.md is what an agent reads first and resends on every call: it stays
+    a help page within a line budget, names each workflow's command, and sends
+    everything else to docs/agent/*.md behind a "read only if" condition."""
+    text = AGENTS.read_text(encoding="utf-8")
+    assert len(text.splitlines()) <= AGENTS_LINE_BUDGET, f"AGENTS.md is {len(text.splitlines())} lines"
+    missing = [w for w, cmd in WORKFLOW_COMMANDS.items() if cmd not in text]
+    assert not missing, f"AGENTS.md lacks the command for: {missing}"
+    for needle in ("Do not write your own driver", "Do not edit an env by hand", "report --wait"):
+        assert needle in text, needle
+    pointed = set(re.findall(r"docs/agent/([a-z]+)\.md", text))
+    assert pointed == {p.stem for p in AGENT_DOCS.glob("*.md")}, pointed
+
+
+def test_setup_skill_opens_with_the_one_install_command():
     skill = (REPO_ROOT / "skills" / "setup" / "SKILL.md").read_text(encoding="utf-8")
     body = skill.split("---", 2)[2].lstrip()
     assert body.startswith("**Mandatory install command.**") and "scripts/setup_sweep.py --targets" in body[:400]

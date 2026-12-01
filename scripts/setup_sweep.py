@@ -1647,7 +1647,7 @@ def target_note(status: str, records: list[dict]) -> tuple[str, str | None]:
     log = last.get("stderr_log") or last.get("log")
     verdict = last.get("verdict") or {}
     if status == "skipped_gated":
-        return "gated model and no Hugging Face token found (AGENTS.md section 5)", None
+        return "gated model and no Hugging Face token found (docs/agent/gated.md section 5)", None
     if status == "skipped_disk":
         return last.get("stderr_tail", ""), None
     if status == "awaiting_gpu_job":

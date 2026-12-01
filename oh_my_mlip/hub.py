@@ -11,7 +11,7 @@ A copy of the repository inside an agent's plugin cache (the Claude Code
 plugin ships the whole repository) is never a hub: the host replaces it on
 every plugin update, and envs built there are lost. Scripts that write call
 `plugin_copy_refusal()` and stop with its message. The default hub for plugin
-users is `~/.oh-my-mlip` (AGENTS.md §9.0).
+users is `~/.oh-my-mlip` (docs/agent/install.md §9.0).
 
 Stdlib only: `install.sh`, `env.sh` and every script share this order.
 """
@@ -56,4 +56,4 @@ def plugin_copy_refusal(home: Path | str | None = None) -> str | None:
             f"it is replaced on every plugin update, and envs built there are lost. "
             f"Use your own clone: export OH_MY_MLIP_HOME=<clone> (default {DEFAULT_HUB}; "
             f"clone https://github.com/JinukMoon/oh-my-mlip.git there if it does not exist), "
-            f"then run the scripts from that clone. See AGENTS.md §9.0.")
+            f"then run the scripts from that clone. See docs/agent/install.md §9.0.")

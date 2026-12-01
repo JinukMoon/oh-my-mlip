@@ -1,6 +1,6 @@
 # Recipe: single-point energy/forces or relaxation
 
-Mechanics live in `AGENTS.md §3A` (`resolve` / `run` / `Worker`, arch-pinned
+Mechanics live in `docs/agent/workflows.md §3A` (`resolve` / `run` / `Worker`, arch-pinned
 models, the `env_run` prefix) and `§4` (D3). This recipe only adds the job
 protocol from `recipes/README.md` and names the files that own the run.
 

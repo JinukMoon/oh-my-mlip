@@ -1,4 +1,4 @@
-"""The pypi.nvidia.com recovery (AGENTS.md §8) as a script: pins from PyPI, guarded, no network in tests."""
+"""The pypi.nvidia.com recovery (docs/agent/recovery.md §8) as a script: pins from PyPI, guarded, no network in tests."""
 from __future__ import annotations
 
 import shutil

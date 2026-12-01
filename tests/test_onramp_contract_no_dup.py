@@ -1,7 +1,7 @@
 """Regression guard for the on-ramp contract surfaces (Phase 5 / G006).
 
 The catbench and distill on-ramp contracts are documented in dedicated
-"frozen" surfaces (skills/catbench/SKILL.md -> AGENTS.md §3B ->
+"frozen" surfaces (skills/catbench/SKILL.md -> docs/agent/workflows.md §3B ->
 run_examples/catbench_quickstart.py). The single
 source of truth for agent strategy is AGENTS.md; the on-ramp surfaces must
 POINT to it, never re-encode it. This guard asserts there is no duplicated
@@ -21,7 +21,7 @@ AGENTS = REPO_ROOT / "AGENTS.md"
 # On-ramp contract surfaces that must reference (not duplicate) AGENTS.md.
 # Scope expansion (P6): every pointer-style skill joins the guard. skills/setup/
 # joined in FU7: its former 292-line procedural body was split — duplicated
-# knowledge deleted, unique agent-facing procedure moved into AGENTS.md §9 (and
+# knowledge deleted, unique agent-facing procedure moved into docs/agent/install.md §9 (and
 # its subsections), and the skill rewritten as a pointer, same as the rest.
 ONRAMP_SURFACES = [
     "skills/catbench/SKILL.md",
@@ -44,8 +44,11 @@ NGRAM = 10
 
 
 def _ngrams(text: str, n: int = NGRAM) -> set[tuple[str, ...]]:
-    words = re.sub(r"[^a-z0-9 ]", " ", text.lower()).split()
-    return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+    # Inline code (`...`) is left out: the same exact command is meant to appear
+    # wherever its workflow is named; what must not repeat is the prose around it.
+    text = re.sub(r"`[^`\n]*`", " | ", text)
+    words = re.sub(r"[^a-z0-9 |]", " ", text.lower()).split()
+    return {g for g in (tuple(words[i : i + n]) for i in range(len(words) - n + 1)) if "|" not in g}
 
 
 def test_onramp_surfaces_exist():
@@ -55,7 +58,8 @@ def test_onramp_surfaces_exist():
 
 
 def test_no_shared_10gram_with_agents():
-    agents_grams = _ngrams(AGENTS.read_text(encoding="utf-8"))
+    guide = [AGENTS, *sorted((REPO_ROOT / "docs" / "agent").glob("*.md"))]
+    agents_grams = set().union(*(_ngrams(p.read_text(encoding="utf-8")) for p in guide))
     offenders = {}
     for rel in ONRAMP_SURFACES:
         shared = _ngrams((REPO_ROOT / rel).read_text(encoding="utf-8")) & agents_grams

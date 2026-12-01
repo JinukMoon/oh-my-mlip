@@ -4,7 +4,7 @@ The inference lines run verbatim and today they pin the device: device='cuda'
 in most, cpu=False in a few. `device` only entered the exec namespace, so
 get_calculator(device="cpu") built a CUDA calculator and every caller above it
 -- run(), Worker, setup_verify's old-driver path -- reported a CPU run that
-never happened. AGENTS.md ground rule 6 and docs/host_requirements.md promised
+never happened. docs/agent/basics.md ground rule 6 and docs/host_requirements.md promised
 that fallback.
 """
 from __future__ import annotations

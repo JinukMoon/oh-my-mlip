@@ -459,7 +459,7 @@ def build_server():
           * a simple dict ``{"symbols", "positions", "cell"?, "pbc"?}``.
         Set ``apply_d3=True`` for the D3 dispersion correction; ``device="cpu"``
         works only for models whose load line takes a device (the rest are
-        refused, AGENTS.md ground rule 6). Returns
+        refused, docs/agent/basics.md ground rule 6). Returns
         ``{"energy", "forces"}``. If the model's env is not installed yet, returns
         an actionable error pointing at install_model / install.sh instead of a
         traceback.
@@ -530,7 +530,7 @@ def build_server():
         result: dict[str, Any] = {"env": spec["env"], "command": command,
                                   "gated": bool(spec.get("gated")),
                                   "note": "a first build takes 30-120 min: run the command in the background and "
-                                          "poll `setup_sweep.py report --wait` (AGENTS.md §9.4); it builds and verifies"}
+                                          "poll `setup_sweep.py report --wait` (docs/agent/install.md §9.4); it builds and verifies"}
         if spec.get("gated"):
             result["license_url"] = spec.get("license_url")
         if Path(spec["python"]).exists():

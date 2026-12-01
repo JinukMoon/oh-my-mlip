@@ -7,7 +7,7 @@ session, so the job outlives the call (and the server) and its whole process
 group can be stopped at the time limit. `status()` reads the record back; a
 job whose runner died without writing an outcome is reported as failed.
 
-The same pattern as AGENTS.md §9.4 for install.sh: launch detached, then poll.
+The same pattern as docs/agent/install.md §9.4 for install.sh: launch detached, then poll.
 """
 from __future__ import annotations
 

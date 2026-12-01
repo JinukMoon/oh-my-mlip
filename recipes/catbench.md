@@ -1,6 +1,6 @@
 # Recipe: catbench adsorption benchmark
 
-Mechanics live in `AGENTS.md §3B` (materialized jobs through
+Mechanics live in `docs/agent/workflows.md §3B` (materialized jobs through
 `scripts/catbench_jobgen.py`, one process per model, aggregation through
 `scripts/catbench_report.py`), `run_examples/README.md` (data layout) and
 `docs/catbench_data_format.md` (JSON schema). This recipe adds the job

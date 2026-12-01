@@ -113,5 +113,5 @@ def test_the_floor_is_one_constant():
     assert f"DISK_FLOOR_GB = {DISK_FLOOR_GB}" in (REPO / "oh_my_mlip" / "hub.py").read_text()
     assert setup_guardrail._DISK_FLOOR_GB == DISK_FLOOR_GB
     assert inspect.signature(setup_sweep.sweep).parameters["min_free_gb"].default is None
-    agents = (REPO / "AGENTS.md").read_text()
+    agents = "".join(p.read_text() for p in [REPO / "AGENTS.md", *sorted((REPO / "docs" / "agent").glob("*.md"))])
     assert "--ceiling-gb 30" not in agents and not re.search(r"\b10 GB free-disk", agents)

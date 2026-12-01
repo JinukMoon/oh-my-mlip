@@ -4,22 +4,17 @@ description: Run the full-roster catbench adsorption benchmarking pipeline acros
 argument-hint: "[--dataset PATH] [--models MODEL1,MODEL2,...] [--d3]"
 ---
 
-The hub is `$OH_MY_MLIP_HOME` (default `~/.oh-my-mlip`); if neither exists,
-clone it there first (`$OH_MY_MLIP_HOME/AGENTS.md §9.0`). Read the AGENTS.md
-and run the scripts of that clone, never the copy inside the plugin directory.
+Every command runs from the hub: `cd "$OH_MY_MLIP_HOME" && source env.sh && <command>`.
 
-Defer entirely to `AGENTS.md §3B` (full-roster catbench pipeline).
+1. `python3 run_examples/catbench_quickstart.py <tag> --only <A,B> --catbench-version <ver> --emit-only`.
+   It fetches the dataset when it is missing and writes one job per model through
+   `scripts/catbench_jobgen.py`.
+2. `bash jobs/run_catbench_<MLIP>.sh`, for each job it wrote, one model at a time.
+3. `python3 scripts/catbench_report.py --out ./report --result ./result --catbench-version <ver> --expect-models <A,B>`.
+   Report `report/mae_table.md` as printed.
 
-Read `AGENTS.md §3B` now. Do not reproduce its content here; follow it verbatim.
-Key entry point: `run_examples/catbench_quickstart.py` — bring your own dataset
-at `raw_data/<tag>_adsorption.json`; each model runs in its own subprocess with
-the model's env interpreter; results aggregate into `cwd/result/`.
+Never hand-write a job file, a calculator or a table.
 
-If any model env is not yet materialized, run `/oh-my-mlip:setup <model>` first.
-
-Underlying job templates/emitters: `scripts/catbench_jobgen.py`.
-Result-directory aggregation into a report: `scripts/catbench_report.py`.
-
-Whole-job requests (interview, scoped plan, approval, execution, evidence)
-follow the shared recipe `recipes/catbench.md` — read it after the section
-above; it says which helpers exist today and which are still planned.
+Read further only if needed:
+- VASP data, your own calculator, D3 or SLURM: `docs/agent/workflows.md §3B`;
+- a whole job with a plan and evidence: `recipes/catbench.md`.
