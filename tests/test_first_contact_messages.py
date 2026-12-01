@@ -25,9 +25,9 @@ def _hide(modules, script, *args, cwd=None):
 def test_not_installed_reason_keeps_the_runnable_command():
     import setup_verify
     stderr = ("[oh-my-mlip] the conda env 'mace' for MACE-MPA-0 is not materialized yet (interpreter not found: "
-              "/h/envs/mace/bin/python). Install it first:\n    bash \"/h/install.sh\" MACE-MPA-0\n")
+              "/h/envs/mace/bin/python). Install and verify it first, in the background:\n    python3 \"/h/scripts/setup_sweep.py\" --targets MACE-MPA-0\n")
     verdict = setup_verify.decide_verdict({"skew": False}, 1, False, None, stderr)
-    assert 'bash "/h/install.sh" MACE-MPA-0' in verdict["reason"]
+    assert 'python3 "/h/scripts/setup_sweep.py" --targets MACE-MPA-0' in verdict["reason"]
 
 
 def test_install_sh_names_the_valid_envs_for_an_unknown_target():

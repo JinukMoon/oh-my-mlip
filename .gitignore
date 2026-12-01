@@ -80,3 +80,5 @@ distill_demo*/
 relaxed.extxyz
 ft_demo.traj
 .mcp_jobs/
+# conda's temporary requirements file, written next to the recipe during a build
+envs/condaenv.*.requirements.txt

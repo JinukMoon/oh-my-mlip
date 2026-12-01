@@ -64,8 +64,7 @@ REQUIRED_OWNER_FILES = {
     "setup": [
         "install.sh", "env.sh", "envs/_expected.json", "scripts/lint_recipes.py",
         "scripts/setup_survey.py", "scripts/setup_verify.py", "scripts/setup_sweep.py",
-        "scripts/setup_guardrail.py", "scripts/fresh_root.py", "scripts/evidence_report.py",
-        "run_examples/single_point.py",
+        "scripts/setup_guardrail.py", "run_examples/single_point.py",
     ],
     "run": ["run_examples/single_point.py", "run_examples/relax.py"],
     "catbench": [
@@ -90,13 +89,7 @@ PROMOTED_FLAGS = {
     },
     "setup": {
         "scripts/setup_verify.py": ["--all-variants", "--no-local-record"],
-        "scripts/setup_sweep.py": [
-            "--fresh-root", "--ft-dataset", "--ft-audit", "--seed-spec", "--preflight",
-            "--min-free-gib", "--start-reserve-gib", "--no-cleanup",
-            "--peak-gib", "--cold-cache-gib", "--ft-download-gib",
-        ],
-        "scripts/fresh_root.py": ["--owned-registry", "--allowed-parent", "--owned-group", "--require"],
-        "scripts/evidence_report.py": ["--strict", "--bundle", "--allow-degraded", "--audit"],
+        "scripts/setup_sweep.py": ["--targets", "--targets-file", "--structure"],
     },
     "catbench": {
         "scripts/catbench_version.py": ["--mode", "--record", "--offline"],
@@ -499,3 +492,26 @@ def test_finetune_recipe_names_exactly_the_families_without_a_builder():
     listed = "(every registry family except " + ", ".join(without[:-1]) + " and " + without[-1] + ";"
     assert listed in text, (without, "update the BUILDERS row of recipes/finetune.md")
     assert not re.search(r"\b(eleven|twelve|\d+) builders\b", text, re.I)
+
+
+def test_agent_facing_install_text_carries_no_maintainer_modes():
+    """The fresh-root validation cycle is a maintainer tool: agent-facing install
+    guidance (AGENTS.md, the skills, the recipes) names only the one install
+    command and points maintainers elsewhere."""
+    surfaces = [AGENTS, *sorted(RECIPE_DIR.glob("*.md")),
+                *(REPO_ROOT / "skills" / n / "SKILL.md" for n in SKILL_NAMES)]
+    bad = [str(p.relative_to(REPO_ROOT)) for p in surfaces
+           if "--fresh-root" in p.read_text(encoding="utf-8")]
+    assert not bad, f"maintainer-only --fresh-root documented in agent-facing text: {bad}"
+    assert "--fresh-root" in (REPO_ROOT / "maintainers" / "fresh_root.md").read_text(encoding="utf-8")
+
+
+def test_agents_and_setup_skill_open_with_the_one_install_command():
+    agents = AGENTS.read_text(encoding="utf-8")
+    first = agents.index("## ")
+    assert agents[first:].startswith("## Installing or verifying models: one command")
+    assert "scripts/setup_sweep.py\" --targets" in agents[first:first + 1500]
+    assert "do not write your\n  own driver script" in agents[first:first + 2500]
+    skill = (REPO_ROOT / "skills" / "setup" / "SKILL.md").read_text(encoding="utf-8")
+    body = skill.split("---", 2)[2].lstrip()
+    assert body.startswith("**Mandatory install command.**") and "scripts/setup_sweep.py --targets" in body[:400]

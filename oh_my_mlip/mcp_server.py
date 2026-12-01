@@ -154,21 +154,23 @@ def _envelope(fn):
     return wrapper
 
 
-def _install_command(env: str) -> str:
-    return f'bash "{Path(registry.home()) / "install.sh"}" {env}'
+def _install_command(target: str) -> str:
+    """The one install command of AGENTS.md: the sweep, run in the background and
+    polled with `setup_sweep.py report --wait`."""
+    return f'python3 "{Path(registry.home()) / "scripts" / "setup_sweep.py"}" --targets {target}'
 
 
 # ── graceful "env not installed" guard for compute tools ─────────────────────
 def _env_hint(model: str, version: str | None) -> str:
-    """Return an actionable hint pointing at install.sh (absolute path)."""
+    """Return an actionable hint naming the one install command (absolute path)."""
     try:
         spec = registry.resolve(model, version=version)
         env = spec["env"]
     except Exception:  # noqa: BLE001 - resolution errors handled by caller
         env = "<env>"
     return (
-        f"the conda env {env!r} for {model} is not installed yet. Build it from "
-        f"its recipe with:  {_install_command(env)}  (then verify_model)"
+        f"the conda env {env!r} for {model} is not installed yet. Install and verify it "
+        f"with:  {_install_command(version or model)}  (in the background; poll with setup_sweep.py report --wait)"
     )
 
 
@@ -524,11 +526,11 @@ def build_server():
             spec = registry.resolve(model, version=version)
         except registry.RegistryError as exc:
             return {"ok": False, "error": str(exc)}
-        command = _install_command(spec["env"])
+        command = _install_command(version or model)
         result: dict[str, Any] = {"env": spec["env"], "command": command,
                                   "gated": bool(spec.get("gated")),
-                                  "note": "a first build takes 30-120 min: run the command detached and poll "
-                                          "(AGENTS.md §9.4), then call verify_model"}
+                                  "note": "a first build takes 30-120 min: run the command in the background and "
+                                          "poll `setup_sweep.py report --wait` (AGENTS.md §9.4); it builds and verifies"}
         if spec.get("gated"):
             result["license_url"] = spec.get("license_url")
         if Path(spec["python"]).exists():

@@ -92,7 +92,9 @@ it never substitutes.
 
 1. **Ask** — collect only the inputs the recipe lists as required. An input
    the user already supplied is not asked for again.
-2. **Plan** — write the plan as a file in the work directory (`PLAN.md`
+2. **Plan** — except for installs (`recipes/setup.md` §2: the sweep
+   records its own plan and provenance, and the agent writes none), write
+   the plan as a file in the work directory (`PLAN.md`
    unless the user names another): inputs, the exact commands that will run,
    versions and pins, resource bounds, expected artifacts, and what is out of
    scope. The commands in the plan are the commands that run — never a

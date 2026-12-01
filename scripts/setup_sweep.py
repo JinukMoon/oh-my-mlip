@@ -7,21 +7,39 @@ and the final report is generated STRICTLY from that ledger -- never from
 anyone's memory of what happened. Agent recovery reasoning runs only after
 the sweep completes, over the ledger's `failed` entries.
 
-Per target (sequential -- parallel conda solves corrupt the error signal):
+This is the one command for installing and/or verifying models, one or many.
+Targets are grouped by env (sequential -- parallel conda solves corrupt the
+error signal); per env, in the order the env first appears:
+  0. disk floor: below DISK_FLOOR_GB (30 GB) free, this env's targets and all
+     later ones are recorded `skipped_disk` and the sweep ends.
   1. gated bookkeeping: a gated model with NO HF token available is recorded
      `skipped_gated` (the approval gate upstream should already have excluded
      it; double bookkeeping is intentional honesty). With a token it proceeds.
-  2. `./install.sh <env>`   -> ledger line (phase "install")
-  3. `setup_verify.py <target> --json` -> ledger line (phase "verify",
-     verdict embedded). setup_verify owns ALL verify judgment; this driver
-     records returncodes and verdicts, it never re-judges.
+  2. `./install.sh <env>` once -> one ledger line per target (phase "install");
+     full stdout / stderr in <run dir>/install_<env>{.log,.stderr.log}.
+  3. `setup_verify.py <target> --json [--structure FILE]` per target -> ledger
+     line (phase "verify", verdict embedded), logs in <run dir>/verify_<target>*.
+     setup_verify owns ALL verify judgment; this driver records returncodes and
+     verdicts, it never re-judges.
+
+<run dir> is the ledger path without `.jsonl` (.sweep/setup_sweep_NNNN/).
+provenance.json there records the hub commit, the CATBENCH_PIN, each env's
+recipe files with sha256 and its `install.sh --dry-run` plan. Its
+summary.json is rewritten after every step: per target status (verified /
+degraded / failed / skipped_gated / skipped_disk / not_attempted), a short
+note and the log path, plus `running`, `pending` and `counts`. The last stdout
+line of a sweep and of `report` is one JSON object with the counts.
 
 The sweep itself always exits 0 (completion is the contract; per-target facts
 live in the ledger -- same convention as setup_survey/setup_guardrail).
 
 Usage:
-  python3 scripts/setup_sweep.py --targets MACE,SevenNet,ORB
-  python3 scripts/setup_sweep.py report [--ledger PATH]
+  python3 scripts/setup_sweep.py --targets MACE,SevenNet,ORB [--structure Cu4.vasp]
+  python3 scripts/setup_sweep.py --targets-file roster.json [--structure FILE]
+  python3 scripts/setup_sweep.py --targets all [--exclude UMA,eSEN]
+  python3 scripts/setup_sweep.py report --wait [SECONDS] [--ledger PATH]   # blocks until something changes
+
+Maintainer validation only (not for installing models):
   python3 scripts/setup_sweep.py --fresh-root --targets mace --ft-dataset ft_demo.traj \\
       [--preflight PREFLIGHT.json] [--campaign-id ID]
 
@@ -175,60 +193,211 @@ def last_json_line(stdout: str) -> dict | None:
     return None
 
 
+def run_logged(command: list[str], cwd: Path, out_path: Path, err_path: Path) -> tuple[int, str, str]:
+    """Run one phase with its full stdout and stderr written to files (a build
+    log can be long, so it is never held in memory). Returns (returncode,
+    stdout text, stderr tail)."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with out_path.open("w", encoding="utf-8") as out_fh, err_path.open("w", encoding="utf-8") as err_fh:
+        proc = subprocess.run(command, cwd=str(cwd), stdout=out_fh, stderr=err_fh, text=True, errors="replace")
+    stdout = out_path.read_text(encoding="utf-8", errors="replace")
+    stderr = err_path.read_text(encoding="utf-8", errors="replace")
+    return proc.returncode, stdout, stderr[-STDERR_TAIL_CHARS:]
+
+
+def run_dir_for(ledger: Path) -> Path:
+    """Directory beside the ledger that holds this sweep's logs and summary."""
+    return ledger.with_suffix("")
+
+
+def _safe(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]", "_", name)
+
+
+def read_targets_file(path: Path) -> list[str]:
+    """Targets from a file: roster JSON ({"variants": [...]}, {"targets": [...]}
+    or a plain list; an item is a name or an object with a "version" / "name"
+    key), otherwise one name per line (blank lines and # comments ignored)."""
+    text = path.read_text(encoding="utf-8")
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        return [ln.split("#", 1)[0].strip() for ln in text.splitlines() if ln.split("#", 1)[0].strip()]
+    if isinstance(data, dict):
+        data = data.get("variants", data.get("targets"))
+    if not isinstance(data, list):
+        raise ValueError(f"{path}: expected a list, or an object with a \"variants\" list")
+    out = []
+    for item in data:
+        if isinstance(item, dict):
+            item = item.get("version") or item.get("name")
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError(f"{path}: every target must be a model name, got {item!r}")
+        out.append(item.strip())
+    return out
+
+
+def expand_targets(names: list[str], exclude: list[str], home: Path) -> list[str]:
+    """`all` -> every family in models.json (each verifies its default variant);
+    then drop every name in `exclude` (a family name drops its variants too)."""
+    registry = json.loads((home / "models.json").read_text(encoding="utf-8"))
+    families = [k for k in registry if not k.startswith("_")]
+    out: list[str] = []
+    for name in names:
+        out.extend(families if name.lower() == "all" else [name])
+    if not exclude:
+        return out
+    drop = {e.lower() for e in exclude}
+    for family in families:
+        if family.lower() in drop:
+            drop.update(v.lower() for v in (registry[family].get("versions") or {}))
+    return [n for n in out if n.lower() not in drop]
+
+
+def unique(names: list[str]) -> list[str]:
+    seen, out = set(), []
+    for name in names:
+        if name.lower() not in seen:
+            seen.add(name.lower())
+            out.append(name)
+    return out
+
+
+NAMES_NOTE = ("target names are model (weight) versions from models.json, not package versions: "
+              "the env's package versions come from its recipe, e.g. CHGNet-v0.3.0 is a weight "
+              "version installed with the chgnet package the recipe pins")
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def record_provenance(home: Path, run_dir: Path, envs: list[str], dry_run_cmd: list[str] | None) -> Path:
+    """What a job record needs, written by the sweep so the agent writes none of
+    it: hub commit (+ dirty paths), the CATBENCH_PIN in force, each env's recipe
+    files with sha256, and (real runs) each env's `install.sh --dry-run` plan."""
+    def git(*args: str) -> str | None:
+        try:
+            r = subprocess.run(["git", "-C", str(home), *args], capture_output=True, text=True, timeout=30)
+            return r.stdout.strip() if r.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+    pin = None
+    try:
+        m = re.search(r'CATBENCH_PIN="\$\{OMM_CATBENCH_VERSION:-([^}]+)\}"', (home / "install.sh").read_text())
+        pin = m.group(1) if m else None
+    except OSError:
+        pass
+    record: dict = {"hub_commit": git("rev-parse", "HEAD"),
+                    "dirty": (git("status", "--porcelain") or "").splitlines(),
+                    "catbench_pin": os.environ.get("OMM_CATBENCH_VERSION") or pin,
+                    "use_lock": os.environ.get("OMM_USE_LOCK") == "1", "envs": {}}
+    for env in envs:
+        files = {}
+        for name in (f"{env}.yml", f"{env}.build.sh"):
+            f = home / "envs" / name
+            if f.is_file():
+                files[f"envs/{name}"] = _sha256(f)
+        entry: dict = {"recipe_files": files}
+        if dry_run_cmd is not None:
+            log = run_dir / f"dryrun_{_safe(env)}.log"
+            try:
+                rc, _out, _tail = run_logged(dry_run_cmd + ["--dry-run", env], home, log,
+                                             run_dir / f"dryrun_{_safe(env)}.stderr.log")
+                entry["dry_run"] = {"returncode": rc, "log": str(log)}
+            except OSError as exc:
+                entry["dry_run"] = {"error": str(exc)}
+        record["envs"][env] = entry
+    path = run_dir / "provenance.json"
+    path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
 def sweep(targets: list[str], home: Path, ledger: Path,
           install_cmd: list[str] | None, verify_cmd: list[str] | None,
-          min_free_gb: float | None = None) -> None:
+          min_free_gb: float | None = None, structure: Path | None = None) -> None:
+    """Install and verify `targets`, grouped by env: install.sh runs once per
+    env (in the order the env first appears), then setup_verify runs for each
+    target of that env. Full logs go under run_dir_for(ledger); summary.json
+    there is rewritten after every step."""
     if min_free_gb is None:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from oh_my_mlip.hub import DISK_FLOOR_GB
         min_free_gb = DISK_FLOOR_GB
-    append(ledger, {"seq": 0, "phase": "plan", "targets": targets, "at": utc_now()})
+    run_dir = run_dir_for(ledger)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    append(ledger, {"seq": 0, "phase": "plan", "targets": targets, "at": utc_now(),
+                    "structure": str(structure) if structure else None, "run_dir": str(run_dir),
+                    "home": str(home)})
     token_missing = token_source() == "none"
     seq = 0
-    for idx, target in enumerate(targets):
-        # Disk floor precheck: below min_free_gb every further install is a
-        # guaranteed noisy failure, so record THIS and all remaining targets
-        # as skipped_disk (honest ledger, no silent truncation) and stop.
-        free_gb = shutil.disk_usage(home).free / 1024**3
-        if free_gb < min_free_gb:
-            for remaining in targets[idx:]:
-                seq += 1
-                append(ledger, {"seq": seq, "target": remaining,
-                                "env": find_env(remaining, home),
-                                "phase": "skipped_disk", "returncode": None,
-                                "stderr_tail": f"free disk {free_gb:.1f} GB < {min_free_gb:.1f} GB floor",
-                                "verdict": None})
-            break
+
+    def row(target: str, env: str | None, phase: str, returncode, stderr_tail: str = "",
+            verdict=None, **extra) -> None:
+        nonlocal seq
+        seq += 1
+        append(ledger, {"seq": seq, "target": target, "env": env, "phase": phase,
+                        "returncode": returncode, "stderr_tail": stderr_tail, "verdict": verdict, **extra})
+
+    groups: dict[str, list[str]] = {}
+    for target in targets:
         env_name = find_env(target, home)
         if env_name is None:
-            seq += 1
-            append(ledger, {"seq": seq, "target": target, "env": None,
-                            "phase": "resolve", "returncode": 1,
-                            "stderr_tail": f"unknown model: {target}", "verdict": None})
-            continue
-        if is_gated(target, home) and token_missing:
-            seq += 1
-            append(ledger, {"seq": seq, "target": target, "env": env_name,
-                            "phase": "skipped_gated", "returncode": None,
-                            "stderr_tail": "", "verdict": None})
+            row(target, None, "resolve", 1, f"unknown model: {target}")
+        else:
+            groups.setdefault(env_name, []).append(target)
+    record_provenance(home, run_dir, list(groups),
+                      None if install_cmd else [str(home / "install.sh")])
+    write_summary(ledger)
+
+    envs = list(groups)
+    for idx, env_name in enumerate(envs):
+        # Disk floor precheck: below min_free_gb every further install is a
+        # guaranteed noisy failure, so record this env's and all remaining
+        # targets as skipped_disk (honest ledger, no silent truncation) and stop.
+        free_gb = shutil.disk_usage(home).free / 1024**3
+        if free_gb < min_free_gb:
+            for remaining in envs[idx:]:
+                for target in groups[remaining]:
+                    row(target, remaining, "skipped_disk", None,
+                        f"free disk {free_gb:.1f} GB < {min_free_gb:.1f} GB floor")
+            break
+        runnable = []
+        for target in groups[env_name]:
+            if is_gated(target, home) and token_missing:
+                row(target, env_name, "skipped_gated", None)
+            else:
+                runnable.append(target)
+        if not runnable:
+            write_summary(ledger)
             continue
 
+        write_summary(ledger, running=runnable)
         install = (install_cmd or [str(home / "install.sh")]) + [env_name]
-        rc, _out, err = run_phase(install, home)
-        seq += 1
-        append(ledger, {"seq": seq, "target": target, "env": env_name,
-                        "phase": "install", "returncode": rc,
-                        "stderr_tail": err, "verdict": None})
+        log = run_dir / f"install_{_safe(env_name)}.log"
+        err = run_dir / f"install_{_safe(env_name)}.stderr.log"
+        rc, _out, tail = run_logged(install, home, log, err)
+        for target in runnable:
+            row(target, env_name, "install", rc, tail, log=str(log), stderr_log=str(err))
         if rc != 0:
-            continue  # NEVER stops the sweep; this target is simply failed
+            write_summary(ledger)
+            continue  # NEVER stops the sweep; these targets are simply failed
 
-        verify = (verify_cmd or [sys.executable,
-                                 str(home / "scripts" / "setup_verify.py")]) + [target, "--json"]
-        rc, out, err = run_phase(verify, home)
-        seq += 1
-        append(ledger, {"seq": seq, "target": target, "env": env_name,
-                        "phase": "verify", "returncode": rc,
-                        "stderr_tail": err, "verdict": last_json_line(out)})
+        for target in runnable:
+            write_summary(ledger, running=[target])
+            verify = (verify_cmd or [sys.executable, str(home / "scripts" / "setup_verify.py")]) \
+                + [target, "--json"] + (["--structure", str(structure)] if structure else [])
+            log = run_dir / f"verify_{_safe(target)}.log"
+            err = run_dir / f"verify_{_safe(target)}.stderr.log"
+            rc, out, tail = run_logged(verify, home, log, err)
+            row(target, env_name, "verify", rc, tail, last_json_line(out), log=str(log), stderr_log=str(err))
+        write_summary(ledger)
+    write_summary(ledger, done=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1371,36 +1540,168 @@ def target_status(records: list[dict]) -> str:
             return "degraded"
         if verdict.get("pass"):
             return "verified"
+    if records[-1]["phase"] == "install" and records[-1]["returncode"] == 0:
+        return "not_attempted"   # installed, verify not run yet (or cut off)
     return "failed"
 
 
-def report(ledger: Path) -> str:
-    lines = [json.loads(ln) for ln in ledger.read_text().splitlines() if ln.strip()]
+def _last_line(text: str) -> str:
+    lines = [ln.strip() for ln in (text or "").splitlines() if ln.strip()]
+    return lines[-1][:300] if lines else ""
+
+
+def target_note(status: str, records: list[dict]) -> tuple[str, str | None]:
+    """(short note, log path) for one target."""
+    if not records:
+        return "", None
+    last = records[-1]
+    log = last.get("stderr_log") or last.get("log")
+    verdict = last.get("verdict") or {}
+    if status == "skipped_gated":
+        return "gated model and no Hugging Face token found (AGENTS.md section 5)", None
+    if status == "skipped_disk":
+        return last.get("stderr_tail", ""), None
+    if status in ("verified", "degraded"):
+        note = f"device={verdict.get('device')} energy_ev={verdict.get('energy_ev')}"
+        if status == "degraded":
+            note += f" reason={verdict.get('reason')}"
+        d3 = verdict.get("d3")
+        if isinstance(d3, dict) and d3.get("state") not in (None, "pass", "not_applicable"):
+            note += f" d3={d3['state']} (report the model as 'ready, D3 unavailable')"
+        return note, last.get("log")
+    if status == "failed":
+        if last["phase"] == "resolve":
+            return last.get("stderr_tail", ""), None
+        if last["phase"] == "install":
+            return f"install.sh {last.get('env')} exit {last['returncode']}: {_last_line(last.get('stderr_tail'))}", log
+        reason = verdict.get("reason") or _last_line(last.get("stderr_tail"))
+        return f"setup_verify exit {last['returncode']}: {reason}", log
+    return "", None
+
+
+def _prefetch_state(plan: dict | None, env: str | None, records: list[dict]) -> str | None:
+    """From <env prefix>/.omm_prefetch.json (written by install.sh): whether this
+    target's weights are on disk for a GPU node without internet."""
+    if not plan or not plan.get("home") or not env:
+        return None
+    verdict = next((r.get("verdict") for r in reversed(records) if r.get("verdict")), None) or {}
+    try:
+        data = json.loads((Path(plan["home"]) / "envs" / env / ".omm_prefetch.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    variants = data.get("variants") or {}
+    row = variants.get(verdict.get("version") or "")
+    if row is None and len(variants) == 1:
+        row = next(iter(variants.values()))
+    if not isinstance(row, dict) or "state" not in row:
+        return None
+    return f"{row['state']}: {row.get('detail', '')}".strip()
+
+
+def summarize(ledger: Path, running: list[str] | None = None, done: bool = False) -> dict:
+    lines = [json.loads(ln) for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()]
     plan = next((ln for ln in lines if ln.get("phase") == "plan"), None)
     targets = plan["targets"] if plan else sorted({ln.get("target") for ln in lines if ln.get("target")})
-    out = [f"setup_sweep report -- ledger: {ledger}"]
-    counts: dict[str, int] = {}
+    rows, counts, pending = {}, {}, []
     for target in targets:
         records = [ln for ln in lines if ln.get("target") == target]
         status = target_status(records)
+        note, log = target_note(status, records)
+        env = next((r.get("env") for r in records if r.get("env")), None)
+        rows[target] = {"status": status, "env": env, "note": note, "log": log}
+        offline = _prefetch_state(plan, env, records)
+        if offline:
+            rows[target]["offline_weights"] = offline
         counts[status] = counts.get(status, 0) + 1
-        detail = ""
-        if status == "failed":
-            last = records[-1]
-            detail = f"  ({last['phase']} rc={last['returncode']})"
+        if status == "not_attempted":
+            pending.append(target)
+    run_dir = plan.get("run_dir") if plan else None
+    return {"ledger": str(ledger), "run_dir": run_dir, "names": NAMES_NOTE,
+            "provenance": str(Path(run_dir) / "provenance.json") if run_dir else None,
+            "structure": plan.get("structure") if plan else None, "finished": done,
+            "updated": utc_now(), "running": running or [], "pending": pending,
+            "counts": counts, "targets": rows}
+
+
+def write_summary(ledger: Path, running: list[str] | None = None, done: bool = False) -> Path:
+    summary = summarize(ledger, running, done)
+    path = run_dir_for(ledger) / "summary.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
+    tmp.replace(path)
+    return path
+
+
+def _summary_state(ledger: Path) -> tuple:
+    """What `report --wait` watches: per-target status, `running` and `finished`
+    from summary.json (its `updated` stamp is ignored)."""
+    try:
+        saved = json.loads((run_dir_for(ledger) / "summary.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return (None,)
+    statuses = tuple(sorted((t, r.get("status")) for t, r in (saved.get("targets") or {}).items()))
+    return statuses, tuple(saved.get("running") or ()), bool(saved.get("finished"))
+
+
+def wait_for_change(ledger: Path, timeout: float, poll: float = 5.0) -> str:
+    """Block until the summary changes (a target finishes, a status changes, the
+    running target moves on), the sweep finishes, or `timeout` seconds pass.
+    Returns "finished", "changed" or "timeout"."""
+    start = _summary_state(ledger)
+    if start[-1] is True:
+        return "finished"
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        time.sleep(min(poll, max(0.0, deadline - time.monotonic())))
+        now = _summary_state(ledger)
+        if now[-1] is True:
+            return "finished"
+        if now != start:
+            return "changed"
+    return "timeout"
+
+
+def report(ledger: Path) -> str:
+    """Per-target table, then one JSON line with the counts (the last stdout line)."""
+    summary_path = run_dir_for(ledger) / "summary.json"
+    summary = summarize(ledger)
+    finished = False
+    if summary_path.exists():
+        try:
+            saved = json.loads(summary_path.read_text(encoding="utf-8"))
+            finished, summary["running"] = bool(saved.get("finished")), saved.get("running", [])
+        except (OSError, json.JSONDecodeError):
+            pass
+    out = [f"setup_sweep report -- ledger: {ledger}"]
+    for target, info in summary["targets"].items():
+        status = "running" if target in summary["running"] and info["status"] == "not_attempted" else info["status"]
+        detail = f"  {info['note']}" if info["note"] else ""
         out.append(f"  {target:<22} {status}{detail}")
-    out.append("  " + " / ".join(f"{k}: {v}" for k, v in sorted(counts.items())))
+        if info["status"] == "failed" and info["log"]:
+            out.append(f"  {'':<22} log: {info['log']}")
+    out.append("  " + " / ".join(f"{k}: {v}" for k, v in sorted(summary["counts"].items())))
+    out.append(json.dumps({"finished": finished, "counts": summary["counts"], "running": summary["running"],
+                           "pending": summary["pending"], "summary": str(summary_path), "ledger": str(ledger)}))
     return "\n".join(out)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("mode", nargs="?", default="sweep", choices=("sweep", "report"))
-    ap.add_argument("--targets", default="", help="comma-separated model names (families or versions)")
+    ap.add_argument("--targets", default="", help="comma-separated model names (families or versions), or all")
+    ap.add_argument("--exclude", default="", help="comma-separated names to leave out (use with --targets all)")
+    ap.add_argument("--targets-file", default=None,
+                    help="file of targets: roster JSON {\"variants\": [...]} or a JSON list, or one name per line")
+    ap.add_argument("--structure", default=None,
+                    help="structure file every verification runs on (passed to setup_verify.py --structure)")
     ap.add_argument("--ledger", default=None, help="ledger path (default: new for sweep, latest for report)")
+    ap.add_argument("--wait", nargs="?", type=float, const=540.0, default=None, metavar="SECONDS",
+                    help="report only: block until a target finishes, the sweep finishes, or SECONDS pass "
+                         "(default 540, below a 10-minute tool-call limit), then print the report")
     ap.add_argument("--install-cmd", default=None, help="TEST ONLY: replacement install command")
     ap.add_argument("--verify-cmd", default=None, help="TEST ONLY: replacement verify command")
-    fr = ap.add_argument_group("fresh-root cycle")
+    fr = ap.add_argument_group("fresh-root cycle (maintainer validation of the recipes; never needed to install models)")
     fr.add_argument("--fresh-root", action="store_true", help="one disposable runtime root per target env")
     fr.add_argument("--runtime-parent", default=None, help="default: <hub parent>/.omm_fresh")
     fr.add_argument("--campaign-id", default=None, help="default: UTC timestamp")
@@ -1443,13 +1744,28 @@ def main() -> int:
             return 1
         first = next((ln for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()), "{}")
         is_campaign = "campaign_id" in json.loads(first)
+        if args.wait is not None and not is_campaign:
+            wait_for_change(ledger, args.wait)
         print(fresh_report(ledger) if is_campaign else report(ledger))
         return 0
 
     targets = [t.strip() for t in args.targets.split(",") if t.strip()]
+    if args.targets_file:
+        try:
+            targets += read_targets_file(Path(args.targets_file))
+        except (OSError, ValueError) as exc:
+            print(f"cannot read --targets-file: {exc}", file=sys.stderr)
+            return 1
+    targets = unique(expand_targets(targets, [e.strip() for e in args.exclude.split(",") if e.strip()], home))
     if not targets:
-        print("no targets given (--targets M1,M2,...)", file=sys.stderr)
+        print("no targets given (--targets M1,M2,... or --targets-file FILE)", file=sys.stderr)
         return 1
+    structure = None
+    if args.structure:
+        structure = Path(args.structure).expanduser().resolve()
+        if not structure.is_file():
+            print(f"--structure: no such file: {structure}", file=sys.stderr)
+            return 1
 
     if args.fresh_root:
         campaign_id = args.campaign_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
@@ -1484,10 +1800,13 @@ def main() -> int:
         return 0
 
     ledger = Path(args.ledger) if args.ledger else next_ledger_path(home)
+    print(f"setup_sweep: {len(targets)} target(s); ledger {ledger}; logs and summary.json in "
+          f"{run_dir_for(ledger)}; poll with: python3 scripts/setup_sweep.py report --wait", flush=True)
     sweep(
         targets, home, ledger,
         args.install_cmd.split() if args.install_cmd else None,
         args.verify_cmd.split() if args.verify_cmd else None,
+        structure=structure,
     )
     print(report(ledger))
     return 0

@@ -260,8 +260,8 @@ def test_run_singlepoint_bad_structure_graceful():
 @requires_mcp
 def test_install_model_reports_the_recipe_command_not_a_download(monkeypatch, tmp_path):
     """Environments are built from recipes only: install_model never downloads
-    an env; it returns the interpreter when installed, else the install.sh
-    command to run."""
+    an env; it returns the interpreter when installed, else the one install
+    command (the setup_sweep driver) to run."""
     server = mcp_server.build_server()
     install = _tool(server, "install_model")
     spec = {"env": "mace", "python": str(tmp_path / "envs" / "mace" / "bin" / "python"),
@@ -270,7 +270,7 @@ def test_install_model_reports_the_recipe_command_not_a_download(monkeypatch, tm
     out = install("MACE")
     assert out["ok"] is False
     from oh_my_mlip import registry
-    assert out["command"] == f'bash "{registry.home()}/install.sh" mace'   # absolute, runnable as given
+    assert out["command"] == f'python3 "{registry.home()}/scripts/setup_sweep.py" --targets MACE'   # absolute
     assert "$OH_MY_MLIP_HOME" not in out["command"]
     py = tmp_path / "envs" / "mace" / "bin" / "python"
     py.parent.mkdir(parents=True)
