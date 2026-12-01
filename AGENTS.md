@@ -405,6 +405,14 @@ failure is handled by the rows below and the stop rules at the end of this
 section; when those do not get the file, stop and report which file and which
 host were blocked.
 
+**A recovery never edits an env by hand.** Do not add, remove, upgrade or
+downgrade a package inside a hub env with `pip` or `conda`, for example
+another `openequivariance` version installed into a half-built SevenNet env.
+The env would then differ from its recipe, and a rebuild or another machine
+would not reproduce it. A fix is a change to `envs/<env>.yml` (or its
+`.build.sh`) followed by `install.sh --rebuild <env>`. If you cannot make that
+change, stop and report the failing step.
+
 ### RETRYABLE — try a different strategy, then continue
 
 | Error | Recovery |

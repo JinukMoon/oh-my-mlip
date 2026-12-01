@@ -15,6 +15,13 @@ machine needs depends on which models you install.
 - **Disk:** each env takes several GB, plus the model weights.
 - **Host RAM:** 16 GB is enough for every model except `UMA-m-1p1-*`, which needs
   32 GB or more.
+- **Network during the install**, behind a proxy or an allowlist: besides the conda
+  channels, PyPI, `download.pytorch.org/whl` and the weight hosts in `models.json`, some
+  builds and downloads reach other addresses. SevenNet's `openequivariance` 0.6.6 build
+  downloads LibTorch from `download.pytorch.org/libtorch/` (not `/whl`), and
+  `mace_mp(model='medium-mpa-0')` requests `github.com/ACEsuit/mace-mp/...`, which
+  redirects to `ACEsuit/mace-foundations`. When the allowlist blocks one of them, the
+  install fails at that step; report the blocked address to your administrator.
 
 ## Per env
 
