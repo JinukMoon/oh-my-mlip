@@ -26,12 +26,12 @@ Two licenses matter separately:
 | ❔ **Weights license not stated** | **SevenNet** (`SevenNet-MF-OMPA`, `SevenNet-Omni`) | The checkpoint files oh-my-mlip downloads carry no license statement (details below). |
 | 🔗 **Weak copyleft (LGPL-3.0)** | **DeePMD** (`DPA-3.1-3M-FT`), **DPA4** (`DPA-4.0.1-pro-MPtrj`) | Using the library is fine; modifications *to the library* must stay LGPL. |
 | 🔒 **Gated weights** | **UMA** (all `UMA-*` variants), **eSEN** (`eSEN-30M-OAM`) | Code is MIT, but the weights are under Meta licenses on Hugging Face (FAIR Chemistry License for UMA, OMat24 License for eSEN): accept the license, get access approved, log in with your token. Commercial use is permitted, subject to Meta's Acceptable Use Policy; the FAIR Chemistry License (UMA) also requires compliance with applicable laws, including trade control laws. |
-| 📎 **Attribution (CC-BY-4.0) weights** | **NequIP** (`NequIP-OAM-*`), **Allegro** (`Allegro-OAM-L`), **TACE** (`TACE-OAM-L`, `TECE-OAM-RRA-1.0`), **Prophet** (`Prophet-OAME-MBD`), **DPA** weights (`DPA-3.1-3M-FT`, `DPA-4.0.1-pro-MPtrj`), **MatRIS** (`MatRIS-10M-OAM`, see below) | Free incl. commercial, but you must credit the authors. |
+| 📎 **Attribution (CC-BY-4.0) weights** | **NequIP** (`NequIP-OAM-*`), **Allegro** (`Allegro-OAM-L`), **TACE** (`TACE-OAM-L`, `TECE-OAM-RRA-1.0`), **Prophet** (`Prophet-OAME-MBD`), **DPA** weights (`DPA-3.1-3M-FT`, `DPA-4.0.1-pro-MPtrj`, `DPA-4.1-Air-OAM`), **MatRIS** (`MatRIS-10M-OAM`, see below) | Free incl. commercial, but you must credit the authors. |
 
 Everything else below is permissive (MIT / Apache-2.0 / BSD-3-Clause), commercial
 use allowed.
 
-## Full table — 22 frameworks / 37 model variants
+## Full table — 23 frameworks / 38 model variants
 
 | Framework | Our variant(s) | GitHub | Code license | Weights license | Gated |
 |---|---|---|---|---|---|
@@ -57,6 +57,7 @@ use allowed.
 | **TACE** | TACE-OAM-L, TECE-OAM-RRA-1.0 | [xvzemin/tace](https://github.com/xvzemin/tace) | MIT | CC-BY-4.0 ([xvzemin/tace-foundations](https://huggingface.co/xvzemin/tace-foundations)) | no |
 | **Prophet** | Prophet-OAME-MBD | [kairosmaterial/prophet](https://github.com/kairosmaterial/prophet) | MIT | CC-BY-4.0 ([kairosmaterial/prophet](https://huggingface.co/kairosmaterial/prophet) on HF; also the repo's LICENSE-WEIGHTS). One training set (ELEMENTA) is CC-BY-NC-4.0; that is the dataset's licence, not the weights' | no |
 | **MACE-SOYO** | MACE-SOYO-OAM | [PrincessHakuryu/MACE-SOYO](https://github.com/PrincessHakuryu/MACE-SOYO) | MIT | MIT (the checkpoint is a release asset of the MIT-licensed repository) | no |
+| **DPA41** | DPA-4.1-Air-OAM | [deepmodeling/deepmd-kit](https://github.com/deepmodeling/deepmd-kit) | **LGPL-3.0** | CC-BY-4.0 (declared on [Matbench Discovery](https://matbench-discovery.materialsproject.org/models/dpa-4.1-air-oam); figshare file 70537293) | no |
 
 ¹ MatterSim: only the two open checkpoints (1M / 5M) are MIT; more advanced versions are gated behind Azure Quantum Elements (commercial Microsoft platform).
 Weights licenses are read from the record that hosts the checkpoint file oh-my-mlip downloads: the Hugging Face license tag, the Zenodo or figshare record's license, or the repository LICENSE when the file lives in the repository. Where another upstream declaration disagrees, the table gives both.
