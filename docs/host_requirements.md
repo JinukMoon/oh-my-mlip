@@ -109,9 +109,13 @@ On many clusters the login node has internet but no GPU, and the GPU nodes have
 a GPU but no internet. So: build every env on the login node, then verify (and
 compute) in batch jobs.
 
-- **Pick the GPU architecture by hand.** The login node has no GPU to detect, so
-  tell `install.sh` which GPU the jobs will use: `OMM_INSTALL_ARCH=sm80` (A100),
-  `sm90` (H100/H200), `sm86`, `sm89`, `sm120`. Recipes and the D3 kernel follow it.
+- **GPU architecture.** The login node has no GPU to detect. `scripts/setup_sweep.py`
+  reads the GPU types SLURM lists (`sinfo`) and installs for their architecture
+  (A100 sm80, H100/H200/GH200 sm90, A6000/A5000/A40 sm86, L40S/L4 sm89, ...).
+  When the cluster has several types it asks which one the jobs will use; answer
+  with `--gpu-arch smNN` or `--partition P`. With `install.sh` alone, set
+  `OMM_INSTALL_ARCH=sm80` (A100), `sm90` (H100/H200), `sm86`, `sm89` or `sm120`
+  yourself. Recipes and the D3 kernel follow it.
 - **Keep envs and caches out of `$HOME`.** Home directories on clusters often allow
   only a few GB or a few tens of thousands of files; an env alone has more. Put the
   clone (`OH_MY_MLIP_HOME`) and every cache on project storage:
@@ -167,7 +171,10 @@ compute) in batch jobs.
   reachable. A site host with a public address that a job must reach (for example
   a login node) goes in `OMM_OFFLINE_ALLOW=<host>[,<host>...]`.
 - **Verify in a GPU job.** `setup_verify.py` refuses at once on a node without a
-  GPU. A SLURM job for one model (account, partition and GPU syntax are site-specific):
+  GPU. On a login node `scripts/setup_sweep.py` writes the job for you,
+  `<run dir>/gpu_verify_job.sh` (`--account`, `--partition` go into it), and prints
+  the `sbatch` and `report --wait` commands. By hand, a SLURM job for one model
+  (account, partition and GPU syntax are site-specific):
   ```bash
   #!/bin/bash
   #SBATCH --account=<account> --partition=<gpu partition> --gres=gpu:1 --time=00:20:00
