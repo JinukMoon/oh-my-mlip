@@ -10,7 +10,14 @@ Install MACE and SevenNet and check they run on my GPU.
 ```
 
 The agent installs each env, compiles what your GPU needs, and reports a model
-only once it has computed energy and forces there.
+only once it has computed energy and forces there. An agent always does this
+with one command, which builds each env once, verifies every model and keeps a
+per-model summary; it never calls `install.sh` itself:
+
+```bash
+python3 scripts/setup_sweep.py --targets MACE,SevenNet [--structure my.vasp]   # in the background
+python3 scripts/setup_sweep.py report                                          # poll
+```
 
 ## One or several models
 

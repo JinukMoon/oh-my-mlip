@@ -41,9 +41,9 @@ def _env_not_installed_msg(model: str, env: str, python_exe: str) -> str:
     """
     return (
         f"the conda env {env!r} for {model} is not materialized yet "
-        f"(interpreter not found: {python_exe}). Install it first:\n"
-        f'    bash "{registry.home()}/install.sh" {model}\n'
-        f"  (or by env name: install.sh {env})."
+        f"(interpreter not found: {python_exe}). Install and verify it first, in the background:\n"
+        f'    python3 "{registry.home()}/scripts/setup_sweep.py" --targets {model}\n'
+        f"  (poll with: setup_sweep.py report; AGENTS.md, \"Installing or verifying models\")."
     )
 
 

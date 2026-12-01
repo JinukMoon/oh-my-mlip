@@ -11,6 +11,32 @@ and is called through that env's Python interpreter. Nothing here needs a job
 scheduler; where it helps, the tools can also write a SLURM script for the user
 to submit themselves.
 
+## Installing or verifying models: one command
+
+To install and/or verify any model or models, one or all of them, run exactly
+this command, in the background, and poll it with `report`:
+
+```bash
+source "$OH_MY_MLIP_HOME/env.sh" && mkdir -p "$OH_MY_MLIP_HOME/.sweep" && \
+  nohup python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" --targets <M1,M2,...> \
+  [--targets-file <file>] [--structure <file>] > "$OH_MY_MLIP_HOME/.sweep/sweep.out" 2>&1 &
+python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" report     # poll; the last line is JSON
+```
+
+- Do not call `install.sh` directly, do not loop over it, and do not write your
+  own driver script. The command above groups the targets by env, builds each
+  env once, verifies every target, never stops on a failure, and keeps
+  `.sweep/setup_sweep_<NNNN>/summary.json` up to date (status, note and log path
+  per target).
+- `--targets-file` takes a roster JSON (`{"variants": [...]}`) or one name per
+  line. `--structure` is the structure every verification runs on; give it when
+  the task names one.
+- The sweep is finished when the last line of `report` says `"finished": true`.
+- Recovery is allowed only after it has finished, and only for rows marked
+  `failed`. For each one, follow §9.4 "After the sweep": the guardrail
+  (`scripts/setup_guardrail.py`) and §8. Then run the same command again with
+  only those targets.
+
 ## Ground rules — read before installing anything
 
 1. **One env at a time.** Build, compile and verify one env completely before
@@ -26,10 +52,11 @@ to submit themselves.
    `scripts/setup_verify.py <model> --json` passes: it computes energy and forces
    and confirms the GPU was used. A zero exit code from `install.sh` is not
    enough.
-3. **Recover, but boundedly.** When an install fails, classify the error with §8
-   and retry with a *different* strategy. `scripts/setup_guardrail.py` stops the
-   loop when the same error repeats or the attempt budget runs out; then report to
-   the user instead of retrying.
+3. **Recover, but boundedly, and only after the sweep.** When the install sweep
+   has finished with `failed` rows, classify each error with §8 and retry with a
+   *different* strategy. `scripts/setup_guardrail.py` stops the loop when the same
+   error repeats or the attempt budget runs out; then report to the user instead
+   of retrying.
 4. **A label in the registry is not proof for this machine.** A `validation`
    value or note in `models.json` describes where the model was checked before.
    Whether it works *here* is decided only by `setup_verify.py` on this machine;
@@ -511,73 +538,72 @@ Installing everything takes 100+ GB and hours, so ask once, clearly:
 
 ### 9.4 Running the installs
 
-`scripts/setup_sweep.py --targets <M1,M2,...>` runs a batch: one env at a time,
-gated models without a token recorded as `skipped_gated`, a failure never stops
-the rest, a `DISK_FLOOR_GB` (30 GB) free-disk check before each target (below it, the remaining
-targets are recorded as `skipped_disk`), and one JSONL line per step under
-`.sweep/`. Do not loop over `install.sh` by hand.
+Every install, of one model or of all of them, is the one command at the top of
+this file: `scripts/setup_sweep.py`, launched in the background and polled with
+`scripts/setup_sweep.py report`. For it:
 
-For each target:
+- **State first:** if `scripts/setup_survey.py --table <model>` already shows
+  `ready`, the sweep still runs its verification; it does not rebuild a ready
+  env (`install.sh` finishes a partial env whose imports work, and never builds
+  a duplicate).
+- **What it does:** it groups the targets by env and handles one env at a time.
+  A gated model without a token is recorded as `skipped_gated`. It checks the
+  `DISK_FLOOR_GB` (30 GB) free-disk limit before each env; below it, the
+  remaining targets are recorded as `skipped_disk`. It runs `install.sh <env>`
+  once, then `setup_verify.py <target> --json [--structure <file>]` for each
+  target. A failure never stops the rest. One JSONL line per step goes to
+  `.sweep/setup_sweep_<NNNN>.jsonl`, and the full logs and `summary.json` go to
+  `.sweep/setup_sweep_<NNNN>/`.
+- **Polling:** a first build takes 30 to 120 minutes, longer than one agent
+  tool call may run (Claude Code's Bash tool stops a call after 2 minutes by
+  default, 10 at most). Poll with short foreground calls, for example
+  `sleep 60; python3 scripts/setup_sweep.py report | tail -1`.
+  - Do not end your turn to wait for a background notification. In a one-shot
+    session (`claude -p`, `codex exec`) the session ends with the turn and
+    nothing wakes it again. The `nohup` launch keeps the sweep itself alive
+    either way.
+  - A tool call that times out while you wait is not an install error: keep
+    polling. Do not start a second sweep, and do not run `install.sh` beside
+    it; `install.sh` refuses a second build of an env that is being built.
+- **Variants:** name each variant the user asked for as a target. A family name
+  verifies its default variant. Every variant of a family is verified only when
+  the user asks for that, since each one downloads its own weights.
 
-0. **State first:** `scripts/setup_survey.py --table <model>` (read-only). If
-   `ready`, go to step 4 and stop when verification passes; otherwise continue
-   (`install.sh` finishes a partial env whose imports work, and asks for
-   `--rebuild` when they do not; it never builds a duplicate).
-1. **Install: launch detached, then poll.** A first build takes 30 to 120
-   minutes, longer than one agent tool call may run (Claude Code's Bash tool
-   stops a call after 2 minutes by default, 10 at most). With
-   `OH_MY_MLIP_HOME` exported and `L=$OH_MY_MLIP_HOME/.sweep; mkdir -p $L`:
+**Reading the result.** Each target's verdict comes from `setup_verify.py`. It
+picks CPU when the driver is too old (ground rule 6), computes energy and
+forces, and confirms GPU use. Its verdict fields are `pass`, `device`,
+`degraded`, `reason`, `energy_ev`, `fmax_ev_a`, `forces_shape`,
+`gpu_pid_confirmed`, `gpu_mem_bytes` and `local_record`. A pass is recorded in
+the machine-local `models.local.json`, which `resolve()` exposes as
+`local_verified`. The summary's statuses are:
 
-   ```bash
-   nohup bash "$OH_MY_MLIP_HOME/install.sh" <model> > "$L/install_<env>.log" 2>&1 &
-   echo $! > "$L/install_<env>.pid"
-   ```
+- `verified`: a clean GPU pass;
+- `degraded`: a CPU pass, with its reason;
+- `failed`: the row's note and log say where it failed;
+- `skipped_gated` and `skipped_disk`;
+- `not_attempted`: the target never ran.
 
-   Then poll it yourself with short foreground calls, each well inside the
-   tool's time limit (for example `sleep 60; kill -0 $(cat <pid file>)`): the
-   install succeeded when `envs/<env>/.omm_ready` exists and the pid has
-   exited; it failed when the pid has exited without it (read the log). Do
-   not end your turn to wait for a background notification: in a one-shot
-   session (`claude -p`, `codex exec`) the session ends with the turn and
-   nothing wakes it again, so `setup_verify` never runs. The `nohup` launch
-   keeps the build itself alive either way.
-   - A tool call that times out or is killed while you wait is not an install
-     error. Do not re-run `install.sh` and do not give that output to
-     `setup_guardrail.py`; keep polling. `install.sh` refuses a second build
-     of an env that is still being built.
-   - `install.sh` stops without deleting anything when an existing env's
-     imports fail, which is what an interrupted build leaves. Re-run it with
-     `--rebuild <env>` to delete that env and build it again; it never
-     deletes a symlinked env, or one whose import check timed out.
-2. **Guardrail** (only after an install that failed; after a successful one
-   go straight to step 4, since the finished build itself may have taken the
-   disk below the floor): save the attempt's stderr to a file as-is, then run
-   `scripts/setup_guardrail.py gate --state <state-file>
-   --stderr-file <stderr-file>`. Read its JSON verdict (the exit code is always
-   0): `guardrail_halt` / `wallclock_halt` stop; `stalled` /
-   `stalled_cumulative` stop and ask for documentation (§8); `ok` continues.
-3. **On failure:** classify with §8, apply that strategy, back to step 1.
-4. **Verify:** `scripts/setup_verify.py <model> --json` for each variant the
-   user named (a family name verifies its default variant; `--all-variants`
-   verifies every variant of the family and downloads each one's weights, so
-   do that only when asked). It picks CPU when the
-   driver is too old (ground rule 6), computes energy and forces, confirms GPU use,
-   and prints one verdict (`pass`, `device`, `degraded`, `reason`, `energy_ev`,
-   `fmax_ev_a`, `forces_shape`, `gpu_pid_confirmed`, `gpu_mem_bytes`,
-   `local_record`); exit 0 means pass. A pass is recorded in the machine-local
-   `models.local.json`, which `resolve()` exposes as `local_verified`. Report the
-   verdict as printed; do not run your own GPU check. `pass: true, degraded:
-   false` is a clean GPU pass; `degraded: true` is a CPU pass with a reason;
-   `pass: false` goes back to step 3.
-5. **Report:** model, env path, `energy_ev`, `forces_shape`, `device`, `degraded`
-   (with reason), `gpu_pid_confirmed`, and the `d3` state. When `d3` is not
-   `pass` (the kernel build failed at install), report the model as
-   "ready, D3 unavailable", never plain "ready": a D3 request in that env fails at
-   once with the build's reason (`<prefix>/.omm_d3`), and re-running `install.sh
-   <env>` retries the build.
+Report them as printed; do not run your own GPU check. Report each model with
+its env path, `energy_ev`, `forces_shape`, `device`, `degraded` (with the
+reason), `gpu_pid_confirmed` and the `d3` state. When `d3` is not `pass` (the
+kernel build failed at install), the summary note says so: report the model as
+"ready, D3 unavailable", never plain "ready". A D3 request in that env fails at
+once with the build's reason (`<prefix>/.omm_d3`).
 
-After a batch, retry each failed target through steps 1–4, then run
-`scripts/setup_sweep.py report`; targets that never ran show as `not_attempted`.
+**After the sweep: recovery for `failed` rows only.** For each failed target:
+
+1. Run `scripts/setup_guardrail.py gate --state <state-file> --stderr-file <log>`,
+   where `<log>` is the row's log from `summary.json`. Read its JSON verdict
+   (the exit code is always 0):
+   - `guardrail_halt` and `wallclock_halt`: stop.
+   - `stalled` and `stalled_cumulative`: stop and ask for documentation (§8).
+   - `ok`: continue.
+2. Classify the error with §8 and apply the strategy it names. That may be one
+   command §8 gives for the class, for example `install.sh --rebuild <env>` for
+   an env whose imports fail after an interrupted build, or
+   `scripts/install_nvidia_wheels.py <env>`.
+3. Run the one command again with only the failed targets.
+
 A single gated request without a token stops per §5; in a batch it is recorded
 as `skipped_gated`.
 
@@ -668,7 +694,7 @@ process under `$OH_MY_MLIP_HOME/.mcp_jobs/`, stopped after `timeout_s`); poll
 | §0 one model's `resolve()` dict | `describe_model` |
 | §5 gated / weights status | `model_status` |
 | §1, §6 is an env installed / the command that builds it | `install_model` |
-| §9.4 step 4 verify an install on the GPU | `verify_model` |
+| §9.4 verify an install on the GPU | `verify_model` |
 | §3A single point | `run_singlepoint` |
 | §3A relaxation | `run_relax` |
 | §3B CatBench across models | `run_catbench` |

@@ -4,6 +4,16 @@ description: Install an oh-my-mlip MLIP model environment and verify energy+forc
 argument-hint: "<model … | all | all except <model …>>  e.g. MACE-MPA-0 · MACE SevenNet ORB · all · all except UMA eSEN"
 ---
 
+**Mandatory install command.** Any install or verification, of one model or many,
+is exactly one call:
+`cd "$OH_MY_MLIP_HOME" && python3 scripts/setup_sweep.py --targets <names> [--targets-file <roster>] [--structure <file>]`,
+started under `nohup` after sourcing the hub's `env.sh`, then polled with
+`setup_sweep.py report` until its final JSON line shows `"finished": true`.
+Never invoke `install.sh` yourself, never wrap it in a loop, and never write a
+driver script of your own. Recovery comes only after that call has finished, only
+for its `failed` rows, through the guardrail, followed by the same call for just
+those names (`AGENTS.md`, "Installing or verifying models").
+
 The hub is `$OH_MY_MLIP_HOME` (default `~/.oh-my-mlip`); if neither exists,
 clone it there first (`$OH_MY_MLIP_HOME/AGENTS.md §9.0`). Read the AGENTS.md
 and run the scripts of that clone, never the copy inside the plugin directory.
@@ -13,24 +23,22 @@ multiple, or all), plus `AGENTS.md §5` (gated models) and `AGENTS.md §8`
 (error-class recovery policy) that §9 leans on. Read them now and follow
 them verbatim; this skill carries no procedure of its own.
 
-Success oracle: `scripts/setup_verify.py <variant> --json` passes with
-`degraded: false`; it computes energy and forces and confirms GPU use. Its
-`d3` item (one D3 calculation) is reported separately: a D3 fail is a D3
-problem to report, not an energy/forces fail; say "ready, D3 unavailable"
-(AGENTS.md §9.4 step 5), never plain "ready".
+Success oracle: the sweep's row for the variant is `verified`, which means
+`scripts/setup_verify.py` passed with `degraded: false` (energy and forces
+computed, GPU use confirmed). Its `d3` item (one D3 calculation) is reported
+separately: a D3 fail is a D3 problem to report, not an energy/forces fail;
+say "ready, D3 unavailable" (AGENTS.md §9.4), never plain "ready".
 `install.sh` exit 0, or energies printed by `run_examples/single_point.py`,
 are never sufficient on their own.
 
-A first build outlasts one tool call: start `install.sh` detached and poll
-it as `AGENTS.md §9.4` step 1 describes; never wait on it inside a single call.
+A first build outlasts one tool call: poll the background sweep with short
+calls as `AGENTS.md §9.4` describes; never wait on it inside a single call.
 
-Deterministic entry scripts, called in the order `AGENTS.md §9` drives them:
-`scripts/setup_survey.py` (state + disk-budget read; `--table <model>` for a
-single target), `install.sh` (build / adopt-or-heal),
-`scripts/setup_guardrail.py` (stop-condition verdict),
-`scripts/setup_verify.py` (compute witness + local-ledger upsert),
-`scripts/setup_sweep.py` (batch driver + JSONL report, for `all` or several
-targets). Use these scripts instead of re-deriving any fact they compute.
+Deterministic scripts: `scripts/setup_survey.py` (state + disk-budget read;
+`--table <model>` for a single target) before the sweep, the sweep itself
+(which calls `install.sh` and `scripts/setup_verify.py`), and
+`scripts/setup_guardrail.py` (stop-condition verdict) for failed rows after it.
+Use them instead of re-deriving any fact they compute.
 
 Routing notes:
 - Bootstrapping the repo from an arbitrary cwd (locating vs. cloning,
@@ -42,8 +50,8 @@ Routing notes:
 - The human approval checkpoint before an `all` / `all except` build starts
   (survey → render → approve); named models are approved by being named —
   `AGENTS.md §9.2`, `§9.3`.
-- The per-target install → guardrail → verify loop and the batch sweep +
-  recovery pass — `AGENTS.md §9.4`.
+- The sweep, its summary and the recovery pass for failed rows —
+  `AGENTS.md §9.4`.
 - Arch-pinned (NequIP/Allegro) first-run compilation — `AGENTS.md §9.5`
   and `§6`.
 - Gated models (`gated: true` in `models.json`): never proceed without a

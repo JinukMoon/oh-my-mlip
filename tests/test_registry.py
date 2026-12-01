@@ -531,10 +531,8 @@ def test_worker_missing_env_raises_actionable_message(monkeypatch, tmp_path):
         w.start()
     msg = str(ei.value)
     assert "not materialized" in msg
-    assert "install.sh" in msg
-    assert "MACE" in msg
-    # the resolved env name appears so the by-env-name command is shown too
-    assert "mace" in msg
+    assert "scripts/setup_sweep.py\" --targets MACE" in msg   # the one install command
+    assert "install.sh" not in msg
 
 
 def test_run_missing_env_raises_actionable_message(monkeypatch, tmp_path):
@@ -545,7 +543,7 @@ def test_run_missing_env_raises_actionable_message(monkeypatch, tmp_path):
         provider.run("MACE", object(), ("energy",))
     msg = str(ei.value)
     assert "not materialized" in msg
-    assert "install.sh" in msg
+    assert "setup_sweep.py" in msg
 
 
 def test_package_imports_without_torch_ase():

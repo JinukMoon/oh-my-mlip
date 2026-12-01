@@ -152,6 +152,162 @@ def test_ledger_runid_monotonic(tmp_path):
     assert driver.next_ledger_path(tmp_path).name == "setup_sweep_0008.jsonl"
 
 
+
+# --- one-command install: env grouping, --structure, --targets-file, summary ---
+
+def _grouped_home(tmp_path: Path) -> Path:
+    (tmp_path / "models.json").write_text(json.dumps({
+        "_meta": {},
+        "Alpha": {"env": "alpha", "versions": {"A-1": {"gated": False}, "A-2": {"gated": False}}},
+        "Beta": {"env": "beta", "versions": {"B-1": {"gated": False}}},
+        "Gated": {"env": "gated", "versions": {"X-1": {"gated": True}}},
+    }))
+    return tmp_path
+
+
+def _recording_scripts(tmp_path: Path, install_fail_env: str = "") -> tuple[str, str, Path]:
+    calls = tmp_path / "calls.txt"
+    install = _script(tmp_path / "fake_install.sh",
+                      f'echo "install $*" >> {calls}; echo "building $1"; '
+                      f'if [ "$1" = "{install_fail_env}" ]; then echo "solver conflict for $1" >&2; exit 3; fi')
+    verify = _script(tmp_path / "fake_verify.sh",
+                     f'echo "verify $*" >> {calls}; '
+                     'echo \'{"pass": true, "degraded": false, "device": "cuda", "energy_ev": -1.5, '
+                     '"d3": {"state": "fail", "reason": "no nvcc"}}\'')
+    return install, verify, calls
+
+
+def test_targets_are_grouped_by_env_install_once_then_verify_each(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    home = _grouped_home(tmp_path)
+    install, verify, calls = _recording_scripts(tmp_path)
+    ledger = tmp_path / ".sweep" / "setup_sweep_0001.jsonl"
+    ledger.parent.mkdir()
+    driver.sweep(["A-1", "Beta", "A-2"], home, ledger, [install], [verify], min_free_gb=0)
+    lines = calls.read_text().splitlines()
+    # alpha is built once (first, as it appears first), then both of its targets are verified
+    assert lines == ["install alpha", "verify A-1 --json", "verify A-2 --json",
+                     "install beta", "verify Beta --json"]
+    run_dir = tmp_path / ".sweep" / "setup_sweep_0001"
+    assert (run_dir / "install_alpha.log").read_text().strip() == "building alpha"
+    summary = json.loads((run_dir / "summary.json").read_text())
+    assert summary["finished"] is True and summary["pending"] == [] and summary["running"] == []
+    assert summary["counts"] == {"verified": 3}
+    assert summary["targets"]["A-2"]["env"] == "alpha"
+    assert "d3=fail" in summary["targets"]["A-1"]["note"]
+    assert summary["targets"]["A-1"]["log"] == str(run_dir / "verify_A-1.log")
+
+
+def test_structure_is_passed_to_every_verification(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    home = _grouped_home(tmp_path)
+    install, verify, calls = _recording_scripts(tmp_path)
+    structure = tmp_path / "Cu4.vasp"
+    structure.write_text("Cu4\n")
+    driver.sweep(["Alpha", "Beta"], home, tmp_path / "l.jsonl", [install], [verify],
+                 min_free_gb=0, structure=structure)
+    verifies = [ln for ln in calls.read_text().splitlines() if ln.startswith("verify")]
+    assert verifies == [f"verify Alpha --json --structure {structure}",
+                        f"verify Beta --json --structure {structure}"]
+    plan = json.loads((tmp_path / "l.jsonl").read_text().splitlines()[0])
+    assert plan["structure"] == str(structure)
+
+
+def test_failed_install_is_summarised_with_its_log_and_the_sweep_goes_on(tmp_path, monkeypatch):
+    for var in ("HF_TOKEN", "HF_TOKEN_PATH", "OMM_HF_TOKEN_FILE"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))  # hide any real hf cache token
+    home = _grouped_home(tmp_path)
+    install, verify, calls = _recording_scripts(tmp_path, install_fail_env="alpha")
+    ledger = tmp_path / "l.jsonl"
+    driver.sweep(["A-1", "A-2", "X-1", "Beta", "Nope"], home, ledger, [install], [verify], min_free_gb=0)
+    summary = json.loads((tmp_path / "l" / "summary.json").read_text())
+    rows = summary["targets"]
+    assert rows["A-1"]["status"] == rows["A-2"]["status"] == "failed"
+    assert rows["A-1"]["note"] == "install.sh alpha exit 3: solver conflict for alpha"
+    assert Path(rows["A-1"]["log"]).read_text().strip() == "solver conflict for alpha"
+    assert rows["X-1"]["status"] == "skipped_gated"
+    assert rows["Beta"]["status"] == "verified"
+    assert rows["Nope"]["status"] == "failed" and "unknown model" in rows["Nope"]["note"]
+    assert summary["counts"] == {"failed": 3, "skipped_gated": 1, "verified": 1}
+    # the gated env is never built
+    assert "install gated" not in calls.read_text()
+    # report: the table, then ONE JSON line with the counts
+    last = json.loads(driver.report(ledger).splitlines()[-1])
+    assert last["finished"] is True and last["counts"] == summary["counts"] and last["pending"] == []
+
+
+def test_disk_floor_skips_the_remaining_envs_in_the_summary(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    home = _grouped_home(tmp_path)
+    install, verify, calls = _recording_scripts(tmp_path)
+    driver.sweep(["A-1", "A-2", "Beta"], home, tmp_path / "l.jsonl", [install], [verify], min_free_gb=10**9)
+    summary = json.loads((tmp_path / "l" / "summary.json").read_text())
+    assert summary["counts"] == {"skipped_disk": 3}
+    assert not calls.exists()
+
+
+def test_installed_but_not_yet_verified_target_is_pending(tmp_path):
+    ledger = tmp_path / "l.jsonl"
+    ledger.write_text(
+        json.dumps({"seq": 0, "phase": "plan", "targets": ["A-1", "A-2"]}) + "\n"
+        + json.dumps({"seq": 1, "target": "A-1", "env": "alpha", "phase": "install", "returncode": 0,
+                      "stderr_tail": "", "verdict": None}) + "\n"
+        + json.dumps({"seq": 2, "target": "A-2", "env": "alpha", "phase": "install", "returncode": 0,
+                      "stderr_tail": "", "verdict": None}) + "\n"
+        + json.dumps({"seq": 3, "target": "A-1", "env": "alpha", "phase": "verify", "returncode": 0,
+                      "stderr_tail": "", "verdict": {"pass": True, "degraded": False}}) + "\n")
+    summary = driver.summarize(ledger)
+    assert summary["pending"] == ["A-2"] and summary["counts"] == {"verified": 1, "not_attempted": 1}
+
+
+def test_targets_file_formats(tmp_path):
+    roster = tmp_path / "roster.json"
+    roster.write_text(json.dumps({"variants": ["MACE-MPA-0", {"version": "7net-omni"}, {"name": "ORB"}]}))
+    assert driver.read_targets_file(roster) == ["MACE-MPA-0", "7net-omni", "ORB"]
+    plain = tmp_path / "list.json"
+    plain.write_text(json.dumps(["A-1", "Beta"]))
+    assert driver.read_targets_file(plain) == ["A-1", "Beta"]
+    lines = tmp_path / "targets.txt"
+    lines.write_text("# roster\nA-1\n\n  Beta   # second\n")
+    assert driver.read_targets_file(lines) == ["A-1", "Beta"]
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({"models": ["A-1"]}))
+    import pytest
+    with pytest.raises(ValueError):
+        driver.read_targets_file(bad)
+    assert driver.unique(["A-1", "a-1", "Beta", "A-1"]) == ["A-1", "Beta"]
+
+
+def test_cli_targets_file_and_structure(tmp_path, monkeypatch, capsys):
+    import sys as _sys
+    from collections import namedtuple
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    (tmp_path / "hub").mkdir()
+    home = _grouped_home(tmp_path / "hub")
+    install, verify, calls = _recording_scripts(tmp_path)
+    monkeypatch.setenv("OH_MY_MLIP_HOME", str(home))
+    usage = namedtuple("usage", "total used free")
+    monkeypatch.setattr(driver.shutil, "disk_usage", lambda _p: usage(10**15, 0, 10**15))  # host disk not under test
+    roster = tmp_path / "roster.json"
+    roster.write_text(json.dumps({"variants": ["A-1", "Beta"]}))
+    structure = tmp_path / "Cu4.vasp"
+    structure.write_text("Cu4\n")
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "--targets", "A-2", "--targets-file", str(roster),
+                                       "--structure", str(structure),
+                                       "--install-cmd", install, "--verify-cmd", verify])
+    assert driver.main() == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("setup_sweep: 3 target(s); ledger ")
+    final = json.loads(out[-1])
+    assert final["counts"] == {"verified": 3} and final["finished"] is True
+    assert calls.read_text().splitlines()[0] == "install alpha"
+    assert f"verify Beta --json --structure {structure}" in calls.read_text()
+    # a missing structure file stops before anything runs
+    monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "--targets", "A-1", "--structure", str(tmp_path / "nope.vasp")])
+    assert driver.main() == 1
+
+
 # ═══════════════════════════════════════════════════════════════════════════
 # --fresh-root cycle (plan G2): whole cycles GPU-free against a throwaway git
 # hub, every external step a fake script injected through FreshHooks.
