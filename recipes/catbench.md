@@ -1,5 +1,7 @@
 # Recipe: catbench adsorption benchmark
 
+**The run itself is one command:** `python3 scripts/catbench_campaign.py --dataset ... --models ... --out <dir>`, followed with `report --wait` (`AGENTS.md`). It emits the jobs, runs every model, retries one CUDA out-of-memory with calc_num 1 and writes the report; the steps below are what it executes, for planning and evidence, not for running by hand.
+
 Mechanics live in `docs/agent/workflows.md §3B` (materialized jobs through
 `scripts/catbench_jobgen.py`, one process per model, aggregation through
 `scripts/catbench_report.py`), `run_examples/README.md` (data layout) and

@@ -522,9 +522,9 @@ WORKFLOW_COMMANDS = {
     "wait": "scripts/setup_sweep.py report --wait",
     "single point": "run_examples/single_point.py",
     "relax": "run_examples/relax.py",
-    "catbench": "run_examples/catbench_quickstart.py",
-    "fine-tune": "scripts/ft_run.py",
-    "distill": "scripts/distill_bootstrap.py",
+    "catbench": "scripts/catbench_campaign.py",
+    "fine-tune": "scripts/ft_campaign.py",
+    "distill": "scripts/distill_campaign.py start",
 }
 
 

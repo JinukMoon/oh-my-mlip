@@ -1,5 +1,7 @@
 # Recipe: fine-tune a registered model on your own data
 
+**The run itself is one command:** `python3 scripts/ft_campaign.py --dataset <extxyz> --models ... --out <dir> [--epochs N | --gpu-hours-cap H]`, followed with `report --wait` (`AGENTS.md`). It makes one shared split, scores zero-shot, trains each model with its default recipe under the same budget and scores the checkpoint (`scripts/ft_verify.py --eval`); the steps below are what it executes, for planning and evidence, not for running by hand.
+
 Mechanics live in `docs/agent/workflows.md §3C` (convert → `ft_run` → `ft_verify`, exit
 codes, licence notice) and `docs/finetune.md` (generated per-framework
 audit: upstream command, dataset format, per-variant status matrix). This

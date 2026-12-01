@@ -6,15 +6,21 @@ argument-hint: "[--dataset PATH] [--models MODEL1,MODEL2,...] [--d3]"
 
 Every command runs from the hub: `cd "$OH_MY_MLIP_HOME" && source env.sh && <command>`.
 
-1. `python3 run_examples/catbench_quickstart.py <tag> --only <A,B> --catbench-version <ver> --emit-only`.
-   It fetches the dataset when it is missing and writes one job per model through
-   `scripts/catbench_jobgen.py`.
-2. `bash jobs/run_catbench_<MLIP>.sh`, for each job it wrote, one model at a time.
-3. `python3 scripts/catbench_report.py --out ./report --result ./result --catbench-version <ver> --expect-models <A,B>`.
-   Report `report/mae_table.md` as printed.
+Start the benchmark in the background:
+`nohup python3 scripts/catbench_campaign.py --dataset <tag | path/to/<tag>_adsorption.json> --models <A,B | all> [--all-versions] [--d3] --out <dir> > <dir>.log 2>&1 &`
 
-Never hand-write a job file, a calculator or a table.
+Follow it with `python3 scripts/catbench_campaign.py report --out <dir> --wait`: a
+single foreground call with the longest tool timeout, repeated until
+`"finished": true`. Then report `<dir>/report/mae_table.md` and the per-model
+statuses as printed.
+
+The campaign does every step:
+- writes the jobs (`run_examples/catbench_quickstart.py` and `scripts/catbench_jobgen.py`);
+- runs each model in turn, retrying once with calc_num 1 after a CUDA out-of-memory error;
+- builds the report (`scripts/catbench_report.py`).
+
+Never run those pieces by hand, and never hand-write a job, a calculator or a table.
 
 Read further only if needed:
-- VASP data, your own calculator, D3 or SLURM: `docs/agent/workflows.md §3B`;
+- converting the user's VASP data, or using their own calculator: `docs/agent/workflows.md §3B`;
 - a whole job with a plan and evidence: `recipes/catbench.md`.

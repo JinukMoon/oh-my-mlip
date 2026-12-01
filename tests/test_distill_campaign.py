@@ -1,0 +1,97 @@
+"""scripts/distill_campaign.py: bootstrap, detached chain, report --wait. GPU-free:
+a fake bootstrap writes a run_distill.sh that only touches run/.al_status."""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+import distill_campaign as dc  # noqa: E402
+
+BOOT = r'''
+import sys, pathlib
+a = sys.argv[1:]
+w = pathlib.Path(a[a.index("--work") + 1]); w.mkdir(parents=True, exist_ok=True)
+(w / "argv.txt").write_text(" ".join(a))
+(w / "run_distill.sh").write_text("mkdir -p run; sleep 0.5; echo 'done: target reached' > run/.al_status\n")
+(w / "acceptance.json").write_text("{}")
+'''
+VERIFY = 'import json; print(json.dumps({"pass": True}))\n'
+
+
+def _hub(tmp_path):
+    hub = tmp_path / "hub"
+    (hub / "scripts").mkdir(parents=True)
+    (hub / "scripts" / "distill_verify.py").write_text(VERIFY)
+    boot = tmp_path / "boot.py"
+    boot.write_text(BOOT)
+    lmp = tmp_path / "lmp"
+    lmp.write_text("")
+    return hub, boot, lmp
+
+
+def _wait_done(work, timeout=15):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        snap = dc.snapshot(work)
+        if snap["finished"]:
+            return snap
+        time.sleep(0.1)
+    raise AssertionError("chain did not finish")
+
+
+def test_start_bootstraps_runs_the_loop_and_verifies(tmp_path, capsys):
+    hub, boot, lmp = _hub(tmp_path)
+    work = tmp_path / "work"
+    rc = dc.start(["--teacher", "MACE-MPA-0", "--structure", "s.xyz", "--work", str(work), "--target-ps", "5"],
+                  home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)])
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["started"] is True
+    assert "--teacher MACE-MPA-0" in (work / "argv.txt").read_text() and "--target-ps 5" in (work / "argv.txt").read_text()
+    snap = _wait_done(work)
+    assert snap["al_status"] == "done: target reached" and snap["verify"] == {"pass": True}
+    # a second start resumes without bootstrapping again
+    (work / "argv.txt").unlink()
+    assert dc.start(["--work", str(work)], home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)]) == 0
+    assert not (work / "argv.txt").exists()
+    _wait_done(work)
+    assert json.loads((work / ".campaign" / "status.json").read_text())["resumed"] is True
+
+
+def test_running_chain_is_not_started_twice(tmp_path, capsys):
+    work = tmp_path / "w"
+    (work / ".campaign").mkdir(parents=True)
+    (work / ".campaign" / "status.json").write_text(json.dumps({"pid": os.getpid()}))
+    assert dc.start(["--work", str(work)]) == 0
+    assert json.loads(capsys.readouterr().out)["running"] is True
+
+
+def test_missing_lmp_builds_first_or_stops(tmp_path):
+    script = dc.chain_script(tmp_path, "/engine", tmp_path / "nope", home=Path("/hub"))
+    assert "build_lammps_nnmtp.sh --repo /engine || exit 10" in script
+    assert "no --repo to build it" in dc.chain_script(tmp_path, None, tmp_path / "nope", home=Path("/hub"))
+    assert "build_lammps" not in dc.chain_script(tmp_path, "/e", Path(__file__), home=Path("/hub"))
+
+
+def test_report_wait_returns_when_the_chain_ends(tmp_path, capsys):
+    hub, boot, lmp = _hub(tmp_path)
+    work = tmp_path / "work"
+    dc.start(["--teacher", "T", "--structure", "s", "--work", str(work)], home=hub, lmp=lmp,
+             bootstrap_cmd=[sys.executable, str(boot)])
+    capsys.readouterr()
+    t0 = time.monotonic()
+    assert dc.report(work, 20) == 0
+    last = json.loads(capsys.readouterr().out.strip())
+    assert time.monotonic() - t0 < 15
+    assert last["finished"] is True or last["al_status"] is not None
+
+
+def test_bootstrap_failure_is_one_json_line(tmp_path, capsys):
+    bad = tmp_path / "bad.py"
+    bad.write_text("import sys; print('more than 4 species', file=sys.stderr); sys.exit(2)")
+    rc = dc.start(["--work", str(tmp_path / "w")], bootstrap_cmd=[sys.executable, str(bad)])
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert rc == 2 and out["step"] == "bootstrap" and "4 species" in out["error"]
