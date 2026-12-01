@@ -262,6 +262,38 @@ def test_installed_but_not_yet_verified_target_is_pending(tmp_path):
     assert summary["pending"] == ["A-2"] and summary["counts"] == {"verified": 1, "not_attempted": 1}
 
 
+def test_sweep_records_provenance_so_the_agent_records_nothing(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    monkeypatch.delenv("OMM_CATBENCH_VERSION", raising=False)
+    home = _grouped_home(tmp_path)
+    (home / "envs").mkdir()
+    (home / "envs" / "alpha.yml").write_text("name: alpha\n")
+    (home / "install.sh").write_text('CATBENCH_PIN="${OMM_CATBENCH_VERSION:-9.9.9}"\n')
+    install, verify, calls = _recording_scripts(tmp_path)
+    driver.sweep(["A-1", "Beta"], home, tmp_path / "l.jsonl", [install], [verify], min_free_gb=0)
+    prov = json.loads((tmp_path / "l" / "provenance.json").read_text())
+    import hashlib
+    assert prov["catbench_pin"] == "9.9.9"
+    assert prov["envs"]["alpha"]["recipe_files"] == {
+        "envs/alpha.yml": hashlib.sha256(b"name: alpha\n").hexdigest()}
+    assert prov["envs"]["beta"]["recipe_files"] == {}
+    assert "dry_run" not in prov["envs"]["alpha"]   # injected test commands: no dry-run
+    summary = json.loads((tmp_path / "l" / "summary.json").read_text())
+    assert summary["provenance"] == str(tmp_path / "l" / "provenance.json")
+    assert "not package versions" in summary["names"]
+
+
+def test_real_runs_record_the_dry_run_plan(tmp_path):
+    home = _grouped_home(tmp_path)
+    (home / "install.sh").write_text('#!/bin/sh\necho "plan for $2"\n')
+    (home / "install.sh").chmod(0o755)
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    driver.record_provenance(home, run_dir, ["alpha"], [str(home / "install.sh")])
+    prov = json.loads((run_dir / "provenance.json").read_text())
+    assert prov["envs"]["alpha"]["dry_run"]["returncode"] == 0
+    assert Path(prov["envs"]["alpha"]["dry_run"]["log"]).read_text().strip() == "plan for alpha"
+
 def test_targets_file_formats(tmp_path):
     roster = tmp_path / "roster.json"
     roster.write_text(json.dumps({"variants": ["MACE-MPA-0", {"version": "7net-omni"}, {"name": "ORB"}]}))

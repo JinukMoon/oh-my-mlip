@@ -57,25 +57,20 @@ Do not open with a disk question; the survey answers it.
 
 ## 2. Plan
 
-1. `python3 scripts/setup_survey.py --table <targets...>` — per-env state,
-   disk budget for the envs that will actually build, token presence.
-2. `bash install.sh --dry-run <targets...>` — prints, per target, whether
-   the single-solve recipe or the multi-pass sidecar builds it, the catbench
-   pin, the weight steps that will follow, and any driver-skew warning.
-   That output is pasted into `PLAN.md` unedited: it is the install plan.
-3. `python3 scripts/lint_recipes.py` — the recipes' structural check; a
-   failure here stops the plan before any solve.
-4. Write `PLAN.md`: targets in order; for each, the survey state and the
-   resulting action (verify only / install / adopt-or-heal); the variants
-   that will be witnessed (the ones the user named, or the family default;
-   every version of the env only when the user asks, since each downloads
-   its own weights), named individually; expected outputs (`envs/<env>/bin/python`, `.omm_ready`,
-   verdict JSON per variant, a `models.local.json` row per PASS, the sweep
-   ledger path); the disk floor; exclusions; the hub commit
-   (`git rev-parse HEAD`) and, when the tree is dirty, `git status
-   --porcelain` verbatim.
-5. One env at a time. Two builds never overlap (the header constraint of
+An install job writes no plan of its own. Do not read recipes or
+`models.json`, do not dry-run, lint, hash or write a `PLAN.md` for an
+install: the sweep records all of that in its run directory
+(`provenance.json`: hub commit and dirty paths, the `CATBENCH_PIN` in force,
+each env's recipe files with sha256, each env's `install.sh --dry-run` plan).
+
+1. Optional, only for `all` / `all except` or when the user asks about disk:
+   `python3 scripts/setup_survey.py --table <targets...>` — per-env state,
+   disk budget for the envs that will actually build, token presence. Its
+   output is the plan shown at the `§9.3` gate.
+2. One env at a time. Two builds never overlap (the header constraint of
    `AGENTS.md`); a batch is serialized by `scripts/setup_sweep.py`.
+3. Recipe checks (`python3 scripts/lint_recipes.py`, `envs/_expected.json`)
+   belong to whoever changes a recipe, not to an install job.
 
 ## 3. Approve
 
@@ -127,12 +122,12 @@ Evidence per variant is the `setup_verify.py --json` verdict, whose fields
 | `pass:false`, or install stopped by the guardrail | `failed` (`reason` / stop verdict as the class) |
 | no ledger row | not attempted — say so |
 
-The record for a job carries: the hub commit; the recipe file that built
-each env (`envs/<env>.yml` or the sidecar) with its sha256; the
-`CATBENCH_PIN` value in force; the `install.sh --dry-run` output; the
-sweep ledger, its `summary.json` and the logs beside it; the verdict JSON
-per variant with its `local_record` field (`recorded` or
-`skipped(--no-local-record)`).
+The record for a job is the sweep's run directory, written by the sweep:
+`provenance.json` (hub commit, recipe sha256s, `CATBENCH_PIN`, dry-run
+plans), the ledger, `summary.json` and the logs beside it, and the verdict
+JSON per variant inside the ledger with its `local_record` field. The agent
+cites it; it does not assemble one. Target names are model (weight)
+versions, not package versions; the recipe decides the packages.
 
 A verdict from an adopted or built env proves the model runs here; it does
 not prove the recipe builds from scratch on another host (a maintainer

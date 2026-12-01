@@ -22,7 +22,9 @@ error signal); per env, in the order the env first appears:
      setup_verify owns ALL verify judgment; this driver records returncodes and
      verdicts, it never re-judges.
 
-<run dir> is the ledger path without `.jsonl` (.sweep/setup_sweep_NNNN/). Its
+<run dir> is the ledger path without `.jsonl` (.sweep/setup_sweep_NNNN/).
+provenance.json there records the hub commit, the CATBENCH_PIN, each env's
+recipe files with sha256 and its `install.sh --dry-run` plan. Its
 summary.json is rewritten after every step: per target status (verified /
 degraded / failed / skipped_gated / skipped_disk / not_attempted), a short
 note and the log path, plus `running`, `pending` and `counts`. The last stdout
@@ -243,6 +245,61 @@ def unique(names: list[str]) -> list[str]:
     return out
 
 
+NAMES_NOTE = ("target names are model (weight) versions from models.json, not package versions: "
+              "the env's package versions come from its recipe, e.g. CHGNet-v0.3.0 is a weight "
+              "version installed with the chgnet package the recipe pins")
+
+
+def _sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def record_provenance(home: Path, run_dir: Path, envs: list[str], dry_run_cmd: list[str] | None) -> Path:
+    """What a job record needs, written by the sweep so the agent writes none of
+    it: hub commit (+ dirty paths), the CATBENCH_PIN in force, each env's recipe
+    files with sha256, and (real runs) each env's `install.sh --dry-run` plan."""
+    def git(*args: str) -> str | None:
+        try:
+            r = subprocess.run(["git", "-C", str(home), *args], capture_output=True, text=True, timeout=30)
+            return r.stdout.strip() if r.returncode == 0 else None
+        except (OSError, subprocess.SubprocessError):
+            return None
+    pin = None
+    try:
+        m = re.search(r'CATBENCH_PIN="\$\{OMM_CATBENCH_VERSION:-([^}]+)\}"', (home / "install.sh").read_text())
+        pin = m.group(1) if m else None
+    except OSError:
+        pass
+    record: dict = {"hub_commit": git("rev-parse", "HEAD"),
+                    "dirty": (git("status", "--porcelain") or "").splitlines(),
+                    "catbench_pin": os.environ.get("OMM_CATBENCH_VERSION") or pin,
+                    "use_lock": os.environ.get("OMM_USE_LOCK") == "1", "envs": {}}
+    for env in envs:
+        files = {}
+        for name in (f"{env}.yml", f"{env}.build.sh"):
+            f = home / "envs" / name
+            if f.is_file():
+                files[f"envs/{name}"] = _sha256(f)
+        entry: dict = {"recipe_files": files}
+        if dry_run_cmd is not None:
+            log = run_dir / f"dryrun_{_safe(env)}.log"
+            try:
+                rc, _out, _tail = run_logged(dry_run_cmd + ["--dry-run", env], home, log,
+                                             run_dir / f"dryrun_{_safe(env)}.stderr.log")
+                entry["dry_run"] = {"returncode": rc, "log": str(log)}
+            except OSError as exc:
+                entry["dry_run"] = {"error": str(exc)}
+        record["envs"][env] = entry
+    path = run_dir / "provenance.json"
+    path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
 def sweep(targets: list[str], home: Path, ledger: Path,
           install_cmd: list[str] | None, verify_cmd: list[str] | None,
           min_free_gb: float | None = None, structure: Path | None = None) -> None:
@@ -275,6 +332,8 @@ def sweep(targets: list[str], home: Path, ledger: Path,
             row(target, None, "resolve", 1, f"unknown model: {target}")
         else:
             groups.setdefault(env_name, []).append(target)
+    record_provenance(home, run_dir, list(groups),
+                      None if install_cmd else [str(home / "install.sh")])
     write_summary(ledger)
 
     envs = list(groups)
@@ -1515,7 +1574,9 @@ def summarize(ledger: Path, running: list[str] | None = None, done: bool = False
         counts[status] = counts.get(status, 0) + 1
         if status == "not_attempted":
             pending.append(target)
-    return {"ledger": str(ledger), "run_dir": plan.get("run_dir") if plan else None,
+    run_dir = plan.get("run_dir") if plan else None
+    return {"ledger": str(ledger), "run_dir": run_dir, "names": NAMES_NOTE,
+            "provenance": str(Path(run_dir) / "provenance.json") if run_dir else None,
             "structure": plan.get("structure") if plan else None, "finished": done,
             "updated": utc_now(), "running": running or [], "pending": pending,
             "counts": counts, "targets": rows}

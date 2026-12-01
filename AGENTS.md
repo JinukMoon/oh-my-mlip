@@ -24,13 +24,22 @@ python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" report --wait   # poll; the la
 ```
 
 Do not dry-run, inspect recipes, hash files, or check processes first; the sweep
-does its own checks. Go straight to the command, then `report --wait`.
+does its own checks. Do not read recipes or `models.json`, lint, or write a plan
+for an install either: the sweep records the hub commit, recipe sha256s, pins
+and the dry-run plan in its run directory (`provenance.json`). Go straight to
+the command, then `report --wait`. Run `report --wait` as one foreground call
+with a 600000 ms tool timeout (it sleeps inside Python, which tools allow; a
+command that starts with `sleep` may be blocked). Repeat it until
+`"finished": true`. It replaces sleep loops and Monitor loops.
 
 - Do not call `install.sh` directly, do not loop over it, and do not write your
   own driver script. The command above groups the targets by env, builds each
   env once, verifies every target, never stops on a failure, and keeps
   `.sweep/setup_sweep_<NNNN>/summary.json` up to date (status, note and log path
   per target).
+- Target names are model (weight) versions from the registry, such as
+  `CHGNet-v0.3.0`, not package versions. The recipe decides which packages
+  install them; a different package version number is expected.
 - `--targets-file` takes a roster JSON (`{"variants": [...]}`) or one name per
   line. `--structure` is the structure every verification runs on; give it when
   the task names one.

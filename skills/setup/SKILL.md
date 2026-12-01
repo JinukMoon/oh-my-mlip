@@ -9,8 +9,11 @@ is exactly one call:
 `cd "$OH_MY_MLIP_HOME" && python3 scripts/setup_sweep.py --targets <names> [--targets-file <roster>] [--structure <file>]`,
 started under `nohup` after sourcing the hub's `env.sh`, then followed with
 `setup_sweep.py report --wait` (it blocks until something changes) until its
-final JSON line shows `"finished": true`. No dry runs, recipe reading, file
-hashing or process checks beforehand: launch the sweep immediately.
+final JSON line shows `"finished": true`; each `report --wait` is a single
+foreground call given the longest tool timeout (ten minutes), never a sleep loop or a
+Monitor loop. No dry runs, recipe or registry reading, linting, file hashing,
+plan files or process checks beforehand: launch the sweep immediately, it
+writes its own provenance record.
 Never invoke `install.sh` yourself, never wrap it in a loop, and never write a
 driver script of your own. Recovery comes only after that call has finished, only
 for its `failed` rows, through the guardrail, followed by the same call for just
