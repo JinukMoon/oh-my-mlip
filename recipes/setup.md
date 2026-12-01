@@ -83,8 +83,8 @@ each env's recipe files with sha256, each env's `install.sh --dry-run` plan).
 ## 4. Execute
 
 - One target or many, the same single command (the top of `AGENTS.md`):
-  `python3 scripts/setup_sweep.py --targets M1,M2,... [--targets-file <roster>] [--structure <file>]`
-  launched in the background, then
+  `python3 scripts/setup_sweep.py start --targets M1,M2,... [--targets-file <roster>] [--structure <file>]`
+  (it validates the call, then backgrounds itself), then
   `python3 scripts/setup_sweep.py report --wait` (blocking, at most 540 s
   per call) until its last line reads `"finished": true`. The sweep's `summary.json` (beside its ledger) is the
   per-target record: status, note, log path.

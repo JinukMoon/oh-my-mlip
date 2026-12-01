@@ -42,7 +42,8 @@ The sweep itself always exits 0 (completion is the contract; per-target facts
 live in the ledger -- same convention as setup_survey/setup_guardrail).
 
 Usage:
-  python3 scripts/setup_sweep.py --targets MACE,SevenNet,ORB [--structure Cu4.vasp]
+  python3 scripts/setup_sweep.py start --targets MACE,SevenNet,ORB [--structure Cu4.vasp]   # the agent's form
+  python3 scripts/setup_sweep.py --targets MACE SevenNet ORB      # the same sweep in the foreground
   python3 scripts/setup_sweep.py --targets-file roster.json [--structure FILE]
   python3 scripts/setup_sweep.py --targets all [--exclude UMA,eSEN]
   python3 scripts/setup_sweep.py report --wait [SECONDS] [--ledger PATH]   # blocks until something changes
@@ -1781,11 +1782,94 @@ def report(ledger: Path) -> str:
     return "\n".join(out)
 
 
+class _JSONArgumentParser(argparse.ArgumentParser):
+    """Usage errors as one JSON line on stdout (an agent reads stdout), the
+    usage text on stderr, exit 2."""
+
+    def error(self, message: str):  # noqa: D102
+        self.print_usage(sys.stderr)
+        print(json.dumps({"started": False, "error": message}))
+        raise SystemExit(2)
+
+
+def _fail(message: str, code: int = 2, **extra) -> int:
+    print(json.dumps({"started": False, "finished": False, "error": message, **extra}))
+    return code
+
+
+def running_sweeps(proc_root: Path = Path("/proc")) -> list[int]:
+    """pids of setup_sweep.py processes running a sweep (not `report`)."""
+    me, out = os.getpid(), []
+    for d in proc_root.glob("[0-9]*"):
+        try:
+            argv = (d / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        words = [a.decode(errors="replace") for a in argv if a]
+        if int(d.name) != me and any(w.endswith("setup_sweep.py") for w in words) and "report" not in words:
+            out.append(int(d.name))
+    return sorted(out)
+
+
+def no_ledger_report(home: Path) -> dict:
+    info: dict = {"finished": False, "started": False, "running_pids": running_sweeps()}
+    last = home / ".sweep" / "last_start.json"
+    if last.exists():
+        try:
+            rec = json.loads(last.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            rec = {}
+        info["last_start"] = rec
+        out = Path(rec.get("out", ""))
+        if out.is_file() and not info["running_pids"]:
+            lines = [ln for ln in out.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+            info["last_start_output_tail"] = lines[-5:]
+    info["note"] = ("a sweep is running but has not written its ledger yet; run report --wait again"
+                    if info["running_pids"] else
+                    "no sweep has started; launch one with: python3 scripts/setup_sweep.py start --targets A,B")
+    return info
+
+
+def start_detached(argv: list[str], home: Path, ledger: Path, wait_s: float = 60.0) -> int:
+    """Launch the sweep (`argv` with mode `sweep`) in its own session, output
+    to <run dir>/sweep.out, and return once its ledger exists."""
+    run_dir = run_dir_for(ledger)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    out = run_dir / "sweep.out"
+    cmd = [sys.executable, str(Path(__file__).resolve()), "sweep", *argv, "--ledger", str(ledger)]
+    with out.open("w", encoding="utf-8") as fh:
+        proc = subprocess.Popen(cmd, cwd=str(home), stdout=fh, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, start_new_session=True)
+    (home / ".sweep" / "last_start.json").write_text(json.dumps(
+        {"pid": proc.pid, "ledger": str(ledger), "out": str(out), "command": cmd, "at": utc_now()}) + "\n")
+    deadline = time.monotonic() + wait_s
+    while time.monotonic() < deadline:
+        if ledger.exists() and ledger.stat().st_size > 0:
+            print(json.dumps({"started": True, "pid": proc.pid, "ledger": str(ledger), "run_dir": str(run_dir),
+                              "poll": "python3 scripts/setup_sweep.py report --wait"}))
+            return 0
+        if proc.poll() is not None:
+            tail = [ln for ln in out.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+            return _fail(tail[-1] if tail else f"the sweep exited with {proc.returncode} before starting",
+                         code=1, output=str(out))
+        time.sleep(0.2)
+    return _fail("the sweep did not write its ledger within a minute", code=1, pid=proc.pid, output=str(out))
+
+
+def _names(values: list[str]) -> list[str]:
+    """--targets / --exclude values: comma lists, space lists and repeats alike."""
+    return [n.strip() for v in values for n in v.split(",") if n.strip()]
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("mode", nargs="?", default="sweep", choices=("sweep", "report"))
-    ap.add_argument("--targets", default="", help="comma-separated model names (families or versions), or all")
-    ap.add_argument("--exclude", default="", help="comma-separated names to leave out (use with --targets all)")
+    ap = _JSONArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("mode", nargs="?", default="sweep", choices=("start", "sweep", "report"),
+                    help="start: validate, launch in the background and return (the agent's form); "
+                         "sweep: run in the foreground; report: the summary")
+    ap.add_argument("--targets", nargs="*", action="extend", default=[],
+                    help="model names (families or versions), or all: comma- or space-separated, repeatable")
+    ap.add_argument("--exclude", nargs="*", action="extend", default=[],
+                    help="names to leave out (use with --targets all): comma- or space-separated, repeatable")
     ap.add_argument("--gpu-arch", default=None,
                     help="GPU architecture to install for (smNN); only when the sweep asked for it")
     ap.add_argument("--partition", default=None, help="SLURM partition of the GPU jobs (login nodes)")
@@ -1849,8 +1933,14 @@ def main() -> int:
                                   "note": "the GPU job has not started yet (check squeue); run report --wait again"}))
                 return 0
         if ledger is None or not ledger.exists():
-            print("no sweep ledger found", file=sys.stderr)
-            return 1
+            if args.wait is not None and running_sweeps():
+                deadline = time.monotonic() + args.wait
+                while latest_ledger_path(home) is None and running_sweeps() and time.monotonic() < deadline:
+                    time.sleep(2)
+                ledger = latest_ledger_path(home)
+            if ledger is None or not ledger.exists():
+                print(json.dumps(no_ledger_report(home)))
+                return 0
         first = next((ln for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()), "{}")
         is_campaign = "campaign_id" in json.loads(first)
         if args.wait is not None and not is_campaign:
@@ -1858,23 +1948,24 @@ def main() -> int:
         print(fresh_report(ledger) if is_campaign else report(ledger))
         return 0
 
-    targets = [t.strip() for t in args.targets.split(",") if t.strip()]
+    targets = _names(args.targets)
     if args.targets_file:
         try:
             targets += read_targets_file(Path(args.targets_file))
         except (OSError, ValueError) as exc:
-            print(f"cannot read --targets-file: {exc}", file=sys.stderr)
-            return 1
-    targets = unique(expand_targets(targets, [e.strip() for e in args.exclude.split(",") if e.strip()], home))
+            return _fail(f"cannot read --targets-file: {exc}", code=1)
+    targets = unique(expand_targets(targets, _names(args.exclude), home))
     if not targets:
-        print("no targets given (--targets M1,M2,... or --targets-file FILE)", file=sys.stderr)
-        return 1
+        return _fail("no targets given (--targets A,B or --targets A B or --targets-file FILE)", code=1)
+    unknown = [t for t in targets if find_env(t, home) is None]
+    if unknown and not args.fresh_root:
+        return _fail(f"unknown model name(s): {', '.join(unknown)}; list them with: python3 scripts/setup_survey.py --table",
+                     unknown=unknown)
     structure = None
     if args.structure:
         structure = Path(args.structure).expanduser().resolve()
         if not structure.is_file():
-            print(f"--structure: no such file: {structure}", file=sys.stderr)
-            return 1
+            return _fail(f"--structure: no such file: {structure}", code=1)
 
     if args.fresh_root:
         campaign_id = args.campaign_id or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
@@ -1922,6 +2013,10 @@ def main() -> int:
         if gpu["state"] in ("given", "single"):
             os.environ["OMM_INSTALL_ARCH"] = gpu["arch"]
     ledger = Path(args.ledger) if args.ledger else next_ledger_path(home)
+    if args.mode == "start":
+        argv = sys.argv[1:]
+        argv.remove("start")
+        return start_detached(argv, home, ledger)
     if gpu and gpu.get("gpu_job"):
         print(f"setup_sweep: login node (no GPU here, SLURM present): installing for {gpu.get('arch')}; "
               "models are verified by a GPU job this sweep writes", flush=True)

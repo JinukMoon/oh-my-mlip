@@ -6,8 +6,9 @@ argument-hint: "<model … | all | all except <model …>>  e.g. MACE-MPA-0 · M
 
 **Mandatory install command.** Any install or verification, of one model or many,
 is exactly one call:
-`cd "$OH_MY_MLIP_HOME" && python3 scripts/setup_sweep.py --targets <names> [--targets-file <roster>] [--structure <file>]`,
-started under `nohup` after sourcing the hub's `env.sh`, then followed with
+`cd "$OH_MY_MLIP_HOME" && source env.sh && python3 scripts/setup_sweep.py start --targets <names> [--targets-file <roster>] [--structure <file>]`.
+It backgrounds itself and answers with one JSON line; an `error` there means
+nothing started, so fix the call. It is then followed with
 `setup_sweep.py report --wait` (it blocks until something changes) until its
 final JSON line shows `"finished": true`; each `report --wait` is a single
 foreground call given the longest tool timeout (ten minutes), never a sleep loop or a

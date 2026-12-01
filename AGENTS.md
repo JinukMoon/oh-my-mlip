@@ -11,7 +11,7 @@ Never use the copy inside a plugin cache.
 | Request | Command | Wait, then read |
 |---|---|---|
 | Which models exist | `python3 scripts/setup_survey.py --table` | its table |
-| Install and/or verify models | `mkdir -p .sweep && nohup python3 scripts/setup_sweep.py --targets <A,B \| all> [--exclude X] [--structure F] > .sweep/sweep.out 2>&1 &` | `python3 scripts/setup_sweep.py report --wait` until `"finished": true`; then `.sweep/setup_sweep_<NNNN>/summary.json` |
+| Install and/or verify models | `python3 scripts/setup_sweep.py start --targets <A,B \| all> [--exclude X] [--structure F]` (returns at once; a JSON `error` means nothing started) | `python3 scripts/setup_sweep.py report --wait` until `"finished": true`; then `.sweep/setup_sweep_<NNNN>/summary.json` |
 | Single point | `python3 run_examples/single_point.py <Model> --structure <F> --json` | its JSON line |
 | Relaxation | `<interpreter from resolve()> run_examples/relax.py <Model> --structure <F>` | `relaxed.extxyz` and its printed summary |
 | CatBench | `python3 run_examples/catbench_quickstart.py <tag> --only <A,B> --catbench-version <ver> --emit-only`, then the `jobs/run_catbench_*.sh` it writes, then `python3 scripts/catbench_report.py --out ./report --result ./result --catbench-version <ver> --expect-models <A,B>` | `report/mae_table.md` |

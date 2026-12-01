@@ -15,7 +15,7 @@ with one command, which builds each env once, verifies every model and keeps a
 per-model summary; it never calls `install.sh` itself:
 
 ```bash
-python3 scripts/setup_sweep.py --targets MACE,SevenNet [--structure my.vasp]   # in the background
+python3 scripts/setup_sweep.py start --targets MACE,SevenNet [--structure my.vasp]   # backgrounds itself
 python3 scripts/setup_sweep.py report --wait                                   # poll
 ```
 

@@ -7,14 +7,19 @@ Section numbers refer to the agent guide files: ground rules and §0–2, §7 in
 ## Installing or verifying models: one command
 
 To install and/or verify any model or models, one or all of them, run exactly
-this command in the background, then poll it with `report --wait`:
+this command, then poll it with `report --wait`:
 
 ```bash
-source "$OH_MY_MLIP_HOME/env.sh" && mkdir -p "$OH_MY_MLIP_HOME/.sweep" && \
-  nohup python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" --targets <M1,M2,...> \
-  [--targets-file <file>] [--structure <file>] > "$OH_MY_MLIP_HOME/.sweep/sweep.out" 2>&1 &
-python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" report --wait   # poll; the last line is JSON
+cd "$OH_MY_MLIP_HOME" && source env.sh && \
+  python3 scripts/setup_sweep.py start --targets <M1,M2,...> [--targets-file <file>] [--structure <file>]
+python3 scripts/setup_sweep.py report --wait   # poll; the last line is JSON
 ```
+
+`start` checks the arguments and every name first. A mistake prints one JSON line
+with `"error"` and starts nothing. Otherwise the sweep moves itself to the
+background, writing its output to the run directory, and `start` prints
+`{"started": true, "ledger": ..., "poll": ...}`. `--targets` takes `A,B`, `A B` or a
+repeated `--targets`.
 
 Do not dry-run, inspect recipes, hash files, or check processes first; the sweep
 does its own checks. Do not read recipes or `models.json`, lint, or write a plan

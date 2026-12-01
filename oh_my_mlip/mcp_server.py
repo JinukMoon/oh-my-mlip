@@ -157,7 +157,7 @@ def _envelope(fn):
 def _install_command(target: str) -> str:
     """The one install command of AGENTS.md: the sweep, run in the background and
     polled with `setup_sweep.py report --wait`."""
-    return f'python3 "{Path(registry.home()) / "scripts" / "setup_sweep.py"}" --targets {target}'
+    return f'python3 "{Path(registry.home()) / "scripts" / "setup_sweep.py"}" start --targets {target}'
 
 
 # ── graceful "env not installed" guard for compute tools ─────────────────────
@@ -170,7 +170,7 @@ def _env_hint(model: str, version: str | None) -> str:
         env = "<env>"
     return (
         f"the conda env {env!r} for {model} is not installed yet. Install and verify it "
-        f"with:  {_install_command(version or model)}  (in the background; poll with setup_sweep.py report --wait)"
+        f"with:  {_install_command(version or model)}  (it backgrounds itself; poll with setup_sweep.py report --wait)"
     )
 
 

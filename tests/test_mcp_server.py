@@ -270,7 +270,7 @@ def test_install_model_reports_the_recipe_command_not_a_download(monkeypatch, tm
     out = install("MACE")
     assert out["ok"] is False
     from oh_my_mlip import registry
-    assert out["command"] == f'python3 "{registry.home()}/scripts/setup_sweep.py" --targets MACE'   # absolute
+    assert out["command"] == f'python3 "{registry.home()}/scripts/setup_sweep.py" start --targets MACE'   # absolute
     assert "$OH_MY_MLIP_HOME" not in out["command"]
     py = tmp_path / "envs" / "mace" / "bin" / "python"
     py.parent.mkdir(parents=True)

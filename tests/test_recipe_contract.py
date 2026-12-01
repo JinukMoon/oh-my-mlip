@@ -518,7 +518,7 @@ def test_agent_facing_install_text_carries_no_maintainer_modes():
 AGENTS_LINE_BUDGET = 50
 WORKFLOW_COMMANDS = {
     "list": "scripts/setup_survey.py --table",
-    "install": "scripts/setup_sweep.py --targets",
+    "install": "scripts/setup_sweep.py start --targets",
     "wait": "scripts/setup_sweep.py report --wait",
     "single point": "run_examples/single_point.py",
     "relax": "run_examples/relax.py",
@@ -545,4 +545,4 @@ def test_agents_md_is_a_short_front_page_with_every_workflow_command():
 def test_setup_skill_opens_with_the_one_install_command():
     skill = (REPO_ROOT / "skills" / "setup" / "SKILL.md").read_text(encoding="utf-8")
     body = skill.split("---", 2)[2].lstrip()
-    assert body.startswith("**Mandatory install command.**") and "scripts/setup_sweep.py --targets" in body[:400]
+    assert body.startswith("**Mandatory install command.**") and "scripts/setup_sweep.py start --targets" in body[:400]
