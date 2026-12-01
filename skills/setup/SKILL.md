@@ -7,8 +7,10 @@ argument-hint: "<model … | all | all except <model …>>  e.g. MACE-MPA-0 · M
 **Mandatory install command.** Any install or verification, of one model or many,
 is exactly one call:
 `cd "$OH_MY_MLIP_HOME" && python3 scripts/setup_sweep.py --targets <names> [--targets-file <roster>] [--structure <file>]`,
-started under `nohup` after sourcing the hub's `env.sh`, then polled with
-`setup_sweep.py report` until its final JSON line shows `"finished": true`.
+started under `nohup` after sourcing the hub's `env.sh`, then followed with
+`setup_sweep.py report --wait` (it blocks until something changes) until its
+final JSON line shows `"finished": true`. No dry runs, recipe reading, file
+hashing or process checks beforehand: launch the sweep immediately.
 Never invoke `install.sh` yourself, never wrap it in a loop, and never write a
 driver script of your own. Recovery comes only after that call has finished, only
 for its `failed` rows, through the guardrail, followed by the same call for just
@@ -31,8 +33,8 @@ say "ready, D3 unavailable" (AGENTS.md §9.4), never plain "ready".
 `install.sh` exit 0, or energies printed by `run_examples/single_point.py`,
 are never sufficient on their own.
 
-A first build outlasts one tool call: poll the background sweep with short
-calls as `AGENTS.md §9.4` describes; never wait on it inside a single call.
+A first build outlasts one tool call: follow the background sweep with
+`report --wait` as `AGENTS.md §9.4` describes, never with sleep loops.
 
 Deterministic scripts: `scripts/setup_survey.py` (state + disk-budget read;
 `--table <model>` for a single target) before the sweep, the sweep itself

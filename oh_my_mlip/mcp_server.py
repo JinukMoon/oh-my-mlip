@@ -156,7 +156,7 @@ def _envelope(fn):
 
 def _install_command(target: str) -> str:
     """The one install command of AGENTS.md: the sweep, run in the background and
-    polled with `setup_sweep.py report`."""
+    polled with `setup_sweep.py report --wait`."""
     return f'python3 "{Path(registry.home()) / "scripts" / "setup_sweep.py"}" --targets {target}'
 
 
@@ -170,7 +170,7 @@ def _env_hint(model: str, version: str | None) -> str:
         env = "<env>"
     return (
         f"the conda env {env!r} for {model} is not installed yet. Install and verify it "
-        f"with:  {_install_command(version or model)}  (in the background; poll with setup_sweep.py report)"
+        f"with:  {_install_command(version or model)}  (in the background; poll with setup_sweep.py report --wait)"
     )
 
 
@@ -530,7 +530,7 @@ def build_server():
         result: dict[str, Any] = {"env": spec["env"], "command": command,
                                   "gated": bool(spec.get("gated")),
                                   "note": "a first build takes 30-120 min: run the command in the background and "
-                                          "poll `setup_sweep.py report` (AGENTS.md §9.4); it builds and verifies"}
+                                          "poll `setup_sweep.py report --wait` (AGENTS.md §9.4); it builds and verifies"}
         if spec.get("gated"):
             result["license_url"] = spec.get("license_url")
         if Path(spec["python"]).exists():

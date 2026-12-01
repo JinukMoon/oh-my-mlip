@@ -34,7 +34,7 @@ live in the ledger -- same convention as setup_survey/setup_guardrail).
 Usage:
   python3 scripts/setup_sweep.py --targets MACE,SevenNet,ORB [--structure Cu4.vasp]
   python3 scripts/setup_sweep.py --targets-file roster.json [--structure FILE]
-  python3 scripts/setup_sweep.py report [--ledger PATH]
+  python3 scripts/setup_sweep.py report --wait [SECONDS] [--ledger PATH]   # blocks until something changes
 
 Maintainer validation only (not for installing models):
   python3 scripts/setup_sweep.py --fresh-root --targets mace --ft-dataset ft_demo.traj \\
@@ -1531,6 +1531,35 @@ def write_summary(ledger: Path, running: list[str] | None = None, done: bool = F
     return path
 
 
+def _summary_state(ledger: Path) -> tuple:
+    """What `report --wait` watches: per-target status, `running` and `finished`
+    from summary.json (its `updated` stamp is ignored)."""
+    try:
+        saved = json.loads((run_dir_for(ledger) / "summary.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return (None,)
+    statuses = tuple(sorted((t, r.get("status")) for t, r in (saved.get("targets") or {}).items()))
+    return statuses, tuple(saved.get("running") or ()), bool(saved.get("finished"))
+
+
+def wait_for_change(ledger: Path, timeout: float, poll: float = 5.0) -> str:
+    """Block until the summary changes (a target finishes, a status changes, the
+    running target moves on), the sweep finishes, or `timeout` seconds pass.
+    Returns "finished", "changed" or "timeout"."""
+    start = _summary_state(ledger)
+    if start[-1] is True:
+        return "finished"
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        time.sleep(min(poll, max(0.0, deadline - time.monotonic())))
+        now = _summary_state(ledger)
+        if now[-1] is True:
+            return "finished"
+        if now != start:
+            return "changed"
+    return "timeout"
+
+
 def report(ledger: Path) -> str:
     """Per-target table, then one JSON line with the counts (the last stdout line)."""
     summary_path = run_dir_for(ledger) / "summary.json"
@@ -1564,6 +1593,9 @@ def main() -> int:
     ap.add_argument("--structure", default=None,
                     help="structure file every verification runs on (passed to setup_verify.py --structure)")
     ap.add_argument("--ledger", default=None, help="ledger path (default: new for sweep, latest for report)")
+    ap.add_argument("--wait", nargs="?", type=float, const=540.0, default=None, metavar="SECONDS",
+                    help="report only: block until a target finishes, the sweep finishes, or SECONDS pass "
+                         "(default 540, below a 10-minute tool-call limit), then print the report")
     ap.add_argument("--install-cmd", default=None, help="TEST ONLY: replacement install command")
     ap.add_argument("--verify-cmd", default=None, help="TEST ONLY: replacement verify command")
     fr = ap.add_argument_group("fresh-root cycle (maintainer validation of the recipes; never needed to install models)")
@@ -1609,6 +1641,8 @@ def main() -> int:
             return 1
         first = next((ln for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()), "{}")
         is_campaign = "campaign_id" in json.loads(first)
+        if args.wait is not None and not is_campaign:
+            wait_for_change(ledger, args.wait)
         print(fresh_report(ledger) if is_campaign else report(ledger))
         return 0
 
@@ -1664,7 +1698,7 @@ def main() -> int:
 
     ledger = Path(args.ledger) if args.ledger else next_ledger_path(home)
     print(f"setup_sweep: {len(targets)} target(s); ledger {ledger}; logs and summary.json in "
-          f"{run_dir_for(ledger)}; poll with: python3 scripts/setup_sweep.py report", flush=True)
+          f"{run_dir_for(ledger)}; poll with: python3 scripts/setup_sweep.py report --wait", flush=True)
     sweep(
         targets, home, ledger,
         args.install_cmd.split() if args.install_cmd else None,

@@ -15,6 +15,7 @@ import importlib.util
 import json
 import shutil
 import stat
+import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -306,6 +307,60 @@ def test_cli_targets_file_and_structure(tmp_path, monkeypatch, capsys):
     # a missing structure file stops before anything runs
     monkeypatch.setattr(_sys, "argv", ["setup_sweep.py", "--targets", "A-1", "--structure", str(tmp_path / "nope.vasp")])
     assert driver.main() == 1
+
+
+
+def _write_summary(ledger: Path, statuses: dict, running: list, finished: bool) -> None:
+    run_dir = driver.run_dir_for(ledger)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "summary.json").write_text(json.dumps({
+        "finished": finished, "running": running, "updated": str(time.time()),
+        "targets": {t: {"status": st} for t, st in statuses.items()}}))
+
+
+def test_report_wait_returns_when_a_target_finishes(tmp_path):
+    import threading
+    ledger = tmp_path / "l.jsonl"
+    ledger.write_text("")
+    _write_summary(ledger, {"A-1": "not_attempted", "B-1": "not_attempted"}, ["A-1"], False)
+
+    def progress():
+        time.sleep(0.3)
+        _write_summary(ledger, {"A-1": "not_attempted", "B-1": "not_attempted"}, ["A-1"], False)  # only `updated` moves
+        time.sleep(0.3)
+        _write_summary(ledger, {"A-1": "verified", "B-1": "not_attempted"}, ["B-1"], False)
+
+    t = threading.Thread(target=progress)
+    t0 = time.monotonic()
+    t.start()
+    assert driver.wait_for_change(ledger, timeout=10, poll=0.05) == "changed"
+    assert 0.5 < time.monotonic() - t0 < 5
+    t.join()
+
+
+def test_report_wait_finished_and_timeout(tmp_path):
+    ledger = tmp_path / "l.jsonl"
+    ledger.write_text("")
+    _write_summary(ledger, {"A-1": "verified"}, [], True)
+    t0 = time.monotonic()
+    assert driver.wait_for_change(ledger, timeout=10, poll=0.05) == "finished"
+    assert time.monotonic() - t0 < 1
+    _write_summary(ledger, {"A-1": "not_attempted"}, ["A-1"], False)
+    t0 = time.monotonic()
+    assert driver.wait_for_change(ledger, timeout=0.3, poll=0.05) == "timeout"
+    assert 0.25 < time.monotonic() - t0 < 3
+
+
+def test_report_wait_flag_default_stays_below_a_ten_minute_tool_call():
+    import ast
+    tree = ast.parse((REPO_ROOT / "scripts" / "setup_sweep.py").read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add_argument" \
+                and node.args and getattr(node.args[0], "value", None) == "--wait":
+            const = next(k.value.value for k in node.keywords if k.arg == "const")
+            assert 60 <= const < 600
+            return
+    raise AssertionError("--wait not parsed")
 
 
 # ═══════════════════════════════════════════════════════════════════════════

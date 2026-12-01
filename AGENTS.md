@@ -14,14 +14,17 @@ to submit themselves.
 ## Installing or verifying models: one command
 
 To install and/or verify any model or models, one or all of them, run exactly
-this command, in the background, and poll it with `report`:
+this command in the background, then poll it with `report --wait`:
 
 ```bash
 source "$OH_MY_MLIP_HOME/env.sh" && mkdir -p "$OH_MY_MLIP_HOME/.sweep" && \
   nohup python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" --targets <M1,M2,...> \
   [--targets-file <file>] [--structure <file>] > "$OH_MY_MLIP_HOME/.sweep/sweep.out" 2>&1 &
-python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" report     # poll; the last line is JSON
+python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" report --wait   # poll; the last line is JSON
 ```
+
+Do not dry-run, inspect recipes, hash files, or check processes first; the sweep
+does its own checks. Go straight to the command, then `report --wait`.
 
 - Do not call `install.sh` directly, do not loop over it, and do not write your
   own driver script. The command above groups the targets by env, builds each
@@ -31,7 +34,9 @@ python3 "$OH_MY_MLIP_HOME/scripts/setup_sweep.py" report     # poll; the last li
 - `--targets-file` takes a roster JSON (`{"variants": [...]}`) or one name per
   line. `--structure` is the structure every verification runs on; give it when
   the task names one.
-- The sweep is finished when the last line of `report` says `"finished": true`.
+- `report --wait` blocks until a target finishes, the sweep finishes, or 540 s
+  pass, then prints the report. Repeat it until its last line says
+  `"finished": true`. Never poll with sleep loops or with repeated plain `report`.
 - Recovery is allowed only after it has finished, and only for rows marked
   `failed`. For each one, follow §9.4 "After the sweep": the guardrail
   (`scripts/setup_guardrail.py`) and §8. Then run the same command again with
@@ -540,12 +545,11 @@ Installing everything takes 100+ GB and hours, so ask once, clearly:
 
 Every install, of one model or of all of them, is the one command at the top of
 this file: `scripts/setup_sweep.py`, launched in the background and polled with
-`scripts/setup_sweep.py report`. For it:
+`scripts/setup_sweep.py report --wait`. For it:
 
-- **State first:** if `scripts/setup_survey.py --table <model>` already shows
-  `ready`, the sweep still runs its verification; it does not rebuild a ready
-  env (`install.sh` finishes a partial env whose imports work, and never builds
-  a duplicate).
+- **Already installed envs:** no check is needed first. The sweep does not
+  rebuild a ready env, but it still verifies it. `install.sh` finishes a partial
+  env whose imports work, and it never builds a duplicate.
 - **What it does:** it groups the targets by env and handles one env at a time.
   A gated model without a token is recorded as `skipped_gated`. It checks the
   `DISK_FLOOR_GB` (30 GB) free-disk limit before each env; below it, the
@@ -556,8 +560,9 @@ this file: `scripts/setup_sweep.py`, launched in the background and polled with
   `.sweep/setup_sweep_<NNNN>/`.
 - **Polling:** a first build takes 30 to 120 minutes, longer than one agent
   tool call may run (Claude Code's Bash tool stops a call after 2 minutes by
-  default, 10 at most). Poll with short foreground calls, for example
-  `sleep 60; python3 scripts/setup_sweep.py report | tail -1`.
+  default, 10 at most). Poll with `python3 scripts/setup_sweep.py report --wait`
+  as a foreground call with a 600 s tool timeout. It returns as soon as something
+  changes, and after 540 s at most.
   - Do not end your turn to wait for a background notification. In a one-shot
     session (`claude -p`, `codex exec`) the session ends with the turn and
     nothing wakes it again. The `nohup` launch keeps the sweep itself alive

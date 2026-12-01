@@ -16,7 +16,7 @@ per-model summary; it never calls `install.sh` itself:
 
 ```bash
 python3 scripts/setup_sweep.py --targets MACE,SevenNet [--structure my.vasp]   # in the background
-python3 scripts/setup_sweep.py report                                          # poll
+python3 scripts/setup_sweep.py report --wait                                   # poll
 ```
 
 ## One or several models

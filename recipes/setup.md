@@ -90,8 +90,8 @@ Do not open with a disk question; the survey answers it.
 - One target or many, the same single command (the top of `AGENTS.md`):
   `python3 scripts/setup_sweep.py --targets M1,M2,... [--targets-file <roster>] [--structure <file>]`
   launched in the background, then
-  `python3 scripts/setup_sweep.py report` until its last line reads
-  `"finished": true`. The sweep's `summary.json` (beside its ledger) is the
+  `python3 scripts/setup_sweep.py report --wait` (blocking, at most 540 s
+  per call) until its last line reads `"finished": true`. The sweep's `summary.json` (beside its ledger) is the
   per-target record: status, note, log path.
 - Only after it has finished, for each `failed` row:
   `python3 scripts/setup_guardrail.py gate --state <state.json> --stderr-file <row log>` (its disk floor defaults to `DISK_FLOOR_GB`)
