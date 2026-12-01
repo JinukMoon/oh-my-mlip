@@ -58,6 +58,12 @@ except ImportError as _exc:  # the optimizer runs HERE, so this interpreter need
         _py = _resolve(_model)["python"]
     except Exception:  # noqa: BLE001 - fall back to the generic instruction
         _py = f"<the interpreter oh_my_mlip.resolve({_model!r})['python'] names>"
+    # Run from any python3: hand over to the model's own interpreter (it ships
+    # ase) once, so nobody has to look that interpreter up first.
+    if (os.environ.get("OMM_RELAX_REEXEC") != "1" and os.path.isfile(_py) and os.access(_py, os.X_OK)
+            and os.path.realpath(_py) != os.path.realpath(sys.executable)):
+        _env = dict(os.environ, OMM_RELAX_REEXEC="1", OH_MY_MLIP_HOME=_HOME)
+        os.execve(_py, [_py, str(Path(__file__).resolve()), *sys.argv[1:]], _env)
     print(
         f"relax.py needs ase in the interpreter that runs it ({sys.executable}): {_exc}.\n"
         "  The ASE optimizer drives the worker step by step, so it lives in the launcher.\n"

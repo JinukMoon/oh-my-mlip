@@ -8,9 +8,8 @@ Every command runs from the hub: `cd "$OH_MY_MLIP_HOME" && source env.sh && <com
 
 - **Single point:** `python3 run_examples/single_point.py <Model> --structure <file> --json`.
   Report its JSON line as printed.
-- **Relaxation:** `<python> run_examples/relax.py <Model> --structure <file>`, where
-  `<python>` is the interpreter `oh_my_mlip.resolve(<Model>)["python"]` names.
-  Report `relaxed.extxyz` and the printed `converged`, `final fmax` and `steps`.
+- **Relaxation:** `python3 run_examples/relax.py <Model> --structure <file>` (it
+  hands itself to the model's own interpreter). Report `relaxed.extxyz` and the printed `converged`, `final fmax` and `steps`.
 - **No env yet:** run `/oh-my-mlip:setup <Model>` first.
 
 Never wrap these launchers in a runner of your own, and never pass a structure

@@ -13,16 +13,16 @@ Never use the copy inside a plugin cache.
 | Which models exist | `python3 scripts/setup_survey.py --table` | its table |
 | Install and/or verify models | `python3 scripts/setup_sweep.py start --targets <A,B \| all> [--exclude X] [--structure F]` (returns at once; a JSON `error` means nothing started) | `python3 scripts/setup_sweep.py report --wait` until `"finished": true`; then `.sweep/setup_sweep_<NNNN>/summary.json` |
 | Single point | `python3 run_examples/single_point.py <Model> --structure <F> --json` | its JSON line |
-| Relaxation | `<interpreter from resolve()> run_examples/relax.py <Model> --structure <F>` | `relaxed.extxyz` and its printed summary |
-| CatBench | `python3 run_examples/catbench_quickstart.py <tag> --only <A,B> --catbench-version <ver> --emit-only`, then the `jobs/run_catbench_*.sh` it writes, then `python3 scripts/catbench_report.py --out ./report --result ./result --catbench-version <ver> --expect-models <A,B>` | `report/mae_table.md` |
-| Fine-tune | `python3 scripts/ft_run.py <Model> --dataset <file> [--out DIR] [--epochs N]`, then `python3 scripts/ft_verify.py <ckpt> --model <Model> --json` | the verify JSON |
-| Distill | `python3 scripts/distill_bootstrap.py --teacher <variant> --structure <F> --work <dir>`, then `bash run_distill.sh` in `<dir>`, then `python3 scripts/distill_verify.py --work <dir> --json` | the verify JSON |
+| Relaxation | `python3 run_examples/relax.py <Model> --structure <F>` | `relaxed.extxyz` and its printed summary |
+| CatBench | `nohup python3 scripts/catbench_campaign.py --dataset <tag \| file> --models <A,B \| all> [--all-versions] [--d3] --out <dir> > <dir>.log 2>&1 &` | `python3 scripts/catbench_campaign.py report --out <dir> --wait` until `"finished": true`; then `<dir>/report/mae_table.md` |
+| Fine-tune | `nohup python3 scripts/ft_campaign.py --dataset <extxyz> --models <A,B \| all> [--epochs N \| --gpu-hours-cap H] --out <dir> > <dir>.log 2>&1 &` | `python3 scripts/ft_campaign.py report --out <dir> --wait`; then `<dir>/results.md` |
+| Distill | `python3 scripts/distill_campaign.py start --teacher <variant> --structure <F> --work <dir> [--target-ps P]` | `python3 scripts/distill_campaign.py report --work <dir> --wait` until `"finished": true` |
 
 **Waiting.** Run each `report --wait` as one foreground call with the longest
 tool timeout (10 minutes), and repeat it. Never wait with `sleep` loops or Monitor loops.
 
 **Rules.**
-- Do not call the scripts under these commands yourself (`install.sh`, `setup_verify.py`, ...).
+- Do not call the scripts under these commands yourself (`install.sh`, `setup_verify.py`, `ft_run.py`, ...).
 - Do not write your own driver or loop.
 - Do not edit an env by hand.
 - For an install, do not read recipes or `models.json`, dry-run, lint, hash or
@@ -42,8 +42,8 @@ tool timeout (10 minutes), and repeat it. Never wait with `sleep` loops or Monit
 - `docs/agent/hpc.md`: on a cluster login node.
 - `docs/agent/compile.md`: a NequIP, Allegro or MACE-SOYO compiled model is missing.
 - `docs/agent/install.md`: you need details of the install command or of `all`.
-- `docs/agent/workflows.md` §3A–3D: you are writing code against a model, or doing
-  CatBench, fine-tune or distill beyond the command above. §4 covers D3.
+- `docs/agent/workflows.md` §3A–3D: you are writing code against a model, or need a
+  CatBench / fine-tune / distill option the command lacks. §4 covers D3.
 - `docs/agent/basics.md`: the ground rules, layout and the `resolve()` interface.
 - `docs/agent/recipes.md`: a whole-job request (plan, approval, evidence) or the
   MCP server. It indexes `recipes/README.md` and the per-workflow recipes.

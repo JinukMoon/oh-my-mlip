@@ -1,0 +1,137 @@
+"""scripts/ft_campaign.py: shared split, per-model zero-shot / train / fine-tuned
+eval, equal budget, results table. GPU-free: fake ft_run / ft_verify in a temp hub."""
+import json
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+import ft_campaign as fc  # noqa: E402
+
+FT_RUN = r'''
+import sys, pathlib, time
+BUILDERS = {"Alpha": None, "Beta": None, "Slow": None}
+a = sys.argv[1:]
+model, out = a[0], pathlib.Path(a[a.index("--out") + 1])
+out.mkdir(parents=True, exist_ok=True)
+(out / "argv.txt").write_text(" ".join(a))
+if model == "Beta":
+    sys.exit("trainer crashed")
+if model == "Slow":
+    (out / "early.pt").write_text("x"); time.sleep(30)
+(out / "model.pt").write_text("ckpt")
+'''
+FT_VERIFY = r'''
+import sys, json
+a = sys.argv[1:]
+ck = a[0] if not a[0].startswith("--") else None
+print(json.dumps({"ok": True, "energy_mae_mev_per_atom": 5.0 if ck else 50.0,
+                  "force_mae_mev_per_a": 20.0 if ck else 90.0, "seconds_per_frame": 0.01, "ckpt": ck,
+                  "eval_file": a[a.index("--eval") + 1]}))
+'''
+
+
+def _frames(n):
+    return "".join(f"1\nProperties=species:S:1:pos:R:3 energy={i}.0\nCu 0 0 {i}.0\n" for i in range(n))
+
+
+def _hub(tmp_path):
+    hub = tmp_path / "hub"
+    (hub / "scripts").mkdir(parents=True)
+    (hub / "scripts" / "ft_run.py").write_text(FT_RUN)
+    (hub / "scripts" / "ft_verify.py").write_text(FT_VERIFY)
+    return hub
+
+
+def test_split_is_shared_seeded_and_recorded(tmp_path):
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(20))
+    a = fc.split_dataset(data, tmp_path / "a", 0.25, seed=7)
+    b = fc.split_dataset(data, tmp_path / "b", 0.25, seed=7)
+    assert a["n_test"] == 5 and a["n_train"] == 15 and a["test_indices"] == b["test_indices"]
+    assert a["test_sha256"] == b["test_sha256"]
+    assert len(fc.extxyz_frames(Path(a["test"]).read_text())) == 5
+    c = fc.split_dataset(data, tmp_path / "c", 0.25, seed=8)
+    assert c["test_indices"] != a["test_indices"]
+
+
+def test_campaign_rows_budget_cap_and_tables(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    monkeypatch.setattr(fc, "HOME", hub)
+    orig = fc.Campaign.__init__
+    monkeypatch.setattr(fc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    out = tmp_path / "camp"
+    assert fc.builder_families(hub) == ["Alpha", "Beta", "Slow"]
+    rc = fc.main(["--dataset", str(data), "--models", "all", "--out", str(out),
+                  "--gpu-hours-cap", str(2 / 3600), "--split-seed", "3"])
+    assert rc == 0
+    final = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert final["finished"] is True and final["counts"] == {"ok": 2, "failed": 1}
+    st = json.loads((out / ".campaign" / "status.json").read_text())
+    alpha = st["models"]["Alpha"]
+    assert alpha["zero_shot"]["energy_mae_mev_per_atom"] == 50.0 and alpha["fine_tuned"]["energy_mae_mev_per_atom"] == 5.0
+    assert alpha["fine_tuned"]["eval_file"] == st["split"]["test"]
+    assert "--seed 3" in (out / "models" / "Alpha" / "argv.txt").read_text()
+    assert st["models"]["Beta"]["status"] == "failed" and st["models"]["Beta"]["note"] == "no checkpoint"
+    slow = st["models"]["Slow"]
+    assert slow["train"]["stopped_at_cap"] is True and slow["train"]["ckpt"].endswith("early.pt")
+    md = (out / "results.md").read_text()
+    assert "| Alpha | ok | 50.00 | 90.00 | 5.00 | 20.00 |" in md and "seed 3" in md
+    assert (out / "results.csv").read_text().splitlines()[0].startswith("model,status,")
+
+
+def test_report_and_inputs(tmp_path, capsys):
+    assert fc.main(["report", "--out", str(tmp_path / "x"), "--wait", "0.1"]) == 0
+    assert json.loads(capsys.readouterr().out)["started"] is False
+    assert fc.main(["--out", str(tmp_path / "y"), "--dataset", str(tmp_path / "d.traj"), "--models", "A"]) == 2
+
+
+
+def test_bad_splits_are_refused(tmp_path, capsys):
+    import pytest
+    one = tmp_path / "one.extxyz"
+    one.write_text(_frames(1))
+    with pytest.raises(ValueError):
+        fc.split_dataset(one, tmp_path / "a", 0.1, 0)
+    many = tmp_path / "many.extxyz"
+    many.write_text(_frames(4))
+    for frac in (0, 1, -0.2, 1.5):
+        with pytest.raises(ValueError):
+            fc.split_dataset(many, tmp_path / "b", frac, 0)
+    assert fc.split_dataset(many, tmp_path / "c", 0.99, 0)["n_train"] == 1
+    assert fc.main(["--dataset", str(one), "--models", "A", "--out", str(tmp_path / "o")]) == 2
+    assert "at least 2" in json.loads(capsys.readouterr().out)["error"]
+
+
+def test_row_status_needs_every_stage():
+    good = {"zero_shot": {"ok": True}, "train": {"ckpt": "c", "returncode": 0}, "fine_tuned": {"ok": True}}
+    assert fc.row_status(good) == ("ok", "")
+    assert fc.row_status({**good, "zero_shot": {"ok": False, "reason": "x"}})[0] == "failed"
+    assert fc.row_status({**good, "train": {"ckpt": "c", "returncode": 1}})[0] == "failed"
+    assert fc.row_status({**good, "train": {"ckpt": "c", "returncode": -15, "stopped_at_cap": True}}) == \
+        ("ok", "stopped at the budget cap")
+
+
+def test_stop_group_waits_for_descendants(tmp_path):
+    import subprocess
+    import time
+    marker = tmp_path / "child.pid"
+    # the leader exits on SIGTERM, a descendant ignores SIGTERM
+    proc = subprocess.Popen(["bash", "-c", f"(trap '' TERM; echo $BASHPID > {marker}; sleep 60) & wait"],
+                            start_new_session=True)
+    deadline = time.monotonic() + 5
+    while not marker.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    child = int(marker.read_text())
+    fc.stop_group(proc, grace=1.0)
+    time.sleep(0.2)
+    assert not fc._group_alive(proc.pid)
+    import os
+    try:
+        os.kill(child, 0)
+        alive = fc._alive(child)
+    except ProcessLookupError:
+        alive = False
+    assert not alive

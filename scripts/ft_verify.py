@@ -650,6 +650,63 @@ def verify(model: str, ckpt: str, device: str = "cpu", version: str | None = Non
     }
 
 
+# Held-out evaluation (ft_campaign.py): the same family loader (or, with no
+# checkpoint, the registry's own calculator lines = zero-shot), then every frame
+# of an extxyz-like file: energy MAE per atom and force MAE against the
+# reference values stored in the file, and the wall time per frame.
+_EVAL_TAIL = """
+import json as _json, time as _time
+import numpy as _np
+from ase.io import read as _read
+_frames = _read({eval_file!r}, ":")
+_e_err, _f_err, _n_atoms, _t = [], [], 0, 0.0
+for _i, _at in enumerate(_frames):
+    _ref_e = float(_at.get_potential_energy()); _ref_f = _np.asarray(_at.get_forces())
+    _at.calc = calc
+    _t0 = _time.perf_counter()
+    _e = float(_at.get_potential_energy()); _f = _np.asarray(_at.get_forces())
+    if _i > 0:  # the first frame carries compile / warm-up time
+        _t += _time.perf_counter() - _t0
+    _e_err.append(abs(_e - _ref_e) / len(_at)); _f_err.append(_np.abs(_f - _ref_f).ravel())
+    _n_atoms += len(_at)
+print(_json.dumps({{"n_frames": len(_frames), "n_atoms": _n_atoms,
+                   "energy_mae_mev_per_atom": 1000.0 * float(_np.mean(_e_err)),
+                   "force_mae_mev_per_a": 1000.0 * float(_np.mean(_np.concatenate(_f_err))),
+                   "seconds_per_frame": _t / max(1, len(_frames) - 1)}}))
+"""
+
+
+def evaluate(model: str, ckpt: str | None, eval_file: str, device: str = "cuda",
+             version: str | None = None) -> dict:
+    """Held-out E/F MAE of a fine-tuned checkpoint (`ckpt`) or, with ckpt None,
+    of the pretrained model as the registry builds it (zero-shot)."""
+    resolved = reg.resolve(model, version)
+    family = resolved["model"]
+    tail = _EVAL_TAIL.format(eval_file=str(Path(eval_file).resolve()))
+    if ckpt:
+        modal = _extract_modal(resolved.get("inference") or []) if family == "SevenNet" else None
+        task = _extract_task(resolved.get("inference") or []) if family == "UMA" else None
+        if family == "ORB":
+            task = next((m.group(1) for line in resolved.get("inference") or []
+                         if (m := re.search(r"pretrained\.(\w+)\(", line))), None)
+        head = build_script(family, ckpt, device, modal, task).split(witness_tail(family))[0]
+        script = head + "\ncalc = atoms.calc\n" + tail
+    else:
+        lines = list(resolved.get("imports") or []) + list(resolved.get("inference") or [])
+        if device == "cpu":
+            lines = [re.sub(r"device\s*=\s*(['\"])cuda(:\d+)?\1", "device='cpu'", ln) for ln in lines]
+        script = "\n".join(lines) + "\n" + tail
+    proc = subprocess.run([os.path.expandvars(resolved["python"]), "-c", script],
+                          capture_output=True, text=True, env=_child_env(resolved, device))
+    base = {"model": family, "version": resolved.get("version"), "ckpt": ckpt, "device": device,
+            "eval_file": str(eval_file)}
+    result = _last_json_line(proc.stdout) if proc.returncode == 0 else None
+    if result is None:
+        tail_err = "\n".join(proc.stderr.strip().splitlines()[-10:])
+        return {**base, "ok": False, "reason": tail_err or f"exit {proc.returncode}"}
+    return {**base, "ok": True, **result}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("ckpt", nargs="?", default=None, help="path to the fine-tuned checkpoint")
@@ -659,6 +716,9 @@ def main() -> int:
                          "name in --model resolves that family's default version)")
     ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--eval", default=None, metavar="FILE",
+                    help="held-out frames (extxyz with reference energy/forces): print E/F MAE; "
+                         "without a checkpoint, of the pretrained model (zero-shot)")
     ap.add_argument("--list-loaders", action="store_true",
                     help="print the families this script can reload and exit")
     args = ap.parse_args()
@@ -670,6 +730,13 @@ def main() -> int:
         else:
             print(" ".join(payload["loaders"]))
         return 0
+
+    if args.eval:
+        if not args.model:
+            ap.error("--eval needs --model (and a checkpoint, unless it is zero-shot)")
+        result = evaluate(args.model, args.ckpt, args.eval, args.device, args.version)
+        print(json.dumps(result))
+        return 0 if result["ok"] else 1
 
     if not args.ckpt or not args.model:
         ap.error("ckpt and --model are required unless --list-loaders is given")

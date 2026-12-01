@@ -405,3 +405,29 @@ def test_real_torch_witness_tail_adversarial(device, junk, expect, monkeypatch):
     assert ft_verify.judge(line, device) == ("" if expect or device == "cpu" else "gpu_not_used")
     if expect:
         assert {"addmm", "tanh"} & set(line["witness"]["cuda_op_names"])
+
+
+def test_eval_zero_shot_and_fine_tuned_scripts(monkeypatch, tmp_path):
+    """--eval runs the registry calculator lines (zero-shot) or the family's
+    checkpoint loader (fine-tuned), then one MAE pass over the held-out file."""
+    import json as _json
+    import subprocess as _sp
+    import ft_verify as fv
+    spec = {"model": "MACE", "version": "MACE-MPA-0", "python": "/env/bin/python",
+            "imports": ["from mace.calculators import mace_mp"],
+            "inference": ["calc = mace_mp(model='m', device='cuda')"]}
+    monkeypatch.setattr(fv.reg, "resolve", lambda m, v=None: dict(spec))
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["script"] = cmd[2]
+        return _sp.CompletedProcess(cmd, 0, stdout=_json.dumps({"n_frames": 2, "energy_mae_mev_per_atom": 1.0}), stderr="")
+    monkeypatch.setattr(fv.subprocess, "run", fake_run)
+    held = tmp_path / "test.extxyz"
+    held.write_text("")
+    out = fv.evaluate("MACE-MPA-0", None, str(held), "cpu")
+    assert out["ok"] and out["n_frames"] == 2 and out["ckpt"] is None
+    assert "calc = mace_mp(model='m', device='cpu')" in seen["script"] and str(held.resolve()) in seen["script"]
+    out = fv.evaluate("MACE-MPA-0", str(tmp_path / "ft.model"), str(held), "cuda")
+    assert "MACECalculator(model_paths=" in seen["script"] and "calc = atoms.calc" in seen["script"]
+    assert "cuda_compute_ops" not in seen["script"]   # no GPU witness tail in the eval script

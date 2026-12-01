@@ -179,3 +179,25 @@ def test_hitting_the_step_cap_is_reported_and_exits_3(relax, monkeypatch, tmp_pa
     assert "converged   : no" in cap.out and "steps       : 1 of 1" in cap.out
     assert "the step cap was reached first" in cap.out and "NOT converged" in cap.out
     assert "did not converge in 1 steps" in cap.err and (tmp_path / "relaxed.extxyz").is_file()
+
+
+def test_without_ase_relax_hands_over_to_the_model_interpreter(tmp_path):
+    """`python3 run_examples/relax.py <Model>` works from an interpreter without
+    ase: it re-executes itself once under resolve(<Model>)["python"]."""
+    import json
+    import subprocess
+    import sys
+    home = tmp_path / "hub"
+    (home / "envs" / "fake" / "bin").mkdir(parents=True)
+    fake_py = home / "envs" / "fake" / "bin" / "python"
+    fake_py.write_text("#!/bin/sh\necho \"reexec $OMM_RELAX_REEXEC $*\"\n")
+    fake_py.chmod(0o755)
+    code = ("import sys, types, runpy\n"
+            "sys.modules['ase'] = None\n"
+            "import oh_my_mlip\n"
+            f"oh_my_mlip.resolve = lambda m, **k: {{'python': {str(fake_py)!r}}}\n"
+            f"sys.argv = [{str(RELAX)!r}, 'MACE', '--structure', 'x.vasp']\n"
+            f"runpy.run_path({str(RELAX)!r}, run_name='__main__')\n")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                       env={"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(REPO_ROOT)})
+    assert r.stdout.startswith("reexec 1 ") and "MACE --structure x.vasp" in r.stdout, (r.stdout, r.stderr)

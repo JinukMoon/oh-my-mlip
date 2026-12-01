@@ -1853,7 +1853,11 @@ def start_detached(argv: list[str], home: Path, ledger: Path, wait_s: float = 60
             return _fail(tail[-1] if tail else f"the sweep exited with {proc.returncode} before starting",
                          code=1, output=str(out))
         time.sleep(0.2)
-    return _fail("the sweep did not write its ledger within a minute", code=1, pid=proc.pid, output=str(out))
+    # still alive and still starting: it is running, so never answer "nothing started"
+    print(json.dumps({"started": True, "pending": True, "pid": proc.pid, "ledger": str(ledger),
+                      "run_dir": str(run_dir), "poll": "python3 scripts/setup_sweep.py report --wait",
+                      "note": "the sweep is starting slowly; do not start another one"}))
+    return 0
 
 
 def _names(values: list[str]) -> list[str]:

@@ -1,5 +1,7 @@
 # Recipe: distill a teacher into a LAMMPS NN-MTP student (active learning)
 
+**The run itself is one command:** `python3 scripts/distill_campaign.py start --teacher ... --structure ... --work <dir>`, followed with `report --wait` (`AGENTS.md`). It bootstraps, builds LAMMPS if missing, runs the loop in the background (a second `start` resumes) and verifies at the end; the steps below are what it executes, for planning and evidence, not for running by hand.
+
 Mechanics live in `docs/agent/workflows.md §3D` (the three bootstrap files,
 `run_distill.sh`, stop conditions, the species bound). The engine is
 `onthefly-distill`, a separate GPL-2.0 repository that is invoked, never
