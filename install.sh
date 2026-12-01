@@ -1059,5 +1059,9 @@ if [ "$rc" -eq 0 ]; then
   echo "install.sh: done. Try: $OH_MY_MLIP_HOME/run_examples/single_point.py"
 else
   echo "install.sh: completed with one or more skipped/failed envs (see above)." >&2
+  echo "  Next (AGENTS.md §9.4 step 2): save this run's stderr to a file, then run" >&2
+  echo "    python3 scripts/setup_guardrail.py gate --state <state-file> --stderr-file <that file>" >&2
+  echo "  and follow its verdict; classify the error with AGENTS.md §8. Do not install another" >&2
+  echo "  package version into the env by hand: change the recipe and use --rebuild <env>." >&2
 fi
 exit "$rc"
