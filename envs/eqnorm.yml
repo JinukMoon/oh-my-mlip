@@ -30,6 +30,13 @@ dependencies:
   # an unpinned cuda-cudart resolves to 13.x; 11.8.89 is the nvidia channel's 11.8 build
   - cuda-cudart=11.8.89
   - cuda-cudart-dev=11.8.89
+  # Host compiler for nvcc (the D3 kernel build): the nvidia channel's cuda-nvcc
+  # 11.8 brings no compiler (conda-forge's cuda-nvcc 12+ does), so the build used
+  # the system gcc: it failed on a machine without one ("nvcc fatal: Failed to
+  # preprocess host compiler properties") and CUDA 11.8 refuses gcc 12 or newer.
+  # gcc 11 is the newest CUDA 11.8 accepts; scripts/build_d3.py and the worker
+  # hand it to nvcc and torch's extension builds through CC / CXX.
+  - gxx=11.4.0
   # ase is pinned to avoid upstream breakage; unpinned ase floats to breaking releases
   - ase=3.25.0
   - pip:
