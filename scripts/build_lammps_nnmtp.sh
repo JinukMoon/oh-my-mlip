@@ -50,7 +50,26 @@ CMAKE="$(command -v cmake || true)"
 if [ -z "$CMAKE" ]; then
   for c in "$HOME"/miniconda3/envs/*/bin/cmake; do [ -x "$c" ] && CMAKE="$c" && break; done
 fi
-[ -n "$CMAKE" ] || { echo "cmake not found (PATH or ~/miniconda3/envs/*/bin)" >&2; exit 1; }
+# The build uses this machine's own tools; no env supplies them. Name every
+# missing one at once, before the clone: a minimal system (a fresh container)
+# has none of them, and cmake's own "No CMAKE_CXX_COMPILER could be found" ends
+# up in cmake.log only.
+MISSING=()
+[ -n "$CMAKE" ] || MISSING+=("cmake")
+command -v git >/dev/null 2>&1 || MISSING+=("git")
+command -v make >/dev/null 2>&1 || MISSING+=("make")
+if [ -n "${CXX:-}" ]; then
+  command -v "$CXX" >/dev/null 2>&1 || MISSING+=("the C++ compiler in CXX ($CXX)")
+elif ! command -v c++ >/dev/null 2>&1 && ! command -v g++ >/dev/null 2>&1 && ! command -v clang++ >/dev/null 2>&1; then
+  MISSING+=("a C++ compiler (c++, g++ or clang++; or set CXX)")
+fi
+if [ "${#MISSING[@]}" -gt 0 ]; then
+  echo "build_lammps_nnmtp.sh: this machine lacks what the LAMMPS build needs:" >&2
+  printf '  - %s\n' "${MISSING[@]}" >&2
+  echo "Install them (Debian/Ubuntu: apt-get install -y build-essential cmake git), or put" >&2
+  echo "a directory that has them first on PATH, and run this again. Nothing was cloned or built." >&2
+  exit 1
+fi
 mkdir -p "$PREFIX"
 cd "$PREFIX"
 

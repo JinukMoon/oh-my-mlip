@@ -154,7 +154,9 @@ has no checkout, ask where to clone it. It is invoked from that checkout
 with **at most 4 elements**) if missing.
 
 1. **Once:** `scripts/build_lammps_nnmtp.sh --repo <engine>` builds LAMMPS with
-   `pair_style nnmtp` under `$HOME/.cache/oh-my-mlip/lammps`. It is long and
+   `pair_style nnmtp` under `$HOME/.cache/oh-my-mlip/lammps`. It needs `cmake`,
+   `make`, `git` and a C++ compiler on the machine and stops at once, listing
+   the missing ones, when any is absent (report that to the user). It is long and
    unattended; skip it if `$HOME/.cache/oh-my-mlip/lammps/build/lmp -h` already
    lists `nnmtp` and the engine has not been updated since. After an engine
    update, run it again (it recompiles only the pair style): a binary that

@@ -120,3 +120,33 @@ def test_concurrent_start_is_refused_by_the_lock(tmp_path, capsys):
         assert json.loads(capsys.readouterr().out)["note"] == "another start is in progress"
     finally:
         held.close()
+
+
+def test_lammps_build_names_the_missing_host_tools_before_cloning(tmp_path):
+    """The LAMMPS build uses the machine's own cmake, make, git and C++ compiler.
+    On a minimal system (a fresh container has none) it must say so at once and
+    leave nothing behind, not die later inside cmake.log."""
+    import shutil
+    import subprocess
+
+    import pytest
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("no bash")
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for name in ("nproc", "mkdir", "cp", "tail", "grep", "dirname", "basename", "cat"):
+        found = shutil.which(name)
+        if found:
+            (tools / name).symlink_to(found)
+    engine = tmp_path / "engine" / "lammps" / "src"
+    engine.mkdir(parents=True)
+    (engine / "pair_nnmtp.cpp").write_text("")
+    prefix = tmp_path / "build"
+    script = Path(__file__).resolve().parent.parent / "scripts" / "build_lammps_nnmtp.sh"
+    r = subprocess.run([bash, str(script), "--repo", str(tmp_path / "engine"), "--prefix", str(prefix)],
+                       capture_output=True, text=True, env={"PATH": str(tools), "HOME": str(tmp_path / "home")})
+    assert r.returncode == 1, r.stderr
+    for word in ("cmake", "git", "make", "C++ compiler", "Nothing was cloned or built"):
+        assert word in r.stderr, (word, r.stderr)
+    assert not prefix.exists()
