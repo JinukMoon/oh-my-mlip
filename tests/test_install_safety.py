@@ -115,3 +115,49 @@ def test_the_floor_is_one_constant():
     assert inspect.signature(setup_sweep.sweep).parameters["min_free_gb"].default is None
     agents = "".join(p.read_text() for p in [REPO / "AGENTS.md", *sorted((REPO / "docs" / "agent").glob("*.md"))])
     assert "--ceiling-gb 30" not in agents and not re.search(r"\b10 GB free-disk", agents)
+
+
+def _fake_conda(env, stderr_line):
+    conda = Path(env["PATH"].split(":")[0]) / "conda"
+    conda.write_text(f'#!/bin/sh\necho "conda $*" >> "$CALLS"\necho "{stderr_line}" >&2\nexit 1\n')
+
+
+def _builds(env):
+    return Path(env["CALLS"]).read_text().count("env create")
+
+
+TIMEOUT_LINE = ("critical libmamba Download error (28) Timeout was reached "
+                "[https://conda.anaconda.org/conda-forge/linux-64/libnsl-2.0.1-hb9d3cd8_1.conda]")
+
+
+def test_download_error_in_the_conda_step_is_retried(hub):
+    """A stalled package download ended four env builds of one batch; the same URLs answered seconds later."""
+    home, env = hub
+    _fake_conda(env, TIMEOUT_LINE)
+    r = _install(dict(env, OMM_CONDA_RETRY_PAUSE="0"), "mace")
+    assert r.returncode == 1 and _builds(env) == 3
+    assert "attempt 2 of 3" in r.stderr and "attempt 3 of 3" in r.stderr
+    assert TIMEOUT_LINE in r.stderr                      # the real error still reaches the log
+    assert "conda env create FAILED for 'mace'" in r.stderr
+
+
+def test_other_conda_failures_are_not_retried(hub):
+    home, env = hub
+    _fake_conda(env, "error    libmamba Could not solve for environment specs")
+    r = _install(dict(env, OMM_CONDA_RETRY_PAUSE="0"), "mace")
+    assert r.returncode == 1 and _builds(env) == 1
+
+
+def test_download_warnings_alone_do_not_retry(hub):
+    """libmamba prints shard-fetch warnings in builds that fail for another reason."""
+    home, env = hub
+    _fake_conda(env, "warning  libmamba Failed to fetch shard https://x/y.msgpack.zst: Download error (7) Could not connect to server")
+    r = _install(dict(env, OMM_CONDA_RETRY_PAUSE="0"), "mace")
+    assert r.returncode == 1 and _builds(env) == 1
+
+
+def test_conda_retries_can_be_switched_off(hub):
+    home, env = hub
+    _fake_conda(env, TIMEOUT_LINE)
+    r = _install(dict(env, OMM_CONDA_RETRIES="1"), "mace")
+    assert r.returncode == 1 and _builds(env) == 1
