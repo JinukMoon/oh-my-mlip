@@ -24,7 +24,7 @@ keeps the adoption and prints a WARNING with the log path and the rerun command
 (recorded in the env's .omm_d3 marker, which setup_verify reports).
 
 An env without its own CUDA compiler toolchain (no `bin/nvcc`, no conda C++
-compiler) is still adopted, with a WARNING: the D3 kernel and any extension
+compiler), for a family whose hub recipe pins one, is still adopted, with a WARNING: the D3 kernel and any extension
 that compiles at first use are then built with the host's CUDA and gcc, so the
 env works only next to a matching system toolkit. The warning names the
 toolchain the hub's recipe pins for that env.
@@ -130,16 +130,17 @@ def recipe_toolchain(home: Path, env_name: str) -> list[str]:
 
 
 def warn_toolchain(home: Path, env_name: str, prefix: Path) -> list[str]:
+    specs = recipe_toolchain(home, env_name)
+    if not specs:  # the hub's own env has no toolchain either (e.g. GRACE): nothing is missing
+        return []
     gaps = toolchain_gaps(prefix)
     if gaps:
-        specs = recipe_toolchain(home, env_name)
-        fix = (f"    conda install -p {prefix} -c conda-forge -c nvidia {' '.join(repr(s) for s in specs)}\n"
-               if specs else "")
+        fix = f"    conda install -p {prefix} -c conda-forge -c nvidia {' '.join(repr(s) for s in specs)}\n"
         print(f"WARNING: {env_name} at {prefix} has no CUDA compiler toolchain of its own "
               f"(missing: {', '.join(gaps)}).\n"
               f"  The D3 kernel and any extension that compiles at first use will be built with this host's\n"
               f"  CUDA and gcc, so the env works only next to a matching system toolkit.\n"
-              + (f"  The hub recipe for {env_name} pins {', '.join(specs)}; to add them:\n{fix}" if specs else "")
+              + f"  The hub recipe for {env_name} pins {', '.join(specs)}; to add them:\n{fix}"
               + f"  Or let the hub build its own env instead (install.sh / setup_sweep.py).",
               file=sys.stderr)
     return gaps

@@ -285,3 +285,12 @@ def test_adoption_warns_when_the_env_has_no_compiler_toolchain(tmp_path: Path):
         f.chmod(0o755)
     proc = _run_adopt(home, "Alpha", str(full))
     assert proc.returncode == 0 and "compiler toolchain" not in proc.stderr
+
+
+def test_no_toolchain_warning_when_the_hub_recipe_pins_none(tmp_path: Path):
+    """A family whose own recipe has no cuda-nvcc / gxx (GRACE: TensorFlow, no D3
+    build) would lack a toolchain in the hub's env too: no warning."""
+    home = _home(tmp_path)
+    (home / "envs" / "alpha.yml").write_text("dependencies:\n  - python=3.11\n  - pip:\n      - alpha==1.0\n")
+    proc = _run_adopt(home, "Alpha", str(_fake_env(tmp_path, "bare")))
+    assert proc.returncode == 0 and "compiler toolchain" not in proc.stderr, proc.stderr
