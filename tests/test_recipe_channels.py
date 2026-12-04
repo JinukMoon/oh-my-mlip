@@ -71,3 +71,73 @@ def test_tace_recipes_ship_the_nvrtc_link_library():
         assert "- cuda-nvrtc-dev=13.0.88" in deps, name
     lock = (ENVS / "locks" / "tace.conda.txt").read_text(encoding="utf-8")
     assert "/cuda-nvrtc-dev-13.0.88-" in lock and "/cuda-nvrtc-13.0.88-" in lock
+
+
+def _conda_pins(recipe: Path) -> list[tuple[str, str]]:
+    """(name, version) of every `- name=version` conda line above the pip block."""
+    pins = []
+    for line in recipe.read_text(encoding="utf-8").splitlines():
+        text = line.strip()
+        if text.startswith("- pip:"):
+            break
+        found = re.match(r"- ([a-z0-9_.\-]+)=([0-9][0-9.]*)\*?$", text)
+        if found:
+            pins.append((found.group(1), found.group(2).rstrip(".")))
+    return pins
+
+
+def test_locks_carry_every_conda_pin_their_recipe_declares():
+    """A conda package added to a recipe must reach its lock too. Two locks
+    missed one (eqnorm: cuda-cudart-dev, sevennet: libcublas-dev): a replay
+    (OMM_USE_LOCK=1) then built an env without the CUDA headers the recipe adds
+    for a machine that has no system CUDA toolkit."""
+    missing = []
+    for recipe in sorted(ENVS.glob("*.yml")):
+        lock = ENVS / "locks" / f"{recipe.stem}.conda.txt"
+        if not lock.is_file():
+            continue  # a candidate sibling recipe: no lock yet, a replay stops
+        have = lock.read_text(encoding="utf-8")
+        missing += [f"{lock.name}: {name}={version}" for name, version in _conda_pins(recipe)
+                    if not re.search(rf"/{re.escape(name)}-{re.escape(version)}", have)]
+    assert not missing, missing
+
+
+def test_every_recipe_with_nvcc_has_a_compiler_in_the_env():
+    """nvcc needs a host compiler for the D3 kernel build. conda-forge's cuda-nvcc
+    (12 and newer) brings one; the nvidia channel's 11.8 does not, so the eqnorm
+    build used the system gcc and failed on a machine without one (and CUDA 11.8
+    refuses a gcc newer than 11). A recipe with nvcc either pins gxx or has a
+    lock that shows the compiler arrived with nvcc."""
+    without = []
+    for recipe in sorted(ENVS.glob("*.yml")):
+        names = {name for name, _ in _conda_pins(recipe)}
+        if "cuda-nvcc" not in names or "gxx" in names:
+            continue
+        lock = ENVS / "locks" / f"{recipe.stem}.conda.txt"
+        if not lock.is_file() or "/gxx_impl_linux-64-" not in lock.read_text(encoding="utf-8"):
+            without.append(recipe.name)
+    assert not without, without
+
+
+# pip packages that link CUDA libraries when they build an extension at the first
+# call (or at pip install), and the conda packages that carry the unversioned
+# .so / headers they link against. The pip nvidia-* wheels have only versioned
+# libraries, so without these the build works only next to a system CUDA toolkit.
+JIT_LINK_NEEDS = {
+    "openequivariance": ("cuda-nvrtc-dev", "cuda-driver-dev"),  # -lnvrtc -lcuda
+    "tace[eqx]": ("cuda-nvrtc-dev",),                           # -lnvrtc
+}
+
+
+def test_recipes_that_link_cuda_at_run_time_ship_the_link_libraries():
+    missing = []
+    for recipe in sorted(ENVS.glob("*.yml")):
+        text = recipe.read_text(encoding="utf-8")
+        names = {name for name, _ in _conda_pins(recipe)}
+        for package, needs in JIT_LINK_NEEDS.items():
+            if re.search(rf"^\s*- {re.escape(package)}==", text, re.M):
+                missing += [f"{recipe.name}: {package} needs {need}" for need in needs if need not in names]
+        # openequivariance 0.6 and newer is built by CMake at pip install and includes cublas_v2.h
+        if re.search(r"^\s*- openequivariance==0\.[6-9]", text, re.M) and "libcublas-dev" not in names:
+            missing.append(f"{recipe.name}: openequivariance >= 0.6 needs libcublas-dev")
+    assert not missing, missing
