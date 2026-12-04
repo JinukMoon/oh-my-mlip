@@ -262,3 +262,26 @@ def test_an_unknown_model_lists_the_known_ones(tmp_path: Path):
                           capture_output=True, text=True, env={"OH_MY_MLIP_HOME": str(home), "PATH": "/usr/bin:/bin"})
     assert proc.returncode == 1
     assert "families: " in proc.stderr and "Alpha" in proc.stderr
+
+
+def test_adoption_warns_when_the_env_has_no_compiler_toolchain(tmp_path: Path):
+    """An env without its own nvcc and conda g++ builds D3 and JIT extensions with
+    the host's toolkit: adopted, but with a WARNING naming the recipe's toolchain."""
+    home = _home(tmp_path)
+    (home / "envs" / "alpha.yml").write_text(
+        "dependencies:\n  - python=3.11\n  - cuda-nvcc=12.4.*\n  # host compiler\n  - gxx=12.4.0  # pinned\n")
+    bare = _fake_env(tmp_path, "bare")
+    proc = _run_adopt(home, "Alpha", str(bare))
+    assert proc.returncode == 0, proc.stderr
+    assert "has no CUDA compiler toolchain" in proc.stderr
+    assert "missing: nvcc, conda g++" in proc.stderr
+    assert "'cuda-nvcc=12.4.*' 'gxx=12.4.0'" in proc.stderr
+    assert json.loads((home / "env_map.local.json").read_text()) == {"alpha": str(bare)}
+
+    full = _fake_env(tmp_path, "full")
+    for tool in ("nvcc", "x86_64-conda-linux-gnu-g++"):
+        f = full / "bin" / tool
+        f.write_text("#!/bin/sh\n")
+        f.chmod(0o755)
+    proc = _run_adopt(home, "Alpha", str(full))
+    assert proc.returncode == 0 and "compiler toolchain" not in proc.stderr
