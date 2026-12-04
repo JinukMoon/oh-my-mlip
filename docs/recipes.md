@@ -642,7 +642,7 @@ Pinned combination:
 ```bash
 conda env create -f $OMM/envs/mattersim.yml -p <prefix>
 #   equivalent explicit form:
-#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.10.16 pip cuda-nvcc=12.4.* ase=3.24.0
+#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.10.16 pip cuda-nvcc=12.4.* gxx=12.4.0 ase=3.24.0
 #     <prefix>/bin/pip install --extra-index-url https://download.pytorch.org/whl/cu124 torch==2.6.0+cu124 mattersim @ git+https://github.com/microsoft/mattersim.git@bf13be6f6fd470fd4e299855c755ad13968620bb torch-geometric==2.6.1 e3nn==0.5.6 setuptools==75.8.0
 <prefix>/bin/pip install catbench==1.1.7    # every env: D3 dispersion + adsorption benchmarking
 ```
@@ -763,7 +763,7 @@ Pinned combination:
 bash $OMM/envs/alphanet.build.sh <prefix>      # single conda solve impossible -> the sidecar owns the build
 #   what the sidecar actually runs:
 #     conda create -y --prefix <prefix> --override-channels -c conda-forge -c nvidia \
-#     python=3.11.13 "cuda-nvcc=12.1.*" ase pip
+#     python=3.11.13 "cuda-nvcc=12.1.*" gxx=12.4.0 ase pip
 #     <prefix>/bin/pip install --extra-index-url https://download.pytorch.org/whl/cu121 \
 #     -f https://data.pyg.org/whl/torch-2.1.2+cu121.html \
 #     torch==2.1.2+cu121 torch-geometric==2.6.1 torch_scatter==2.1.2+pt21cu121 \
@@ -903,7 +903,7 @@ Pinned combination:
 ```bash
 conda env create -f $OMM/envs/fairchemv1.yml -p <prefix>
 #   equivalent explicit form:
-#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.11.13 pip cuda-nvcc=12.1.* ase=3.25.0
+#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.11.13 pip cuda-nvcc=12.1.* gxx=12.4.0 ase=3.25.0
 #     <prefix>/bin/pip install --extra-index-url https://download.pytorch.org/whl/cu121 --find-links https://data.pyg.org/whl/torch-2.4.1+cu121.html torch==2.4.1+cu121 fairchem-core==1.10.0 scipy==1.16.0 torch-geometric==2.6.1 torch_scatter==2.1.2+pt24cu121 torch_sparse==0.6.18+pt24cu121 e3nn==0.5.6 setuptools==78.1.1
 <prefix>/bin/pip install catbench==1.1.7    # every env: D3 dispersion + adsorption benchmarking
 ```

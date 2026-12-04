@@ -28,6 +28,12 @@ dependencies:
   - pip
   # CUDA 12.1 toolchain (provides nvcc for the first-run D3 compile)
   - cuda-nvcc=12.1.*
+  # Host compiler for nvcc (the D3 kernel build). The compiler used to arrive only as a
+  # dependency of cuda-nvcc, so a fresh solve could pick another gcc; CUDA 12.1 refuses
+  # gcc newer than 12, and without one in the env the build falls back to the system
+  # gcc. 12.4.0 is the compiler the lock already carries; scripts/build_d3.py and the
+  # worker hand it to nvcc through CC / CXX.
+  - gxx=12.4.0
   - ase=3.25.0
   - pip:
       - --extra-index-url https://download.pytorch.org/whl/cu121
