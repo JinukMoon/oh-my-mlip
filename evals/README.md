@@ -18,7 +18,7 @@ report. For the setup skill, these artifacts are:
 |---|---|
 | `<skill>/evals.json` | the tasks: positive ones (install and verify) and negative ones (must not install; must ask which model) |
 | `<skill>/config.json` | agent, model, attempts per arm, turn limit |
-| `<skill>/BENCHMARK.md` | the latest results, written by the runner |
+| `<skill>/BENCHMARK.md` | results, written by the runner (the committed file is kept empty for now; runs stay local) |
 | `grader.py` | the machine grader (stdlib only) |
 | `run_evals.py` | the runner |
 
