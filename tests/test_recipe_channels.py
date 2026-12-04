@@ -59,6 +59,17 @@ def test_locks_carry_the_build_tool_pins_their_recipe_declares():
             continue  # replaced wholesale by the regenerated lock
         have = lock.read_text()
         missing += [f"{lock.name}: {pin}" for pin in pins if pin not in have]
+    # a build sidecar owns its pip passes, so its pins are the recipe's too
+    # (alphanet.build.sh pins setuptools 78.1.1 for torch 2.1.2's cpp_extension;
+    # the lock lacked it and an OMM_USE_LOCK=1 replay could not build D3)
+    for sidecar in sorted(ENVS.glob("*.build.sh")):
+        stem = sidecar.name[: -len(".build.sh")]
+        lock = ENVS / "locks" / f"{stem}.pip.txt"
+        if not lock.is_file() or stem in LOCKS_PENDING_REGENERATION:
+            continue
+        pins = sorted(set(re.findall(r"\b(?:setuptools|pip|wheel)==[0-9][\w.]*", sidecar.read_text())))
+        have = lock.read_text()
+        missing += [f"{lock.name}: {pin} (from {sidecar.name})" for pin in pins if pin not in have]
     assert not missing, missing
 
 
