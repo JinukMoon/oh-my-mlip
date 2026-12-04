@@ -731,6 +731,39 @@ rebuild_pyg_for_old_glibc() {
     done ) || { echo "  '$env_name': building ${todo[*]} from source FAILED." >&2; return 1; }
 }
 
+# ── Transient download failures in the conda step ──
+# A package download that stalls or drops ends `conda env create` at once
+# (libmamba does not retry a transfer that timed out), although every package
+# fetched so far stays in the package cache. Seen on a link with intermittent
+# stalls: four envs of one batch failed on a single small package each, and
+# the same URLs answered seconds later. So a build that ends with a fatal
+# download error is run again, up to OMM_CONDA_RETRIES attempts in total
+# (default 3), after removing the partial prefix; any other failure is final
+# at once. $1 = prefix, the rest = the build command.
+OMM_TRANSIENT_RE='critical libmamba.*(Download error|Timeout was reached|Could not connect|Connection reset)|CondaHTTPError|HTTP 000 CONNECTION FAILED|Downloaded bytes did not match Content-Length'
+conda_build_with_retry() {
+  local prefix="$1"; shift
+  local tries="${OMM_CONDA_RETRIES:-3}" pause="${OMM_CONDA_RETRY_PAUSE:-20}" n=1 rc errlog
+  case "$tries" in ''|*[!0-9]*|0) tries=1 ;; esac
+  errlog="$(mktemp "${TMPDIR:-/tmp}/omm_conda_err.XXXXXX")"
+  while :; do
+    rc=0
+    # stdout passes through; stderr is copied to $errlog for the check below
+    { "$@" 2>&1 1>&3 3>&- | tee "$errlog" >&2; } 3>&1 || rc=$?
+    [ "$rc" -eq 0 ] && break
+    [ "$n" -lt "$tries" ] || break
+    grep -Eq "$OMM_TRANSIENT_RE" "$errlog" || break
+    [ -L "$prefix" ] && break   # never remove a linked env
+    n=$((n + 1))
+    echo "  download error in the conda step (transient): removing the partial $prefix and" >&2
+    echo "  trying again in $((pause * (n - 1))) s (attempt $n of $tries; fetched packages stay cached)." >&2
+    rm -rf "$prefix"
+    sleep "$((pause * (n - 1)))"
+  done
+  rm -f "$errlog"
+  return "$rc"
+}
+
 install_one() {
   local env_name="$1"
   local prefix="$ENVS_DIR/$env_name"
@@ -919,7 +952,7 @@ install_one() {
       fi
       # same Terms-of-Service guard as the recipe build below
       CONDA_DEFAULT_CHANNELS="${CONDA_DEFAULT_CHANNELS:-https://conda.anaconda.org/conda-forge}" \
-      "$CONDA_BIN" create --yes --prefix "$prefix" --file "$lock_conda" || {
+      conda_build_with_retry "$prefix" "$CONDA_BIN" create --yes --prefix "$prefix" --file "$lock_conda" || {
         echo "  conda create from lock FAILED for '$env_name' — no sentinel written." >&2
         return 1
       }
@@ -929,7 +962,7 @@ install_one() {
       }
     elif [ -e "$build_sidecar" ]; then
       echo "  building env '$env_name' via multi-pass sidecar $build_sidecar ..."
-      bash "$build_sidecar" "$prefix" || {
+      conda_build_with_retry "$prefix" bash "$build_sidecar" "$prefix" || {
         echo "  build sidecar FAILED for '$env_name' — no sentinel written." >&2
         return 1
       }
@@ -943,7 +976,7 @@ install_one() {
       # on the user's behalf; a value the user set wins. Sidecars already pass
       # --override-channels.
       CONDA_DEFAULT_CHANNELS="${CONDA_DEFAULT_CHANNELS:-https://conda.anaconda.org/conda-forge}" \
-      "$CONDA_BIN" env create --prefix "$prefix" --file "$recipe" || {
+      conda_build_with_retry "$prefix" "$CONDA_BIN" env create --prefix "$prefix" --file "$recipe" || {
         echo "  conda env create FAILED for '$env_name' — no sentinel written." >&2
         return 1
       }

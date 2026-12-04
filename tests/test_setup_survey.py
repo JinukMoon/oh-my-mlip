@@ -102,3 +102,15 @@ def test_no_token_sources_reports_none(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     result = survey_mod.survey(_make_home(tmp_path), [])
     assert result["token"] == {"available": False, "source": "none"}
+
+
+def test_table_calls_a_short_disk_an_estimate_and_names_the_guard(capsys):
+    """'DOES NOT FIT' sent an unattended agent planning to delete envs between batches;
+    the 23 builds it referred to then used about 6 GB each."""
+    survey_mod.print_table({"home": "/hub", "envs": [], "to_build": ["a", "b"],
+                            "counts": {"ready": 0, "partial": 0, "broken": 0, "not_installed": 2},
+                            "disk": {"budget_gb": 30.0, "per_env_gb": 15.0, "floor_gb": 30.0, "free_gb": 20.0, "fits": False},
+                            "gpu": {"found": True, "arch": "sm86"}, "token": {"available": False, "source": "none"},
+                            "gated_envs": [], "unknown_targets": []})
+    out = capsys.readouterr().out
+    assert "MAY NOT FIT" in out and "skipped_disk" in out and "DOES NOT FIT" not in out

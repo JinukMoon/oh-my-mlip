@@ -11,7 +11,7 @@ Never use the copy inside a plugin cache.
 | Request | Command | Wait, then read |
 |---|---|---|
 | Which models exist | `python3 scripts/setup_survey.py --table` | its table |
-| Install and/or verify models | `python3 scripts/setup_sweep.py start --targets <A,B \| all> [--exclude X] [--structure F]` (returns at once; a JSON `error` means nothing started) | `python3 scripts/setup_sweep.py report --wait` until `"finished": true`; then `.sweep/setup_sweep_<NNNN>/summary.json` |
+| Install and/or verify models | `python3 scripts/setup_sweep.py start --targets <A,B \| all> [--exclude X] [--structure F]` (returns at once; a JSON `error` means nothing started) | `python3 scripts/setup_sweep.py report --wait` (returns when the sweep ends or after 9 minutes; `progress` shows the running step, so do not read logs meanwhile) until `"finished": true`; then `.sweep/setup_sweep_<NNNN>/summary.json` |
 | Single point | `python3 run_examples/single_point.py <Model> --structure <F> --json` | its JSON line |
 | Relaxation | `python3 run_examples/relax.py <Model> --structure <F>` | `relaxed.extxyz` and its printed summary |
 | CatBench | `nohup python3 scripts/catbench_campaign.py --dataset <tag \| file> --models <A,B \| all> [--all-versions] [--d3] --out <dir> > <dir>.log 2>&1 &` | `python3 scripts/catbench_campaign.py report --out <dir> --wait` until `"finished": true`; then `<dir>/report/mae_table.md` |
@@ -27,7 +27,8 @@ tool timeout (10 minutes), and repeat it. Never wait with `sleep` loops or Monit
 - Do not edit an env by hand.
 - For an install, do not read recipes or `models.json`, dry-run, lint, hash or
   write a plan; the sweep records all of that.
-- `all` is 100+ GB and hours. Show the survey table and ask once before starting it.
+- `all` is 100+ GB and hours. Show the survey table and ask once before starting it. Unattended (the task
+  says to proceed): start it; the sweep records what does not fit as `skipped_disk`. Never remove an env to make room.
 - Gated models (UMA, eSEN): never ask for, print or store a Hugging Face token. The
   user runs `hf auth login` in their own terminal.
 - Report verdicts as printed. "Done" means energy and forces were computed on the

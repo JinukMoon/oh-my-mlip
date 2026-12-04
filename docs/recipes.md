@@ -1455,7 +1455,7 @@ Pinned combination:
 ```bash
 conda env create -f $OMM/envs/tace.yml -p <prefix>
 #   equivalent explicit form:
-#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.11.15 pip cuda-nvcc=13.0.* ase=3.29.0
+#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.11.15 pip cuda-nvcc=13.0.* cuda-nvrtc-dev=13.0.88 ase=3.29.0
 #     <prefix>/bin/pip install --extra-index-url https://download.pytorch.org/whl/cu130 torch==2.14.1+cu130 torch-geometric==2.8.1 e3nn==0.6.0 tace[eqx]==0.2.4 ninja==1.13.2
 <prefix>/bin/pip install catbench==1.1.7    # every env: D3 dispersion + adsorption benchmarking
 ```
@@ -1465,7 +1465,7 @@ On sm120 `install.sh` builds the sibling recipe `envs/tace.cu130.yml` instead (t
 ```bash
 conda env create -f $OMM/envs/tace.cu130.yml -p <prefix>
 #   equivalent explicit form:
-#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.11.15 pip cuda-nvcc=13.0.* gxx=15.3.0 ninja=1.13.2 ase=3.29.0
+#     conda create -y -p <prefix> --override-channels -c conda-forge -c nvidia python=3.11.15 pip cuda-nvcc=13.0.* cuda-nvrtc-dev=13.0.88 gxx=15.3.0 ninja=1.13.2 ase=3.29.0
 #     <prefix>/bin/pip install --extra-index-url https://download.pytorch.org/whl/cu130 torch==2.14.1+cu130 torch-geometric==2.8.1 e3nn==0.6.0 tace[eqx]==0.2.4 ninja==1.13.2
 <prefix>/bin/pip install catbench==1.1.7    # every env: D3 dispersion + adsorption benchmarking
 ```

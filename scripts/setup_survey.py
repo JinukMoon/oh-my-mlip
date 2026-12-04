@@ -25,7 +25,7 @@ Usage:
                                                  # (family or env name)
 
 Exit code is always 0 on a successful survey, even when the budget does not
-fit — "does not fit" is a plan fact, not an error.
+fit — "may not fit" is a plan fact (an upper estimate), not an error.
 """
 from __future__ import annotations
 
@@ -175,7 +175,9 @@ def print_table(result: dict) -> None:
         f"disk: {d['budget_gb']} GB needed for {len(result['to_build'])} builds"
         f" ({d['per_env_gb']:g} GB each, and {d['floor_gb']:g} GB free to start each build; ready envs cost zero)"
         f" vs {d['free_gb']} GB free -> "
-        + ("fits" if d["fits"] else "DOES NOT FIT")
+        + ("fits" if d["fits"] else
+           "MAY NOT FIT (upper estimate; the sweep checks free disk before each build and records "
+           "what does not fit as skipped_disk)")
     )
     g = result["gpu"]
     print("gpu: " + (f"found ({g['arch']})" if g["found"] else

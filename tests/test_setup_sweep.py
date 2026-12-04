@@ -451,23 +451,24 @@ def _write_summary(ledger: Path, statuses: dict, running: list, finished: bool) 
         "targets": {t: {"status": st} for t, st in statuses.items()}}))
 
 
-def test_report_wait_returns_when_a_target_finishes(tmp_path):
+def test_report_wait_does_not_return_when_a_target_finishes(tmp_path):
+    """One return per finished target was more than half of the polls of a 38-target run."""
     import threading
     ledger = tmp_path / "l.jsonl"
     ledger.write_text("")
     _write_summary(ledger, {"A-1": "not_attempted", "B-1": "not_attempted"}, ["A-1"], False)
 
     def progress():
-        time.sleep(0.3)
-        _write_summary(ledger, {"A-1": "not_attempted", "B-1": "not_attempted"}, ["A-1"], False)  # only `updated` moves
-        time.sleep(0.3)
+        time.sleep(0.2)
         _write_summary(ledger, {"A-1": "verified", "B-1": "not_attempted"}, ["B-1"], False)
+        time.sleep(0.4)
+        _write_summary(ledger, {"A-1": "verified", "B-1": "verified"}, [], True)
 
     t = threading.Thread(target=progress)
     t0 = time.monotonic()
     t.start()
-    assert driver.wait_for_change(ledger, timeout=10, poll=0.05) == "changed"
-    assert 0.5 < time.monotonic() - t0 < 5
+    assert driver.wait_for_finish(ledger, timeout=10, poll=0.05) == "finished"
+    assert 0.55 < time.monotonic() - t0 < 5
     t.join()
 
 
@@ -476,12 +477,59 @@ def test_report_wait_finished_and_timeout(tmp_path):
     ledger.write_text("")
     _write_summary(ledger, {"A-1": "verified"}, [], True)
     t0 = time.monotonic()
-    assert driver.wait_for_change(ledger, timeout=10, poll=0.05) == "finished"
+    assert driver.wait_for_finish(ledger, timeout=10, poll=0.05) == "finished"
     assert time.monotonic() - t0 < 1
     _write_summary(ledger, {"A-1": "not_attempted"}, ["A-1"], False)
     t0 = time.monotonic()
-    assert driver.wait_for_change(ledger, timeout=0.3, poll=0.05) == "timeout"
+    assert driver.wait_for_finish(ledger, timeout=0.3, poll=0.05) == "timeout"
     assert 0.25 < time.monotonic() - t0 < 3
+
+
+def test_report_shows_what_is_running_and_its_last_log_line(tmp_path):
+    """The agent opened the build log after most polls that timed out, to see whether the build was alive."""
+    ledger = tmp_path / "l.jsonl"
+    ledger.write_text(json.dumps({"seq": 0, "phase": "plan", "targets": ["A-1"], "run_dir": str(driver.run_dir_for(ledger))}) + "\n")
+    log = tmp_path / "install_alpha.log"
+    log.write_text("Collecting torch\nDownloading torch-2.8.0 (900 MB)\n\n")
+    driver.write_summary(ledger, running=["A-1"], step={"phase": "install", "env": "alpha", "log": str(log)})
+    out = driver.report(ledger).splitlines()
+    progress = json.loads(out[-1])["progress"]
+    assert progress["phase"] == "install" and progress["env"] == "alpha"
+    assert progress["last_log_line"] == "Downloading torch-2.8.0 (900 MB)" and progress["minutes"] >= 0
+    driver.write_summary(ledger, done=True)
+    assert json.loads(driver.report(ledger).splitlines()[-1])["progress"] is None
+
+
+PILOT_TAIL = """warning  libmamba Download error (28) Timeout was reached [https://conda.anaconda.org/conda-forge/linux-64/libnsl-2.0.1-hb9d3cd8_1.conda]
+    Operation too slow. Less than 30 bytes/sec transferred the last 60 seconds
+critical libmamba Download error (28) Timeout was reached [https://conda.anaconda.org/conda-forge/linux-64/libnsl-2.0.1-hb9d3cd8_1.conda]
+    Operation too slow. Less than 30 bytes/sec transferred the last 60 seconds
+  conda env create FAILED for 'mace' — no sentinel written.
+install.sh: completed with one or more skipped/failed envs (see above).
+  Next (docs/agent/install.md §9.4, "After the sweep"): save this run's stderr to a file, then run
+    python3 scripts/setup_guardrail.py gate --state <state-file> --stderr-file <that file>
+  and follow its verdict; classify the error with docs/agent/recovery.md §8. Do not install another
+  package version into the env by hand: change the recipe and use --rebuild <env>.
+"""
+
+
+def test_failed_install_note_names_the_error_not_the_closing_hint(tmp_path):
+    """Every failed row of a pilot run read '...: package version into the env by hand: change the recipe...'."""
+    ledger = tmp_path / "l.jsonl"
+    ledger.write_text(
+        json.dumps({"seq": 0, "phase": "plan", "targets": ["A-1"]}) + "\n"
+        + json.dumps({"seq": 1, "target": "A-1", "env": "mace", "phase": "install", "returncode": 1,
+                      "stderr_tail": PILOT_TAIL, "verdict": None}) + "\n")
+    note = driver.summarize(ledger)["targets"]["A-1"]["note"]
+    assert note.startswith("install.sh mace exit 1: critical libmamba Download error (28) Timeout was reached")
+    assert "by hand" not in note
+    assert driver._install_error_line("solver conflict for alpha") == "solver conflict for alpha"
+
+
+def test_ledger_rows_carry_a_timestamp(tmp_path, monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_fake-token-for-gating-only")
+    _home_, _ledger, lines = _run_sweep(tmp_path, ["A-1"], "exit 0", 'echo \'{"pass": true}\'')
+    assert all(ln.get("at") for ln in lines)
 
 
 def test_report_wait_flag_default_stays_below_a_ten_minute_tool_call():

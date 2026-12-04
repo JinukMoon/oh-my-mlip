@@ -30,6 +30,11 @@ dependencies:
   - pip
   # CUDA 13.0 toolchain (provides nvcc for the first-run D3 compile)
   - cuda-nvcc=13.0.*
+  # The EquivariantX runtime extension is JIT-linked with -lnvrtc at the first
+  # call: cuda-nvrtc-dev ships the unversioned libnvrtc.so (the pip wheel has
+  # only libnvrtc.so.13). Without it the link works only on a host that has a
+  # system CUDA toolkit ("cannot find -lnvrtc" on a clean machine).
+  - cuda-nvrtc-dev=13.0.88
   # ase is pinned to avoid upstream breakage; unpinned ase can introduce
   # incompatibilities with other packages. verify_determinism verifies the pin.
   - ase=3.29.0

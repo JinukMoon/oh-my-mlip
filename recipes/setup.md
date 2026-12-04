@@ -75,8 +75,9 @@ each env's recipe files with sha256, each env's `install.sh --dry-run` plan).
 ## 3. Approve
 
 - Named targets, one or several, are approved by being named
-  (`docs/agent/install.md §9.2`), unless the survey shows the disk will not fit or a
-  gated target has no token; then the user is asked first.
+  (`docs/agent/install.md §9.2`), unless the survey shows the disk may not fit or a
+  gated target has no token; then the user is asked first (an unattended run
+  starts the sweep anyway: `docs/agent/install.md §9.2`).
 - `all` and `all except <names>` go through the `§9.3` gate with the
   survey table rendered first.
 
