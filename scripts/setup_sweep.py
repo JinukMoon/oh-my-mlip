@@ -46,7 +46,7 @@ Usage:
   python3 scripts/setup_sweep.py --targets MACE SevenNet ORB      # the same sweep in the foreground
   python3 scripts/setup_sweep.py --targets-file roster.json [--structure FILE]
   python3 scripts/setup_sweep.py --targets all [--exclude UMA,eSEN]
-  python3 scripts/setup_sweep.py report --wait [SECONDS] [--ledger PATH]   # blocks until something changes
+  python3 scripts/setup_sweep.py report --wait [SECONDS] [--ledger PATH]   # blocks until the sweep ends or SECONDS pass
 
 Maintainer validation only (not for installing models):
   python3 scripts/setup_sweep.py --fresh-root --targets mace --ft-dataset ft_demo.traj \\
@@ -411,7 +411,7 @@ def sweep(targets: list[str], home: Path, ledger: Path,
             verdict=None, **extra) -> None:
         nonlocal seq
         seq += 1
-        append(ledger, {"seq": seq, "target": target, "env": env, "phase": phase,
+        append(ledger, {"seq": seq, "at": utc_now(), "target": target, "env": env, "phase": phase,
                         "returncode": returncode, "stderr_tail": stderr_tail, "verdict": verdict, **extra})
 
     groups: dict[str, list[str]] = {}
@@ -450,11 +450,11 @@ def sweep(targets: list[str], home: Path, ledger: Path,
             write_summary(ledger)
             continue
 
-        write_summary(ledger, running=runnable)
         if not verify_only:
             install = (install_cmd or [str(home / "install.sh")]) + [env_name]
             log = run_dir / f"install_{_safe(env_name)}.log"
             err = run_dir / f"install_{_safe(env_name)}.stderr.log"
+            write_summary(ledger, running=runnable, step={"phase": "install", "env": env_name, "log": str(log)})
             rc, _out, tail = run_logged(install, home, log, err)
             for target in runnable:
                 row(target, env_name, "install", rc, tail, log=str(log), stderr_log=str(err))
@@ -470,11 +470,11 @@ def sweep(targets: list[str], home: Path, ledger: Path,
                 continue
 
         for target in runnable:
-            write_summary(ledger, running=[target])
             verify = (verify_cmd or [sys.executable, str(home / "scripts" / "setup_verify.py")]) \
                 + [target, "--json"] + (["--structure", str(structure)] if structure else [])
             log = run_dir / f"verify_{_safe(target)}.log"
             err = run_dir / f"verify_{_safe(target)}.stderr.log"
+            write_summary(ledger, running=[target], step={"phase": "verify", "env": env_name, "log": str(log)})
             rc, out, tail = run_logged(verify, home, log, err)
             row(target, env_name, "verify", rc, tail, last_json_line(out), log=str(log), stderr_log=str(err))
         write_summary(ledger)
@@ -1640,6 +1640,23 @@ def _last_line(text: str) -> str:
     return lines[-1][:300] if lines else ""
 
 
+_INSTALL_FOOTER = "install.sh: completed with one or more skipped/failed envs"
+_ERROR_LINE_RE = re.compile(r"^(critical\b|error\b|fatal\b|E: |\w*(Error|Exception)\b|.*\bERROR\b|.*\bNo space left\b)",
+                            re.IGNORECASE)
+
+
+def _install_error_line(text: str) -> str:
+    """The line of an install.sh stderr tail that names the failure. The tail
+    ends with install.sh's closing hint (the same text for every failure), so
+    its last line says nothing: take the last error line before that hint,
+    else the last line before it."""
+    lines = [ln.strip() for ln in (text or "").split(_INSTALL_FOOTER)[0].splitlines() if ln.strip()]
+    if not lines:
+        return _last_line(text)
+    errors = [ln for ln in lines if _ERROR_LINE_RE.match(ln)]
+    return (errors[-1] if errors else lines[-1])[:300]
+
+
 def target_note(status: str, records: list[dict]) -> tuple[str, str | None]:
     """(short note, log path) for one target."""
     if not records:
@@ -1665,7 +1682,7 @@ def target_note(status: str, records: list[dict]) -> tuple[str, str | None]:
         if last["phase"] == "resolve":
             return last.get("stderr_tail", ""), None
         if last["phase"] == "install":
-            return f"install.sh {last.get('env')} exit {last['returncode']}: {_last_line(last.get('stderr_tail'))}", log
+            return f"install.sh {last.get('env')} exit {last['returncode']}: {_install_error_line(last.get('stderr_tail'))}", log
         reason = verdict.get("reason") or _last_line(last.get("stderr_tail"))
         return f"setup_verify exit {last['returncode']}: {reason}", log
     return "", None
@@ -1690,7 +1707,8 @@ def _prefetch_state(plan: dict | None, env: str | None, records: list[dict]) -> 
     return f"{row['state']}: {row.get('detail', '')}".strip()
 
 
-def summarize(ledger: Path, running: list[str] | None = None, done: bool = False) -> dict:
+def summarize(ledger: Path, running: list[str] | None = None, done: bool = False,
+              step: dict | None = None) -> dict:
     lines = [json.loads(ln) for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()]
     plan = next((ln for ln in lines if ln.get("phase") == "plan"), None)
     targets = plan["targets"] if plan else sorted({ln.get("target") for ln in lines if ln.get("target")})
@@ -1712,12 +1730,14 @@ def summarize(ledger: Path, running: list[str] | None = None, done: bool = False
             "provenance": str(Path(run_dir) / "provenance.json") if run_dir else None,
             "structure": plan.get("structure") if plan else None, "finished": done,
             "updated": utc_now(), "running": running or [], "pending": pending,
+            "step": dict(step, since=utc_now()) if step else None,
             "next": next((ln.get("next") for ln in lines if ln.get("phase") == "gpu_job"), None),
             "counts": counts, "targets": rows}
 
 
-def write_summary(ledger: Path, running: list[str] | None = None, done: bool = False) -> Path:
-    summary = summarize(ledger, running, done)
+def write_summary(ledger: Path, running: list[str] | None = None, done: bool = False,
+                  step: dict | None = None) -> Path:
+    summary = summarize(ledger, running, done, step)
     path = run_dir_for(ledger) / "summary.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
@@ -1726,44 +1746,63 @@ def write_summary(ledger: Path, running: list[str] | None = None, done: bool = F
     return path
 
 
-def _summary_state(ledger: Path) -> tuple:
-    """What `report --wait` watches: per-target status, `running` and `finished`
-    from summary.json (its `updated` stamp is ignored)."""
+def _finished(ledger: Path) -> bool:
     try:
         saved = json.loads((run_dir_for(ledger) / "summary.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return (None,)
-    statuses = tuple(sorted((t, r.get("status")) for t, r in (saved.get("targets") or {}).items()))
-    return statuses, tuple(saved.get("running") or ()), bool(saved.get("finished"))
+        return False
+    return bool(saved.get("finished"))
 
 
-def wait_for_change(ledger: Path, timeout: float, poll: float = 5.0) -> str:
-    """Block until the summary changes (a target finishes, a status changes, the
-    running target moves on), the sweep finishes, or `timeout` seconds pass.
-    Returns "finished", "changed" or "timeout"."""
-    start = _summary_state(ledger)
-    if start[-1] is True:
-        return "finished"
+def wait_for_finish(ledger: Path, timeout: float, poll: float = 5.0) -> str:
+    """Block until the sweep finishes or `timeout` seconds pass; returns
+    "finished" or "timeout". It does not return when one target finishes:
+    nothing can be done about a row before the sweep ends, and in a 38-target
+    run those early returns were more than half of the agent's polls (each one
+    a model call that re-reads the whole conversation)."""
     deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        time.sleep(min(poll, max(0.0, deadline - time.monotonic())))
-        now = _summary_state(ledger)
-        if now[-1] is True:
+    while True:
+        if _finished(ledger):
             return "finished"
-        if now != start:
-            return "changed"
-    return "timeout"
+        left = deadline - time.monotonic()
+        if left <= 0:
+            return "timeout"
+        time.sleep(min(poll, left))
+
+
+def _progress(saved: dict) -> dict | None:
+    """What the sweep is doing now, from summary.json's `step`: phase, env,
+    minutes so far and the last line of its log, so nobody has to open the log
+    to see that a long build is alive."""
+    step = saved.get("step")
+    if not step or saved.get("finished"):
+        return None
+    out = {"phase": step.get("phase"), "env": step.get("env"), "log": step.get("log")}
+    try:
+        since = datetime.fromisoformat(step["since"])
+        out["minutes"] = round((datetime.now(timezone.utc) - since).total_seconds() / 60, 1)
+    except (KeyError, TypeError, ValueError):
+        pass
+    try:
+        with open(step["log"], "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - 4000))
+            out["last_log_line"] = _last_line(fh.read().decode("utf-8", errors="replace"))[:160]
+    except (KeyError, TypeError, OSError):
+        pass
+    return out
 
 
 def report(ledger: Path) -> str:
     """Per-target table, then one JSON line with the counts (the last stdout line)."""
     summary_path = run_dir_for(ledger) / "summary.json"
     summary = summarize(ledger)
-    finished = False
+    finished, progress = False, None
     if summary_path.exists():
         try:
             saved = json.loads(summary_path.read_text(encoding="utf-8"))
             finished, summary["running"] = bool(saved.get("finished")), saved.get("running", [])
+            progress = _progress(saved)
         except (OSError, json.JSONDecodeError):
             pass
     out = [f"setup_sweep report -- ledger: {ledger}"]
@@ -1778,7 +1817,7 @@ def report(ledger: Path) -> str:
         out.append("  next: " + " ; then ".join(summary["next"]))
     out.append(json.dumps({"finished": finished, "next": summary.get("next"),
                            "counts": summary["counts"], "running": summary["running"],
-                           "pending": summary["pending"], "summary": str(summary_path), "ledger": str(ledger)}))
+                           "progress": progress, "pending": summary["pending"], "summary": str(summary_path), "ledger": str(ledger)}))
     return "\n".join(out)
 
 
@@ -1886,7 +1925,7 @@ def main() -> int:
                     help="structure file every verification runs on (passed to setup_verify.py --structure)")
     ap.add_argument("--ledger", default=None, help="ledger path (default: new for sweep, latest for report)")
     ap.add_argument("--wait", nargs="?", type=float, const=540.0, default=None, metavar="SECONDS",
-                    help="report only: block until a target finishes, the sweep finishes, or SECONDS pass "
+                    help="report only: block until the sweep finishes or SECONDS pass "
                          "(default 540, below a 10-minute tool-call limit), then print the report")
     ap.add_argument("--install-cmd", default=None, help="TEST ONLY: replacement install command")
     ap.add_argument("--verify-cmd", default=None, help="TEST ONLY: replacement verify command")
@@ -1948,7 +1987,7 @@ def main() -> int:
         first = next((ln for ln in ledger.read_text(encoding="utf-8").splitlines() if ln.strip()), "{}")
         is_campaign = "campaign_id" in json.loads(first)
         if args.wait is not None and not is_campaign:
-            wait_for_change(ledger, args.wait)
+            wait_for_finish(ledger, args.wait)
         print(fresh_report(ledger) if is_campaign else report(ledger))
         return 0
 
