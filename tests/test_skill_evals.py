@@ -160,12 +160,14 @@ def test_benchmark_md(tmp_path):
     for arm, ok in (("with_plugin", True), ("without_plugin", False)):
         for k in (1, 2):
             rows.append({"task": "p", "kind": "positive", "arm": arm, "attempt": k, "success": ok,
+                         "gate": POS["gate"],
                          "checks": {c: ok for c in grader.CHECKS}, "tool_calls": 5 if ok else 30,
                          "tokens": 80000 if ok else 300000, "wall_s": 600, "model": "sonnet",
                          "hub_ref": "abc1234", "finished_utc": "2026-12-05T00:00:00Z"})
     md = run_evals.benchmark_md("setup", rows, tasks)
     assert "| p | positive | with_plugin | 2 | 2/2 |" in md
     assert "| without_plugin | 0/2 (0 %) |" in md
+    assert "| with_plugin | 2/2 | - | 2/2 | - | - | - |" in md   # only gated checks are counted
     assert "No runs recorded yet." in run_evals.benchmark_md("setup", [], tasks)
 
 
@@ -179,3 +181,15 @@ def test_runner_refuses_without_login(tmp_path, monkeypatch, capsys):
 def test_runner_rejects_unknown_task(tmp_path, capsys):
     assert run_evals.main(["--skill", "setup", "--root", str(tmp_path), "--tasks", "nope"]) == 2
     assert "unknown task" in capsys.readouterr().out
+
+
+def test_isolated_env_hands_over_the_host_conda(tmp_path, monkeypatch):
+    """install.sh looks for conda under $HOME; the isolated HOME has none, so the
+    runner passes the host's conda as CONDA_EXE (the first 12-04 run lost a sweep to this)."""
+    fake = tmp_path / "conda"
+    fake.write_text("#!/bin/sh\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("CONDA_EXE", str(fake))
+    monkeypatch.delenv("MAMBA_EXE", raising=False)
+    env = run_evals.isolated_env(tmp_path / "home", tmp_path / "hub", "env")
+    assert env["CONDA_EXE"] == str(fake) and env["HOME"] == str(tmp_path / "home")

@@ -42,3 +42,10 @@ verify output and `result.json` stay under `--root`.
 
 Arms are interleaved for each attempt, so download speed and host load affect
 both arms alike. Compare wall times only within one run.
+
+What the arms differ in: only the plugin. Both arms start with the hub cloned at
+`$OH_MY_MLIP_HOME`, so an agent without the plugin can still find `AGENTS.md`
+and `skills/` by reading the repo (in the first runs it did). The comparison
+therefore measures what the plugin adds when the hub is already present, which
+is the same design as other skill benchmarks. Hiding the hub's own guidance
+would make a third arm.

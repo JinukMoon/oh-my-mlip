@@ -61,10 +61,23 @@ def load_suite(skill: str) -> tuple[dict, dict]:
     return tasks, config
 
 
+def host_conda() -> str | None:
+    """The host's conda (or mamba) executable, handed to the isolated HOME as CONDA_EXE."""
+    for cand in (os.environ.get("MAMBA_EXE"), os.environ.get("CONDA_EXE"), shutil.which("mamba"),
+                 shutil.which("conda"), str(Path.home() / "miniforge3" / "bin" / "conda"),
+                 str(Path.home() / "miniconda3" / "bin" / "conda")):
+        if cand and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
 def isolated_env(home: Path, hub: Path, auth: str) -> dict:
     keep = ("PATH", "LANG", "LC_ALL", "TERM", "CUDA_VISIBLE_DEVICES", "LD_LIBRARY_PATH",
             "CONDA_EXE", "MAMBA_EXE", "http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
     env = {k: os.environ[k] for k in keep if k in os.environ}
+    conda = host_conda()
+    if conda:  # install.sh looks under $HOME for conda; the isolated HOME has none of its own
+        env["CONDA_EXE"] = conda
     env.update(HOME=str(home), OH_MY_MLIP_HOME=str(hub), USER=os.environ.get("USER", "eval"),
                XDG_CACHE_HOME=str(home / ".cache"), XDG_CONFIG_HOME=str(home / ".config"))
     if auth == "env":
@@ -195,13 +208,18 @@ def benchmark_md(skill: str, rows: list[dict], tasks: dict) -> str:
     lines += ["", "| Arm | Success (all tasks) |", "|---|---|"]
     for arm, oks in overall.items():
         lines.append(f"| {arm} | {sum(oks)}/{len(oks)} ({100 * sum(oks) / len(oks):.0f} %) |")
-    lines += ["", "Per-check pass rate (all attempts of the arm):", "",
+    lines += ["", "Per-check pass rate, over the attempts whose task gates on that check:", "",
               "| Arm | " + " | ".join(grader.CHECKS) + " |", "|---|" + "---|" * len(grader.CHECKS)]
     for arm in ARMS:
         rs = [r for r in rows if r["arm"] == arm]
         if rs:
-            lines.append(f"| {arm} | " + " | ".join(
-                f"{sum(1 for r in rs if r['checks'].get(c))}/{len(rs)}" for c in grader.CHECKS) + " |")
+            cells = []
+            for c in grader.CHECKS:
+                gated = [r for r in rs if c in (r.get("gate") or [])]
+                cells.append(f"{sum(1 for r in gated if r['checks'].get(c))}/{len(gated)}" if gated else "-")
+            lines.append(f"| {arm} | " + " | ".join(cells) + " |")
+    lines += ["", "`one_command` (the trace launched `setup_sweep.py start`) is reported in each result.json, "
+              "not gated: an agent may reach a verified env another clean way."]
     lines.append("")
     return "\n".join(lines)
 
