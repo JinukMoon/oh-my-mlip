@@ -16,6 +16,14 @@ own tools:
                          recipe pins to the env's torch CUDA build); otherwise
                          CUDA_HOME / nvcc on PATH / /usr/local/cuda, as env.sh
   CC / CXX             = <prefix>/bin/x86_64-conda-linux-gnu-gcc / -g++ if present
+  CPATH (and C_INCLUDE_PATH / CPLUS_INCLUDE_PATH)
+                       = with the env's own nvcc: the env's include dirs first,
+                         and no other CUDA toolkit's include dir. env.sh appends
+                         the system toolkit's headers (/usr/local/cuda/include)
+                         to CPATH; an env with nvcc 11.8 then compiled against
+                         CUDA 12.8's headers, and pair_d3.so failed to load with
+                         "undefined symbol: __cudaLaunchKernel" (eqnorm, lock
+                         replay on a host with CUDA 12.8 installed).
   TORCH_CUDA_ARCH_LIST = env.sh 3b's list (catbench's default 6.1-9.0 plus this
                          GPU's compute capability), or the value already set,
                          reduced to the architectures this nvcc can compile
@@ -269,6 +277,25 @@ def arch_list(preset: str | None, host_cc: str | None, supported: set[str] | Non
     return [a for a in archs if a.split("+")[0].replace(".", "") in supported]
 
 
+def _is_cuda_include(path: str) -> bool:
+    return os.path.isfile(os.path.join(path, "cuda_runtime.h"))
+
+
+def _own_headers_only(prefix: Path, env: dict) -> None:
+    """With the env's own toolkit, its include dirs go first on CPATH and any other
+    CUDA toolkit's include dir is dropped from CPATH / C_INCLUDE_PATH /
+    CPLUS_INCLUDE_PATH (other entries are kept)."""
+    own = [str(d) for d in (prefix / "include", prefix / "targets" / "x86_64-linux" / "include") if d.is_dir()]
+    for key in ("CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH"):
+        kept = [p for p in (env.get(key) or "").split(os.pathsep)
+                if p and p not in own and not _is_cuda_include(p)]
+        value = os.pathsep.join((own if key == "CPATH" else []) + kept)
+        if value:
+            env[key] = value
+        else:
+            env.pop(key, None)
+
+
 def build_env(prefix: Path, base: dict, run=subprocess.run) -> tuple[dict | None, str]:
     """The environment for the build, or (None, reason) when nvcc is missing."""
     env = dict(base)
@@ -280,6 +307,8 @@ def build_env(prefix: Path, base: dict, run=subprocess.run) -> tuple[dict | None
     env["CUDA_HOME"] = cuda_home
     if cuda_home != str(prefix):
         env["PATH"] = os.pathsep.join([str(prefix / "bin"), os.path.join(cuda_home, "bin")] + rest)
+    else:
+        _own_headers_only(prefix, env)
     gcc = prefix / "bin" / "x86_64-conda-linux-gnu-gcc"
     gxx = prefix / "bin" / "x86_64-conda-linux-gnu-g++"
     if os.access(gcc, os.X_OK) and os.access(gxx, os.X_OK):
