@@ -9,8 +9,9 @@ is exactly one call:
 `cd "$OH_MY_MLIP_HOME" && source env.sh && python3 scripts/setup_sweep.py start --targets <names> [--targets-file <roster>] [--structure <file>]`.
 It backgrounds itself and answers with one JSON line; an `error` there means
 nothing started, so fix the call. It is then followed with
-`setup_sweep.py report --wait` (it blocks until something changes) until its
-final JSON line shows `"finished": true`; each `report --wait` is a single
+`setup_sweep.py report --wait` (it blocks until the sweep ends or nine minutes
+pass; its `progress` field shows what is building, so no log reading in between)
+until its final JSON line shows `"finished": true`; each `report --wait` is a single
 foreground call given the longest tool timeout (ten minutes), never a sleep loop or a
 Monitor loop. No dry runs, recipe or registry reading, linting, file hashing,
 plan files or process checks beforehand: launch the sweep immediately, it
@@ -22,7 +23,10 @@ those names (`docs/agent/recovery.md`).
 
 Roster questions ("which MLIPs can I install") install nothing: run
 `python3 scripts/setup_survey.py --table` and show it as printed. For `all`, show
-that table and ask once before starting.
+that table and ask once before starting. In an unattended run (the task says to
+proceed without approval) start the sweep even when the survey says the disk may
+not fit: the sweep checks free disk before every build and records the rest as
+`skipped_disk`. Never remove an env to make room.
 
 A row is done only when it is `verified`. `scripts/setup_verify.py` decides that
 inside the sweep: energy and forces on the GPU. If its note shows `d3=fail`, say

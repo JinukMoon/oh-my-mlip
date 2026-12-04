@@ -41,9 +41,11 @@ command that starts with `sleep` may be blocked). Repeat it until
 - `--targets-file` takes a roster JSON (`{"variants": [...]}`) or one name per
   line. `--structure` is the structure every verification runs on; give it when
   the task names one.
-- `report --wait` blocks until a target finishes, the sweep finishes, or 540 s
-  pass, then prints the report. Repeat it until its last line says
-  `"finished": true`. Never poll with sleep loops or with repeated plain `report`.
+- `report --wait` blocks until the sweep finishes or 540 s pass, then prints
+  the report. Repeat it until its last line says `"finished": true`. That line's
+  `progress` names the running step, its minutes so far and the last line of
+  its log; a long build is alive when that line moves, so do not open the logs
+  between polls. Never poll with sleep loops or with repeated plain `report`.
 - On an HPC login node the same command applies: if its output says
   `"needs_answer": true`, ask the user its `question`; if the summary has `next`,
   run those commands as printed (§9.6).
@@ -90,8 +92,14 @@ user's own Hugging Face login (§5).
 - `all except <names>`: `--targets all --exclude <names>`.
 - Naming the models, one or several, is the approval; `all` and
   `all except <names>` go through the gate in §9.3. Either way, a survey
-  showing the disk will not fit, or a gated model without a token, is put to
+  showing the disk may not fit, or a gated model without a token, is put to
   the user before anything is built.
+- Unattended runs (the task says to proceed without approval, or nobody can
+  answer): start the sweep with the targets as given. The survey's disk line is
+  an upper estimate (15 GB per env; a measured 20-env batch with weights used
+  about 6 GB per env). The sweep checks the 30 GB floor before every build and
+  records what does not fit as `skipped_disk`, and a gated target without a
+  token as `skipped_gated`. Never remove a built env to make room.
 
 ### 9.3 Installing everything: survey, plan, approve
 
