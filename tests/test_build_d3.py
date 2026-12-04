@@ -120,6 +120,37 @@ def test_build_env_uses_the_env_own_tools(env_prefix, monkeypatch):
     assert env["TORCH_CUDA_ARCH_LIST"] == "7.5;12.0"     # default + 12.0, cut to the fake nvcc's list
 
 
+def test_build_env_keeps_another_toolkits_headers_out(env_prefix, tmp_path):
+    """env.sh appends the system toolkit's include dir to CPATH. With the env's own
+    nvcc (11.8) that put CUDA 12.8's headers into the D3 build, and pair_d3.so
+    failed to load: "undefined symbol: __cudaLaunchKernel" (eqnorm lock replay)."""
+    (env_prefix / "include").mkdir(parents=True)
+    (env_prefix / "include" / "cuda_runtime.h").write_text("")
+    system_inc = tmp_path / "usr_local_cuda" / "include"
+    system_inc.mkdir(parents=True)
+    (system_inc / "cuda_runtime.h").write_text("")
+    other = tmp_path / "other_headers"
+    other.mkdir()
+    base = {"PATH": "/usr/bin", "CPATH": f"{other}:{system_inc}", "CPLUS_INCLUDE_PATH": str(system_inc)}
+    env, _ = build_d3.build_env(env_prefix, base, run=FakeRun())
+    assert env["CPATH"].split(os.pathsep) == [str(env_prefix / "include"), str(other)]
+    assert "CPLUS_INCLUDE_PATH" not in env
+
+
+def test_build_env_with_a_system_toolkit_leaves_cpath_alone(tmp_path, monkeypatch):
+    prefix = tmp_path / "env"
+    _exe(prefix / "bin" / "python", "exit 0\n")
+    system = tmp_path / "cuda"
+    _exe(system / "bin" / "nvcc", "exit 0\n")
+    (system / "include").mkdir()
+    (system / "include" / "cuda_runtime.h").write_text("")
+    monkeypatch.setattr(build_d3, "SYSTEM_CUDA", str(tmp_path / "none"))
+    monkeypatch.setattr(build_d3, "host_compute_cap", lambda run=None: None)
+    base = {"PATH": "/usr/bin", "CUDA_HOME": str(system), "CPATH": str(system / "include")}
+    env, _ = build_d3.build_env(prefix, base, run=FakeRun())
+    assert env["CPATH"] == str(system / "include")    # the toolkit in use keeps its headers
+
+
 def test_build_env_falls_back_to_cuda_home_and_leaves_cc_alone(tmp_path, monkeypatch):
     prefix = tmp_path / "env"
     _exe(prefix / "bin" / "python", "exit 0\n")
