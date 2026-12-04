@@ -22,6 +22,12 @@ After the imports pass it runs the same post-install steps as install.sh: weight
 preparation, then the D3 kernel build (scripts/build_d3.py); a failed D3 build
 keeps the adoption and prints a WARNING with the log path and the rerun command
 (recorded in the env's .omm_d3 marker, which setup_verify reports).
+
+An env without its own CUDA compiler toolchain (no `bin/nvcc`, no conda C++
+compiler), for a family whose hub recipe pins one, is still adopted, with a WARNING: the D3 kernel and any extension
+that compiles at first use are then built with the host's CUDA and gcc, so the
+env works only next to a matching system toolkit. The warning names the
+toolchain the hub's recipe pins for that env.
 """
 from __future__ import annotations
 
@@ -100,6 +106,46 @@ def weight_steps(home: Path, env_name: str, python: Path) -> list[list[str]]:
     return steps
 
 
+def toolchain_gaps(prefix: Path) -> list[str]:
+    """What of a CUDA compiler toolchain the env lacks: its own nvcc, a conda C++ compiler."""
+    gaps = []
+    if not (prefix / "bin" / "nvcc").exists():
+        gaps.append("nvcc")
+    if not any((prefix / "bin").glob("*-conda-linux-gnu-g++")):
+        gaps.append("conda g++")
+    return gaps
+
+
+def recipe_toolchain(home: Path, env_name: str) -> list[str]:
+    """The cuda-nvcc / gxx pins of envs/<env>.yml, as conda specs ([] if none)."""
+    recipe = home / "envs" / f"{env_name}.yml"
+    if not recipe.is_file():
+        return []
+    specs = []
+    for line in recipe.read_text(encoding="utf-8").splitlines():
+        item = line.strip()
+        if item.startswith("- ") and item[2:].split("=")[0].strip() in ("cuda-nvcc", "gxx"):
+            specs.append(item[2:].split("#")[0].strip())
+    return specs
+
+
+def warn_toolchain(home: Path, env_name: str, prefix: Path) -> list[str]:
+    specs = recipe_toolchain(home, env_name)
+    if not specs:  # the hub's own env has no toolchain either (e.g. GRACE): nothing is missing
+        return []
+    gaps = toolchain_gaps(prefix)
+    if gaps:
+        fix = f"    conda install -p {prefix} -c conda-forge -c nvidia {' '.join(repr(s) for s in specs)}\n"
+        print(f"WARNING: {env_name} at {prefix} has no CUDA compiler toolchain of its own "
+              f"(missing: {', '.join(gaps)}).\n"
+              f"  The D3 kernel and any extension that compiles at first use will be built with this host's\n"
+              f"  CUDA and gcc, so the env works only next to a matching system toolkit.\n"
+              + f"  The hub recipe for {env_name} pins {', '.join(specs)}; to add them:\n{fix}"
+              + f"  Or let the hub build its own env instead (install.sh / setup_sweep.py).",
+              file=sys.stderr)
+    return gaps
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("model", nargs="?", help="family, version, or env name from models.json")
@@ -168,6 +214,7 @@ def main() -> int:
     data[env_name] = str(prefix)
     save_map(home, data)
     print(f"adopted: {env_name} -> {prefix}  (imports verified)")
+    warn_toolchain(home, env_name, prefix)
     prepare_weights(home, env_name, python)
     prebuild_d3(home, env_name, prefix)
     return 0
