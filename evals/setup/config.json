@@ -1,0 +1,7 @@
+{
+  "agent": "claude-code",
+  "model": "sonnet",
+  "attempts": 3,
+  "arms": ["with_plugin", "without_plugin"],
+  "max_turns": 80
+}

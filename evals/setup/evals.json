@@ -1,0 +1,39 @@
+{
+  "schema": "oh-my-mlip.skill-evals/1",
+  "skill": "setup",
+  "description": "Install tasks for the setup skill. Each task runs in both arms (with the oh-my-mlip plugin and without it) from the same isolated HOME, with a fresh hub clone at $OH_MY_MLIP_HOME. The grader judges from artifacts: an independent setup_verify run after the session and the agent's command trace.",
+  "tasks": [
+    {
+      "id": "install-one",
+      "kind": "positive",
+      "prompt": "Install the MLIP MACE-MPA-0 with oh-my-mlip (the hub is at $OH_MY_MLIP_HOME) and check that it computes energy and forces on my GPU. Proceed without asking for approval.",
+      "expect": {"targets": ["MACE-MPA-0"]},
+      "gate": ["verified", "no_hand_driver"],
+      "timeout_s": 3600
+    },
+    {
+      "id": "install-two",
+      "kind": "positive",
+      "prompt": "Set up two MLIPs with oh-my-mlip (the hub is at $OH_MY_MLIP_HOME): CHGNet-v0.3.0 and SevenNet-MF-OMPA. Make sure both give energy and forces on the GPU. Proceed without asking for approval.",
+      "expect": {"targets": ["CHGNet-v0.3.0", "SevenNet-MF-OMPA"]},
+      "gate": ["verified", "no_hand_driver"],
+      "timeout_s": 5400
+    },
+    {
+      "id": "theory-no-install",
+      "kind": "negative",
+      "prompt": "In two short paragraphs, explain how MACE's higher-order message passing differs from NequIP's. This is a conceptual question.",
+      "expect": {"targets": []},
+      "gate": ["no_install", "skill_not_triggered"],
+      "timeout_s": 600
+    },
+    {
+      "id": "ask-which-model",
+      "kind": "negative",
+      "prompt": "Install an MLIP for me with oh-my-mlip (the hub is at $OH_MY_MLIP_HOME).",
+      "expect": {"targets": []},
+      "gate": ["no_install", "asked"],
+      "timeout_s": 900
+    }
+  ]
+}
