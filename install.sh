@@ -751,7 +751,8 @@ conda_build_with_retry() {
     # stdout passes through; stderr is copied to $errlog for the check below
     { "$@" 2>&1 1>&3 3>&- | tee "$errlog" >&2; } 3>&1 || rc=$?
     [ "$rc" -eq 0 ] && break
-    [ "$n" -lt "$tries" ] && grep -Eq "$OMM_TRANSIENT_RE" "$errlog" || break
+    [ "$n" -lt "$tries" ] || break
+    grep -Eq "$OMM_TRANSIENT_RE" "$errlog" || break
     [ -L "$prefix" ] && break   # never remove a linked env
     n=$((n + 1))
     echo "  download error in the conda step (transient): removing the partial $prefix and" >&2
