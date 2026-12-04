@@ -23,9 +23,10 @@ Distill UMA-s-1p2-OMAT into an NN-MTP student for 300 K NVT MD of slab.vasp.
   numbers of water molecules, say): one composition alone fixes only its own
   total energy, not the energy of each element;
 - **a LAMMPS binary with the NN-MTP pair style** — the agent can build it once
-  with `scripts/build_lammps_nnmtp.sh`. That build uses the machine's own
-  `cmake`, `make`, `git` and C++ compiler (no env supplies them); on a minimal
-  system the script stops first and lists what is missing;
+  with `scripts/build_lammps_nnmtp.sh`. That build takes `cmake`, `make`, `git`
+  and the C++ compiler from a small pinned conda env it creates on the first run,
+  so a bare machine (a fresh container) needs no `apt`. `--system-tools` uses the
+  machine's own tools instead;
 - **an onthefly-distill checkout**.
 
 ## What the engine fixes

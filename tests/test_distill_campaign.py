@@ -123,9 +123,9 @@ def test_concurrent_start_is_refused_by_the_lock(tmp_path, capsys):
 
 
 def test_lammps_build_names_the_missing_host_tools_before_cloning(tmp_path):
-    """The LAMMPS build uses the machine's own cmake, make, git and C++ compiler.
-    On a minimal system (a fresh container has none) it must say so at once and
-    leave nothing behind, not die later inside cmake.log."""
+    """With --system-tools the LAMMPS build uses the machine's own cmake, make,
+    git and C++ compiler. On a minimal system (a fresh container has none) it must
+    say so at once and leave nothing behind, not die later inside cmake.log."""
     import shutil
     import subprocess
 
@@ -144,9 +144,56 @@ def test_lammps_build_names_the_missing_host_tools_before_cloning(tmp_path):
     (engine / "pair_nnmtp.cpp").write_text("")
     prefix = tmp_path / "build"
     script = Path(__file__).resolve().parent.parent / "scripts" / "build_lammps_nnmtp.sh"
-    r = subprocess.run([bash, str(script), "--repo", str(tmp_path / "engine"), "--prefix", str(prefix)],
+    r = subprocess.run([bash, str(script), "--repo", str(tmp_path / "engine"), "--prefix", str(prefix),
+                        "--system-tools"],
                        capture_output=True, text=True, env={"PATH": str(tools), "HOME": str(tmp_path / "home")})
     assert r.returncode == 1, r.stderr
     for word in ("cmake", "git", "make", "C++ compiler", "Nothing was cloned or built"):
         assert word in r.stderr, (word, r.stderr)
     assert not prefix.exists()
+
+
+def _bare_tools(tmp_path):
+    import shutil
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    for name in ("nproc", "mkdir", "cp", "tail", "grep", "dirname", "basename", "cat", "rm", "printf"):
+        found = shutil.which(name)
+        if found:
+            (tools / name).symlink_to(found)
+    engine = tmp_path / "engine" / "lammps" / "src"
+    engine.mkdir(parents=True)
+    (engine / "pair_nnmtp.cpp").write_text("")
+    return tools
+
+
+def test_lammps_build_takes_its_tools_from_a_pinned_conda_env(tmp_path):
+    """By default the build tools come from conda (no apt on a bare Pod): the
+    pinned specs reach `conda create`, and a failed create stops before cloning."""
+    import shutil
+    import subprocess
+
+    import pytest
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("no bash")
+    tools = _bare_tools(tmp_path)
+    record = tmp_path / "conda_args.txt"
+    conda = tools / "conda"
+    conda.write_text(f'#!{bash}\necho "$@" > {record}\necho "solver failed" >&2\nexit 1\n')
+    conda.chmod(0o755)
+    prefix = tmp_path / "build"
+    script = Path(__file__).resolve().parent.parent / "scripts" / "build_lammps_nnmtp.sh"
+    r = subprocess.run([bash, str(script), "--repo", str(tmp_path / "engine"), "--prefix", str(prefix)],
+                       capture_output=True, text=True, env={"PATH": str(tools), "HOME": str(tmp_path / "home")})
+    assert r.returncode == 1 and "conda create failed" in r.stderr and "solver failed" in r.stderr, r.stderr
+    args = record.read_text()
+    for spec in ("cmake=3.31.8", "make=4.4.1", "git=2.56.1", "gxx=13.3.0", "sysroot_linux-64=2.17",
+                 "--override-channels -c conda-forge", f"--prefix {prefix / 'lammps_buildtools'}"):
+        assert spec in args, (spec, args)
+    assert not (prefix / "lammps").exists()
+
+    (tools / "conda").unlink()
+    r = subprocess.run([bash, str(script), "--repo", str(tmp_path / "engine"), "--prefix", str(prefix)],
+                       capture_output=True, text=True, env={"PATH": str(tools), "HOME": str(tmp_path / "home")})
+    assert r.returncode == 1 and "no conda or mamba found" in r.stderr and "--system-tools" in r.stderr
