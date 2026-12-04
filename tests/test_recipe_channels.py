@@ -60,3 +60,14 @@ def test_locks_carry_the_build_tool_pins_their_recipe_declares():
         have = lock.read_text()
         missing += [f"{lock.name}: {pin}" for pin in pins if pin not in have]
     assert not missing, missing
+
+
+def test_tace_recipes_ship_the_nvrtc_link_library():
+    """tace[eqx] JIT-links its runtime with -lnvrtc at the first call. The pip
+    wheel has only libnvrtc.so.13, so on a machine without a system CUDA toolkit
+    both TACE variants failed with "cannot find -lnvrtc"."""
+    for name in ("tace.yml", "tace.cu130.yml"):
+        deps = [ln.strip() for ln in (ENVS / name).read_text(encoding="utf-8").splitlines()]
+        assert "- cuda-nvrtc-dev=13.0.88" in deps, name
+    lock = (ENVS / "locks" / "tace.conda.txt").read_text(encoding="utf-8")
+    assert "/cuda-nvrtc-dev-13.0.88-" in lock and "/cuda-nvrtc-13.0.88-" in lock
