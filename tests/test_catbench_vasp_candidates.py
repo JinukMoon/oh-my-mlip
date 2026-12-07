@@ -115,3 +115,15 @@ def test_energy_from_outcar_and_calcs_without_energy_are_listed(tmp_path):
     g = next(g for g in r["groups"] if g["adsorbate"] == "H")
     assert g["adslab_candidates"][0]["E0"] == -104.05
     assert {"path": "a/OH", "reason": "no OSZICAR or OUTCAR (no energy)"} in r["skipped"]
+
+
+def test_any_nonmetal_or_foreign_adsorbate_pairs_and_large_molecules_are_gases(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "s/bare", {"Rh": 36}, -200.0)
+    calc(src, "s/C3H7", {"Rh": 36, "C": 3, "H": 7}, -260.0)
+    calc(src, "s/Li2S4", {"Rh": 36, "Li": 2, "S": 4}, -230.0)
+    calc(src, "s/Rh_more", {"Rh": 37}, -205.0)                 # a Rh adatom on Rh: not an adsorbate
+    calc(src, "gas/C3H8", {"C": 3, "H": 8}, -55.0, cell=20.0)
+    _, r = run(tmp_path, "--slab", "/bare$")
+    assert {g["adsorbate"] for g in r["groups"]} == {"C3H7", "Li2S4"}
+    assert [g["formula"] for g in r["gas_groups"]] == ["C3H8"]

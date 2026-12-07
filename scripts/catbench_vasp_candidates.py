@@ -13,9 +13,10 @@ A reaction candidate is a (slab, adslab) pair that
   * shares the cell (lattice vectors equal to CELL_TOL),
   * shares the settings signature (a pair that differs is listed under `settings_differ`,
     never paired), and
-  * differs in composition by one known adsorbate (ADSORBATES) or by removed lattice O
-    (an O vacancy, `vac_O`).
-Gas candidates are small molecules (<= GAS_MAX_ATOMS atoms, no metal).
+  * differs in composition by added atoms that are non-metals or foreign to the slab (an
+    adsorbate, named from ADSORBATES when it is a common species, else by formula), or by
+    one removed lattice O (an O vacancy, `vac_O`).
+Gas candidates are molecules of non-metal elements only (H2, H2O, a C12 organic).
 
 Each reaction group (slab formula, cell, adsorbate, settings) lists ALL slab and ALL
 adslab candidates. A group with more than one of either is `needs_pick`; `--pick F`
@@ -38,7 +39,6 @@ from pathlib import Path
 
 RULE_VERSION = "1"
 CELL_TOL = 1e-3          # Angstrom, per lattice-vector component
-GAS_MAX_ATOMS = 4
 SETTING_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "LDAU", "LDAUU", "IVDW", "LSOL")   # read from INCAR
 SIG_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "U", "IVDW", "LSOL")   # compared (U per element)
 # adsorbate compositions (element counts); the name is what catbench calls the adsorbate
@@ -193,7 +193,8 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
     path). Without it every composition difference in a cell is a candidate, including
     sequential steps (OOH from OH) -- formulas alone cannot say which structure is clean."""
     slab_ok = re.compile(slab_re).search if slab_re else (lambda p: True)
-    gases = [c for c in calcs if c["natoms"] <= GAS_MAX_ATOMS and set(c["comp"]) <= NONMETAL]
+    # a gas-phase reference: only non-metal elements (H2 and H2O as much as a C12 organic)
+    gases = [c for c in calcs if set(c["comp"]) <= NONMETAL]
     surf = [c for c in calcs if c not in gases]
     by_cell = defaultdict(list)
     for c in surf:
@@ -209,8 +210,12 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
                 if fa == fs:
                     continue
                 d = _diff(slabs[0]["comp"], adslabs[0]["comp"])
-                if all(v > 0 for v in d.values()) and hill(Counter(d)) in ads_of:
-                    ads = ads_of[hill(Counter(d))]
+                # an adsorbate: atoms added on top of the slab, each a non-metal or an
+                # element the slab does not contain (Li2S8 on Pt, a Pd adatom on Ru);
+                # named from the table when it is a common species, else by formula
+                if all(v > 0 for v in d.values()) and all(
+                        el in NONMETAL or el not in slabs[0]["comp"] for el in d):
+                    ads = ads_of.get(hill(Counter(d)), hill(Counter(d)))
                 elif d == {"O": -1}:
                     ads = "vac_O"
                 else:
