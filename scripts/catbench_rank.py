@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""catbench_rank.py -- rank models on one or more catbench results and say whether
+there is a clear winner.
+
+MAE is catbench's own number. A reaction's model value is the calculation catbench
+uses (`final.median_num` of `<model>_result.json`), so the mean of the per-reaction
+errors here IS catbench's MAE_total. When a catbench table is given (`--mae-table`,
+the `mae_table.csv` catbench_report.py writes), every model's reconstruction is
+checked against it and the script stops on a mismatch instead of ranking on numbers
+catbench did not produce.
+
+Per dataset: models ranked by MAE_total, with catbench's anomaly counts. Over several
+datasets: the macro MAE (mean of per-dataset MAEs, so one large dataset does not
+decide the ranking) next to the pooled one.
+
+Clear winner (rule version below): the best and runner-up models are compared on the
+reactions both have, by a paired bootstrap of the difference in mean absolute error
+(fixed seed). The line recommends the best model only when
+  n_shared >= MIN_REACTIONS  and  P(best has the lower MAE) >= MIN_PROB;
+otherwise it says "no clear winner" and why.
+
+  python3 scripts/catbench_rank.py --result <campaign>/result [--result <other>/result ...]
+         [--mae-table <campaign>/report/mae_table.csv ...] [--models A,B] [--out <dir>]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import random
+import sys
+from pathlib import Path
+
+RULE_VERSION = "1"
+MIN_REACTIONS = 20
+MIN_PROB = 0.95
+N_BOOT = 2000
+SEED = 0
+MAE_TOL = 1e-6
+
+
+def model_errors(result_dir: Path, model: str) -> dict:
+    """reaction -> signed error (model - DFT), from catbench's median calculation."""
+    data = json.loads((result_dir / model / f"{model}_result.json").read_text(encoding="utf-8"))
+    out = {}
+    for rxn, r in data.items():
+        if rxn == "calculation_settings" or not isinstance(r, dict) or "final" not in r:
+            continue
+        calc = r.get(str(r["final"]["median_num"])) or {}
+        if "ads_eng" in calc:
+            out[rxn] = calc["ads_eng"] - r["reference"]["ads_eng"]
+    return out
+
+
+def anomaly_counts(result_dir: Path, model: str) -> dict:
+    f = result_dir / model / f"{model}_anomaly_detection.json"
+    if not f.is_file():
+        return {}
+    d = json.loads(f.read_text(encoding="utf-8"))
+    return {k: len(v) for k, v in d.items() if isinstance(v, list)}
+
+
+def read_mae_table(path: Path) -> dict:
+    with path.open(encoding="utf-8") as fh:
+        return {row["MLIP_name"]: float(row["MAE_total"]) for row in csv.DictReader(fh) if row.get("MAE_total")}
+
+
+def paired_bootstrap(a: list[float], b: list[float]) -> float:
+    """P(mean|a| < mean|b|) under resampling of the shared reactions."""
+    rng = random.Random(SEED)
+    n, wins = len(a), 0
+    diff = [abs(x) - abs(y) for x, y in zip(a, b)]
+    for _ in range(N_BOOT):
+        s = sum(diff[rng.randrange(n)] for _ in range(n))
+        wins += s < 0
+    return wins / N_BOOT
+
+
+def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None) -> dict:
+    names = sorted(p.name for p in result_dir.iterdir()
+                   if p.is_dir() and (p / f"{p.name}_result.json").is_file())
+    if models:
+        names = [m for m in names if m in models]
+    rows, errors = [], {}
+    for m in names:
+        err = model_errors(result_dir, m)
+        if not err:
+            continue
+        mae = sum(abs(e) for e in err.values()) / len(err)
+        if table is not None:
+            if m not in table:
+                raise SystemExit(f"catbench_rank: {m} is not in the catbench table")
+            if abs(table[m] - mae) > MAE_TOL:
+                raise SystemExit(f"catbench_rank: {m} reconstructed MAE {mae:.6f} != catbench {table[m]:.6f}")
+        errors[m] = err
+        rows.append({"model": m, "mae_total": mae, "n_reactions": len(err), "anomalies": anomaly_counts(result_dir, m)})
+    rows.sort(key=lambda r: (r["mae_total"], r["model"]))
+    for i, r in enumerate(rows, 1):
+        r["rank"] = i
+    return {"result": str(result_dir), "checked_against_catbench_table": table is not None,
+            "models": rows, "_errors": errors}
+
+
+def verdict(rows: list[dict], errors: dict) -> dict:
+    if len(rows) < 2:
+        return {"clear_winner": False, "why": "fewer than two models finished"}
+    best, second = rows[0]["model"], rows[1]["model"]
+    shared = sorted(set(errors[best]) & set(errors[second]))
+    out = {"best": best, "runner_up": second, "n_shared": len(shared),
+           "gap_ev": rows[1]["mae_total"] - rows[0]["mae_total"]}
+    if len(shared) < MIN_REACTIONS:
+        return {**out, "clear_winner": False, "why": f"only {len(shared)} shared reactions (< {MIN_REACTIONS})"}
+    p = paired_bootstrap([errors[best][r] for r in shared], [errors[second][r] for r in shared])
+    out["p_best_lower"] = p
+    if p < MIN_PROB:
+        return {**out, "clear_winner": False, "why": f"P(best lower) = {p:.2f} < {MIN_PROB}"}
+    return {**out, "clear_winner": True, "why": f"P(best lower) = {p:.3f} on {len(shared)} shared reactions"}
+
+
+def line(v: dict, label: str) -> str:
+    if "best" not in v:
+        return f"{label}: no recommendation ({v['why']})"
+    if v["clear_winner"]:
+        return (f"{label}: use {v['best']} (MAE lower than {v['runner_up']} by {v['gap_ev']:.3f} eV; "
+                f"{v['why']})")
+    return f"{label}: no clear winner between {v['best']} and {v['runner_up']} (gap {v['gap_ev']:.3f} eV; {v['why']})"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--result", action="append", required=True, help="a catbench result/ directory (repeatable)")
+    ap.add_argument("--mae-table", action="append", default=[], help="catbench_report mae_table.csv, one per --result")
+    ap.add_argument("--models", default=None)
+    ap.add_argument("--out", default=None, help="writes rank.json and rank.md here")
+    args = ap.parse_args(argv)
+    if args.mae_table and len(args.mae_table) != len(args.result):
+        print("give one --mae-table per --result, or none", file=sys.stderr)
+        return 2
+    models = [m.strip() for m in args.models.split(",")] if args.models else None
+    sets = []
+    for i, r in enumerate(args.result):
+        table = read_mae_table(Path(args.mae_table[i])) if args.mae_table else None
+        d = rank_dataset(Path(r), models, table)
+        d["verdict"] = verdict(d["models"], d["_errors"])
+        d["line"] = line(d["verdict"], Path(r).resolve().parent.name)
+        sets.append(d)
+    report = {"rule_version": RULE_VERSION, "min_reactions": MIN_REACTIONS, "min_prob": MIN_PROB,
+              "n_boot": N_BOOT, "seed": SEED, "datasets": [{k: v for k, v in d.items() if k != "_errors"} for d in sets]}
+    if len(sets) > 1:
+        common = sorted(set.intersection(*[{r["model"] for r in d["models"]} for d in sets]))
+        macro = []
+        for m in common:
+            maes = [next(r["mae_total"] for r in d["models"] if r["model"] == m) for d in sets]
+            pooled = [e for d in sets for e in d["_errors"][m].values()]
+            macro.append({"model": m, "macro_mae": sum(maes) / len(maes),
+                          "pooled_mae": sum(abs(e) for e in pooled) / len(pooled), "n_reactions": len(pooled)})
+        macro.sort(key=lambda r: (r["macro_mae"], r["model"]))
+        report["macro"] = {"models_in_every_dataset": common, "ranking": macro}
+    for d in sets:
+        print(d["line"])
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "rank.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
+        md = []
+        for d in report["datasets"]:
+            md += [f"## {Path(d['result']).resolve().parent.name}", "", d["line"], "",
+                   "| rank | model | MAE_total (eV) | N | anomalies |", "|---|---|---|---|---|"]
+            for r in d["models"]:
+                an = sum(v for k, v in r["anomalies"].items() if k != "normal")
+                md.append(f"| {r['rank']} | {r['model']} | {r['mae_total']:.3f} | {r['n_reactions']} | {an} |")
+            md.append("")
+        if "macro" in report:
+            md += ["## Macro over datasets", "", "| model | macro MAE (eV) | pooled MAE (eV) | N |", "|---|---|---|---|"]
+            md += [f"| {r['model']} | {r['macro_mae']:.3f} | {r['pooled_mae']:.3f} | {r['n_reactions']} |"
+                   for r in report["macro"]["ranking"]]
+        (out / "rank.md").write_text("\n".join(md) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -91,7 +91,21 @@ class Campaign:
     def quickstart(self, tag: str, models: str, args) -> list[str]:
         cmd = [self.python, str(self.home / "run_examples" / "catbench_quickstart.py"), tag,
                "--emit-only", "--catbench-version", args.catbench_version, "--calc-num", str(args.calc_num)]
-        if models.lower() != "all":
+        names = [m.strip() for m in models.split(",") if m.strip()]
+        registry = json.loads((self.home / "models.json").read_text(encoding="utf-8"))
+        families = {f for f in registry if not f.startswith("_")}
+        versions = [n for n in names if n not in families and registry_family(n, self.home)]
+        if models.lower() == "all":
+            pass
+        elif versions and len(versions) == len(names):
+            cmd += ["--versions", ",".join(names)]   # exact variants (a roster such as Fig.2's)
+        elif versions:
+            self.state["models"]["(jobgen)"] = {
+                "status": "failed", "log": None,
+                "note": f"give either families or versions in --models, not both (versions: {versions})"}
+            self.save()
+            return []
+        else:
             cmd += ["--only", models]
         if args.all_versions:
             cmd.append("--all-versions")
@@ -103,6 +117,11 @@ class Campaign:
             self.state["models"]["(jobgen)"] = {"status": "failed", "note": _tail(log), "log": str(log)}
             self.save()
             return []
+        skipped = self.out / "jobs" / "skipped_versions.json"
+        if skipped.is_file():
+            for ver, why in json.loads(skipped.read_text(encoding="utf-8")).items():
+                status = "skipped_catbench_false" if "catbench" in why else "skipped_env_missing"
+                self.state["models"][ver] = {"status": status, "note": why, "log": None}
         jobs = sorted((self.out / "jobs").glob("run_catbench_*.sh"))
         names = [j.name[len("run_catbench_"):-3] for j in jobs]
         for name in names:
@@ -155,6 +174,16 @@ class Campaign:
         rc, log = self.run(cmd, "report.log")
         self.state["steps"]["report"] = {"returncode": rc, "log": str(log),
                                          "mae_table": str(self.out / "report" / "mae_table.md") if rc == 0 else None}
+        if rc == 0 and getattr(args, "rank", False):
+            # ranks on catbench's own MAE (checked against mae_table.csv) and says whether there is a clear winner
+            cmd = [self.python, str(self.home / "scripts" / "catbench_rank.py"), "--result", str(self.out / "result"),
+                   "--mae-table", str(self.out / "report" / "mae_table.csv"), "--models", ",".join(done),
+                   "--out", str(self.out / "report")]
+            rc, log = self.run(cmd, "rank.log")
+            text = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+            self.state["steps"]["rank"] = {"returncode": rc, "log": str(log),
+                                           "rank_md": str(self.out / "report" / "rank.md") if rc == 0 else None,
+                                           "recommendation": text[0] if rc == 0 and text else None}
 
 
 def registry_family(version: str, home: Path) -> str | None:
@@ -198,6 +227,9 @@ def final_line(state: dict, out: Path) -> str:
     return json.dumps({"finished": state.get("finished", False), "error": state.get("error"),
                        "counts": state.get("counts", {}),
                        "mae_table": (state.get("steps", {}).get("report") or {}).get("mae_table"),
+                       **({"recommendation": state["steps"]["rank"].get("recommendation"),
+                           "rank_md": state["steps"]["rank"].get("rank_md")}
+                          if (state.get("steps") or {}).get("rank") else {}),
                        "status": str(out / ".campaign" / "status.json")})
 
 
@@ -244,12 +276,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("mode", nargs="?", default="run", choices=("run", "report"))
     ap.add_argument("--out", required=True, help="campaign directory (raw_data/, jobs/, result/, report/)")
     ap.add_argument("--dataset", help="CatBench tag, or a <tag>_adsorption.json file")
-    ap.add_argument("--models", default=None, help="comma-separated families, or all")
-    ap.add_argument("--models-file", default=None, help="one family per line")
+    ap.add_argument("--models", default=None,
+                    help="comma-separated families, or exact versions (e.g. MACE-MH-1-OC20,SevenNet-Omni), or all")
+    ap.add_argument("--models-file", default=None,
+                    help="one family or version per line, or a json roster (a list, or a dict whose "
+                         "'variants' keys are versions)")
     ap.add_argument("--all-versions", action="store_true", help="every variant of each family, not only the default")
     ap.add_argument("--d3", action="store_true")
     ap.add_argument("--catbench-version", default=None, help="default: the hub's CATBENCH_PIN")
     ap.add_argument("--calc-num", type=int, default=3)
+    ap.add_argument("--rank", action="store_true",
+                    help="after the report: rank the models and print one recommendation line (report/rank.md)")
     ap.add_argument("--wait", nargs="?", type=float, const=540.0, default=None, metavar="SECONDS",
                     help="report only: block until a model finishes or the campaign ends (default 540 s)")
     ap.add_argument("--runner", default=None, help="TEST ONLY: replacement for `bash` running a job")
@@ -266,7 +303,11 @@ def main(argv: list[str] | None = None) -> int:
         return print_report(out)
 
     models = args.models
-    if args.models_file:
+    if args.models_file and args.models_file.endswith(".json"):
+        roster = json.loads(Path(args.models_file).read_text(encoding="utf-8"))
+        roster = roster.get("variants", roster) if isinstance(roster, dict) else roster
+        models = ",".join(roster)   # dict keys or list items: version names
+    elif args.models_file:
         models = ",".join(ln.split("#")[0].strip() for ln in Path(args.models_file).read_text().splitlines()
                           if ln.split("#")[0].strip())
     if not args.dataset or not models:
