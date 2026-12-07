@@ -138,3 +138,14 @@ def test_references_with_a_slab_rule_include_molecules_with_metals_foreign_to_th
     _, r = run(tmp_path, "--slab", "/bare$")
     assert sorted(g["formula"] for g in r["gas_groups"]) == ["Li2S4", "S8"]
     assert [g["adsorbate"] for g in r["groups"]] == ["Li2S4"]
+
+
+def test_energy_from_an_archived_outcar_summary(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "a/bare", {"Pt": 16}, -100.0)
+    calc(src, "a/H", {"Pt": 16, "H": 1}, -104.0)
+    (src / "a/H/OSZICAR").unlink()
+    (src / "a/H" / vc.SUMMARY).write_text(json.dumps({"E0": -104.5, "mag": 0.0, "sha256": "x"}))
+    _, r = run(tmp_path, "--slab", "/bare$")
+    g = next(g for g in r["groups"] if g["adsorbate"] == "H")
+    assert g["adslab_candidates"][0]["E0"] == -104.5

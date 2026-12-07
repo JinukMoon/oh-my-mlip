@@ -115,6 +115,16 @@ def read_outcar(path: Path) -> tuple[float | None, float | None]:
     return e0, mag
 
 
+SUMMARY = "OUTCAR.summary.json"   # written when the OUTCAR itself was archived elsewhere
+
+
+def read_summary(path: Path) -> tuple[float | None, float | None]:
+    """E0 and magnetisation read from an OUTCAR before it was moved off this machine
+    (with its sha256, size and new location, so the number can be traced back)."""
+    d = json.loads(path.read_text())
+    return d.get("E0"), d.get("mag")
+
+
 def read_incar(path: Path) -> dict:
     out = {}
     if not path.is_file():
@@ -162,13 +172,15 @@ def scan(source: Path, within: list[str] | None = None) -> tuple[list[dict], lis
         rel = str(d.relative_to(source))
         if within and not any(rel.startswith(w.rstrip("/")) for w in within):
             continue
-        source_file = "OSZICAR" if "OSZICAR" in files else "OUTCAR" if "OUTCAR" in files else None
+        source_file = ("OSZICAR" if "OSZICAR" in files else "OUTCAR" if "OUTCAR" in files
+                       else SUMMARY if SUMMARY in files else None)
         if source_file is None:
             skipped.append({"path": rel, "reason": "no OSZICAR or OUTCAR (no energy)"})
             continue
         try:
             comp, cell, order = read_contcar(d / "CONTCAR")
-            e0, mag = (read_oszicar if source_file == "OSZICAR" else read_outcar)(d / source_file)
+            e0, mag = {"OSZICAR": read_oszicar, "OUTCAR": read_outcar,
+                       SUMMARY: read_summary}[source_file](d / source_file)
         except (ValueError, IndexError) as exc:
             skipped.append({"path": rel, "reason": f"{type(exc).__name__}: {exc}"})
             continue
