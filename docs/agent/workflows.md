@@ -50,7 +50,13 @@ one `result/` directory that CatBench aggregates.
 1. The dataset is `raw_data/<tag>_adsorption.json` in the working directory.
    The quickstart can fetch published CatBench datasets itself; the user's own
    VASP calculations are converted with `scripts/catbench_vasp_stage.py`, which
-   works on a copy. Data format: `docs/catbench_data_format.md`.
+   works on a copy. A lab tree without that layout (repeats, tests, other settings,
+   energies only in OUTCAR) goes through `scripts/catbench_vasp_candidates.py`
+   (every candidate with its settings; the user picks each `needs_pick` group) and then
+   `scripts/catbench_vasp_build.py --candidates c.json --basis gas:H2 [--basis gas:H2O]
+   --name <tag> --out raw_data/<tag>_adsorption.json`, run with the catbench env's python;
+   it refuses unresolved groups and any adsorbate the gas basis cannot balance exactly.
+   Data format: `docs/catbench_data_format.md`.
 2. For each model it sets up CatBench with `calc_num = 3` calculator instances and
    `config = {"mlip_name", "benchmark"}`, writing to `result/`. With D3 on,
    `mlip_name` gets a `_D3` suffix so both runs stay separate.

@@ -1,0 +1,77 @@
+"""catbench_vasp_build.py: exact gas balance, refusals (unresolved, unbalanced, dependent
+basis), energies from the candidates record, a JSON that loads under catbench."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+np = pytest.importorskip("numpy")
+import catbench_vasp_build as vb  # noqa: E402
+import catbench_vasp_candidates as vc  # noqa: E402
+
+
+def test_balance_is_exact_and_unique():
+    basis = {"gas:H2": {"H": 2}, "gas:H2O": {"H": 2, "O": 1}}
+    assert vb.solve_coeffs({"H": 1}, basis) == ({"gas:H2": -0.5}, None)
+    assert vb.solve_coeffs({"O": 1, "H": 1}, basis) == ({"gas:H2": 0.5, "gas:H2O": -1.0}, None)
+    assert vb.solve_coeffs({"O": -1}, basis) == ({"gas:H2": -1.0, "gas:H2O": 1.0}, None)   # O vacancy
+    c, why = vb.solve_coeffs({"C": 1, "O": 1}, basis)
+    assert c is None and "cannot balance" in why
+    c, why = vb.solve_coeffs({"H": 1}, {**basis, "gas:H4O2": {"H": 4, "O": 2}})
+    assert c is None and "not independent" in why
+
+
+def calc(root, rel, symbols, positions, e0, oszicar=True):
+    d = root / rel
+    d.mkdir(parents=True)
+    names = list(dict.fromkeys(symbols))
+    counts = [symbols.count(s) for s in names]
+    lines = ["x", "1.0", "10 0 0", "0 10 0", "0 0 30", " ".join(names), " ".join(map(str, counts)), "Cartesian"]
+    for s in names:
+        lines += [" ".join(map(str, p)) for sym, p in zip(symbols, positions) if sym == s]
+    (d / "CONTCAR").write_text("\n".join(lines) + "\n")
+    if oszicar:
+        (d / "OSZICAR").write_text(f"   1 F= {e0} E0= {e0}  d E =0  mag= 0.0\n")
+    else:
+        (d / vc.SUMMARY).write_text(json.dumps({"E0": e0, "mag": 0.0}))
+
+
+def tree(tmp_path):
+    src = tmp_path / "raw"
+    slab = [(0, 0, 10), (2.5, 0, 10), (0, 2.5, 10), (2.5, 2.5, 10)]
+    calc(src, "s/bare", ["Pt"] * 4, slab, -20.0)
+    calc(src, "s/OH", ["Pt"] * 4 + ["O", "H"], slab + [(0, 0, 12), (0, 0, 13)], -30.0, oszicar=False)
+    calc(src, "s/H", ["Pt"] * 4 + ["H"], slab + [(1, 1, 11.5)], -24.0)
+    calc(src, "s/H_again", ["Pt"] * 4 + ["H"], slab + [(1.2, 1, 11.5)], -24.1)
+    calc(src, "gas/H2", ["H", "H"], [(5, 5, 5), (5, 5, 5.74)], -6.8)
+    calc(src, "gas/H2O", ["O", "H", "H"], [(5, 5, 5), (5.76, 5, 5.59), (4.24, 5, 5.59)], -14.2)
+    out = tmp_path / "cand.json"
+    assert vc.main(["--source", str(src), "--slab", "/bare$", "--out", str(out)]) == 0
+    return out
+
+
+def test_builds_a_loadable_json_and_refuses_unresolved(tmp_path):
+    pytest.importorskip("ase")
+    pytest.importorskip("catbench")
+    from catbench.utils.data_utils import load_catbench_json
+    cand = tree(tmp_path)
+    args = ["--candidates", str(cand), "--basis", "gas:H2", "--basis", "gas:H2O", "--name", "t"]
+    # the H group has two adslab candidates and no pick: refused, nothing written
+    assert vb.main(args + ["--out", str(tmp_path / "a" / "t.json")]) == 1
+    assert not (tmp_path / "a").exists()
+    out = tmp_path / "b" / "t.json"
+    assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 0
+    data = load_catbench_json(str(out))
+    (tag, rxn), = [(k, v) for k, v in data.items() if not k.startswith("_")]
+    assert tag == "Pt4_OH"
+    assert {k: v["stoi"] for k, v in rxn["raw"].items()} == {"star": -1, "OHstar": 1, "H2gas": 0.5, "H2Ogas": -1.0}
+    # the OH energy came from OUTCAR.summary.json (no OSZICAR in that folder)
+    assert rxn["ref_ads_eng"] == pytest.approx(-30.0 + 20.0 + 0.5 * -6.8 + 14.2)
+    assert sorted(rxn["adsorbate_indices"]) == [4, 5]
+    prov = json.loads((tmp_path / "b" / "t.provenance.json").read_text())
+    assert prov["reactions"]["Pt4_OH"]["adslab"] == "s/OH" and len(prov["skipped_unresolved"]) == 1
+    # never overwrites
+    assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 2

@@ -22,8 +22,8 @@ Gas / reference candidates: with --slab, every calc holding none of the clean sl
 Each reaction group (slab formula, cell, adsorbate, settings) lists ALL slab and ALL
 adslab candidates. A group with more than one of either is `needs_pick`; `--pick F`
 (a json {group_id: {"slab": path, "adslab": path}}) resolves it and is checked against
-the candidates. Nothing is staged here: the resolved list is what
-catbench_vasp_stage.py stages after the user confirms it.
+the candidates. Nothing is written to the tree: catbench_vasp_build.py turns the resolved
+list into the catbench JSON after the user confirms it.
 
   python3 scripts/catbench_vasp_candidates.py --source <raw tree> [--pick picks.json] --out candidates.json [--md report.md]
 """

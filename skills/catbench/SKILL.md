@@ -40,5 +40,6 @@ Read further only if needed:
 - converting the user's VASP data, or using their own calculator: `docs/agent/workflows.md §3B`
   (a raw tree with repeats and tests: list its candidates first with
   `scripts/catbench_vasp_candidates.py --source <tree> --slab <regex> --out c.json` and ask the
-  user to pick every group it marks `needs_pick`);
+  user to pick every group it marks `needs_pick`, then write the dataset with
+  `scripts/catbench_vasp_build.py --candidates c.json --basis gas:<formula> --name <tag> --out raw_data/<tag>_adsorption.json`);
 - a whole job with a plan and evidence: `recipes/catbench.md`.
