@@ -197,3 +197,109 @@ def test_lammps_build_takes_its_tools_from_a_pinned_conda_env(tmp_path):
     r = subprocess.run([bash, str(script), "--repo", str(tmp_path / "engine"), "--prefix", str(prefix)],
                        capture_output=True, text=True, env={"PATH": str(tools), "HOME": str(tmp_path / "home")})
     assert r.returncode == 1 and "no conda or mamba found" in r.stderr and "--system-tools" in r.stderr
+
+
+def _engine(tmp_path, magic="NNMTPF"):
+    repo = tmp_path / "engine"
+    (repo / "ontheflydistill").mkdir(parents=True)
+    (repo / "ontheflydistill" / "common.py").write_text(f'MAGIC = b"{magic}"\n')
+    return repo
+
+
+def test_a_stale_default_lammps_is_kept_aside_and_rebuilt(tmp_path, capsys):
+    """The default binary predates the engine's model format (reads NNMTP1, the
+    engine writes NNMTPF): bootstrap would refuse it, so the campaign renames it
+    and the chain rebuilds it (found on a real run, 2026-12-07)."""
+    hub, boot, lmp = _hub(tmp_path)
+    lmp.write_bytes(b"...pair nnmtp NNMTP1...")
+    repo = _engine(tmp_path)
+    work = tmp_path / "work"
+    assert dc.start(["--teacher", "T", "--structure", "s", "--work", str(work), "--repo", str(repo)],
+                    home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)]) == 0
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["started"] is True and "NNMTPF" in out["lammps"]
+    assert not lmp.exists() and len(list(tmp_path.glob("lmp.stale-*"))) == 1
+    assert f"build_lammps_nnmtp.sh --repo {repo}" in (work / ".campaign" / "chain.sh").read_text()
+    _wait_done(work)
+
+
+def test_a_current_lammps_is_used_as_is(tmp_path, capsys):
+    hub, boot, lmp = _hub(tmp_path)
+    lmp.write_bytes(b"...NNMTP1 NNMTPF...")
+    work = tmp_path / "work"
+    dc.start(["--teacher", "T", "--structure", "s", "--work", str(work), "--repo", str(_engine(tmp_path))],
+             home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)])
+    assert "lammps" not in json.loads(capsys.readouterr().out.strip().splitlines()[-1]) and lmp.exists()
+    assert "build_lammps" not in (work / ".campaign" / "chain.sh").read_text()
+    _wait_done(work)
+
+
+def test_a_users_lmp_bin_is_never_touched(tmp_path, capsys):
+    hub, boot, lmp = _hub(tmp_path)
+    mine = tmp_path / "my_lmp"
+    mine.write_bytes(b"NNMTP1")
+    repo = _engine(tmp_path)
+    for path in (mine, tmp_path / "missing"):
+        rc = dc.start(["--teacher", "T", "--structure", "s", "--work", str(tmp_path / f"w_{path.name}"),
+                       "--repo", str(repo), "--lmp-bin", str(path)],
+                      home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)])
+        out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+        assert rc == 2 and out["step"] == "lammps" and "--lmp-bin" in out["error"]
+    assert mine.read_bytes() == b"NNMTP1" and not (tmp_path / "w_my_lmp" / "run_distill.sh").exists()
+    # a current one of the user's is passed through to bootstrap and used by the chain
+    mine.write_bytes(b"NNMTPF")
+    work = tmp_path / "w_ok"
+    dc.start(["--teacher", "T", "--structure", "s", "--work", str(work), "--repo", str(repo), "--lmp-bin", str(mine)],
+             home=hub, lmp=lmp, bootstrap_cmd=[sys.executable, str(boot)])
+    assert f"--lmp-bin {mine}" in (work / "argv.txt").read_text()
+    _wait_done(work)
+
+
+def test_bootstrap_and_verify_run_in_the_teacher_env(tmp_path, monkeypatch):
+    """AGENTS.md runs the campaign with `python3`, which need not have numpy/ase;
+    bootstrap and verify need them, so both run with the teacher env's interpreter."""
+    py = tmp_path / "envs" / "t" / "bin" / "python"
+    py.parent.mkdir(parents=True)
+    py.symlink_to(sys.executable)
+    import oh_my_mlip
+    monkeypatch.setattr(oh_my_mlip, "resolve", lambda v: {"python": str(py)} if v == "T" else 1 / 0)
+    assert dc.teacher_python("T") == str(py)
+    assert dc.teacher_python("unknown") == sys.executable and dc.teacher_python(None) == sys.executable
+    assert f"then {py} " in dc.chain_script(tmp_path, "/e", Path(__file__), home=Path("/hub"), python=str(py))
+
+
+STRICT_BOOT = r'''
+import sys, pathlib
+sys.path.insert(0, sys.argv[1])
+import distill_bootstrap as db
+fail = pathlib.Path(sys.argv[2])
+a = sys.argv[3:]
+w = pathlib.Path(a[a.index("--work") + 1])
+db.refuse_unowned_work(w, structure_abs=pathlib.Path("/nonexistent/s.xyz"), heldout_abs=None)  # the real rule
+if fail.exists():
+    fail.unlink()
+    raise SystemExit("teacher env broke")
+w.mkdir(parents=True, exist_ok=True)
+(w / "run_distill.sh").write_text("mkdir -p run; echo 'done: target reached' > run/.al_status\n")
+'''
+
+
+def test_a_new_work_dir_passes_the_real_bootstrap_rule_and_a_failed_start_can_be_retried(tmp_path, capsys):
+    # the campaign's own .campaign/start.lock sits in --work before bootstrap runs
+    hub, _, lmp = _hub(tmp_path)
+    boot = tmp_path / "strict_boot.py"
+    boot.write_text(STRICT_BOOT)
+    work = tmp_path / "new_work"
+    fail = tmp_path / "fail_once"
+    fail.write_text("")
+    cmd = [sys.executable, str(boot), str(REPO / "scripts"), str(fail)]
+    assert dc.start(["--teacher", "X", "--structure", "s.xyz", "--work", str(work)],
+                    home=hub, lmp=lmp, bootstrap_cmd=cmd) == 1
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["step"] == "bootstrap" and "teacher env broke" in out["error"]
+    assert sorted(os.listdir(work)) == [".campaign"]
+    # the retry, in the same process, takes the lock and bootstraps into the same --work
+    assert dc.start(["--teacher", "X", "--structure", "s.xyz", "--work", str(work)],
+                    home=hub, lmp=lmp, bootstrap_cmd=cmd) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["started"] is True
+    assert _wait_done(work)["al_status"] == "done: target reached"

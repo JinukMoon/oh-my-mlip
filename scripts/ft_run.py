@@ -87,12 +87,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 _SCRIPTS_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPTS_DIR.parent
 sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(_SCRIPTS_DIR))
+
+try:
+    import yaml
+except ImportError as _exc:
+    # ft_campaign.py and the fine-tune skill start this with plain `python3`, which on
+    # a fresh machine has no PyYAML: run again under a hub env that has it.
+    if __name__ == "__main__":
+        from _hub_python import reexec_or_stop
+        reexec_or_stop(__file__, ("yaml",), _exc, "OMM_FT_RUN_REEXEC")
+    raise
 
 from oh_my_mlip import registry as reg  # noqa: E402
 import ft_settings  # noqa: E402
@@ -806,6 +814,17 @@ print(f"[dpa4_prestage] type_map={{len(type_map)}} types from {{CKPT}} -> {{CONF
 '''
 
 
+# The head a multi-task foundation checkpoint is fine-tuned from: the same head its
+# inference model was frozen from (scripts/prepare_deepmd_weights.py DEFAULT_HEAD ->
+# models/deepmd/frozen-omat24.pth). Without --model-branch, deepmd-kit 3.1.2
+# re-initialises the fitting net of a multi-task checkpoint and sets the energy bias
+# by statistic (deepmd/pt/utils/finetune.py get_finetune_rule_single), so the run
+# starts from a random energy head (rmse_e ~0.9 eV/atom at step 1 on a 4-element
+# set) and the energy ends far worse than zero-shot. Single-task checkpoints
+# (DPA-4.0.1, DPA-4.1) keep their own fitting net and take no branch.
+_DEEPMD_BRANCH = {"DPA-3.1-3M-FT": "Omat24"}
+
+
 def build_deepmd(ctx: Context) -> CommandSpec:
     foundation = resolve_foundation_checkpoint(ctx.version, ctx.resolved)
     foundation_path = Path(os.path.expandvars(foundation))
@@ -878,6 +897,8 @@ def build_deepmd(ctx: Context) -> CommandSpec:
         entrypoint_bin(ctx.resolved, "dp"), "--pt", "train", str(config_path),
         "--finetune", str(ckpt_for_cli), "--use-pretrain-script",
     ]
+    if ctx.version in _DEEPMD_BRANCH:
+        argv += ["--model-branch", _DEEPMD_BRANCH[ctx.version]]
     if dpa4:
         prestage_path = ctx.out / "dpa4_prestage.py"
         return CommandSpec(
@@ -1237,7 +1258,9 @@ def build_nequip_framework(ctx: Context) -> CommandSpec:
             "_target_": "lightning.Trainer",
             "accelerator": "gpu" if ctx.device == "cuda" else "cpu",
             "devices": 1,
-            "max_epochs": int(max_epochs),
+            # no epoch count from the user or the recipe: Lightning's own default applies
+            # (max_epochs None -> 1000), and a budget cap stops the run
+            **({"max_epochs": int(max_epochs)} if max_epochs is not None else {}),
             "callbacks": [
                 {"_target_": "lightning.pytorch.callbacks.ModelCheckpoint",
                  "dirpath": str(ctx.out / "checkpoints"),
@@ -1376,7 +1399,10 @@ def build_tace(ctx: Context) -> CommandSpec:
                          f"(broken at pinned commit tace 0.2.0) -- use full fine-tuning only")
 
     # Native names from finetune/settings/TACE.json
-    epochs = ctx.native("trainer.max_epochs", default=ctx.epochs)
+    # no value from the user or the recipe: Lightning's own default applies (see the NequIP builder)
+    epochs = ctx.settings.get("trainer.max_epochs")
+    if epochs is None:
+        epochs = ctx.epochs
     precision = ctx.native("trainer.precision", default=32)
     lr = ctx.native("optimizer.lr", default=1e-4)
     energy_weight = ctx.native("loss.loss_property_weights[energy]", default=1.0)
@@ -1428,7 +1454,7 @@ def build_tace(ctx: Context) -> CommandSpec:
             "num_nodes": 1,
             "accelerator": "gpu" if ctx.device == "cuda" else "cpu",
             "devices": 1,
-            "max_epochs": int(epochs),
+            **({"max_epochs": int(epochs)} if epochs is not None else {}),
             "min_epochs": 1,
             "precision": precision,
             "strategy": "auto",
@@ -2561,6 +2587,32 @@ FAMILY_CHECKPOINT_GLOBS = {
 }
 
 
+# Families whose loadable model is written only when training ends. A run stopped
+# early (ft_campaign's --gpu-hours-cap) leaves only the trainer's own periodic
+# checkpoints; these commands export one the way the finished run would have,
+# into a path FAMILY_CHECKPOINT_GLOBS matches. ft_run writes them as
+# <out>/export_after_stop_<version>.sh next to the training script.
+#   GRACE  gracemaker <input> -r -s: restart from checkpoint.best_test_loss (what a finished
+#          run loads before its final export, gracemaker.py load_checkpoint_if_test_available)
+#          and save it as seed/<seed>/saved_model (gracemaker.py save_model branch), moved
+#          to seed/<seed>/final_model where the finished run's export would be
+#   PET    mtt export <newest outputs/*/*/model_<epoch>.ckpt> -o model-ft.pt (metatrain
+#          pet/trainer.py writes model_<epoch>.ckpt every checkpoint_interval epochs)
+def export_after_stop_argv(family: str, resolved: dict, argv: list[str]) -> list[str] | None:
+    if family == "GRACE":
+        cmd = " ".join(shlex.quote(str(a)) for a in [*argv, "-r", "-s"])
+        # -s writes seed/<seed>/saved_model; move it to where a finished run's export lives
+        return ["sh", "-c", f'{cmd} && for d in seed/*/saved_model; do [ -d "$d" ] || continue; '
+                            '[ -e "${d%saved_model}final_model" ] || mv "$d" "${d%saved_model}final_model"; done']
+    if family == "PET":
+        mtt = shlex.quote(entrypoint_bin(resolved, "mtt"))
+        return ["sh", "-c",
+                'ck=$(ls -t outputs/*/*/model_*.ckpt 2>/dev/null | head -n 1); '
+                '[ -n "$ck" ] || { echo "no periodic model_<epoch>.ckpt under outputs/"; exit 3; }; '
+                f'echo "exporting $ck"; exec {mtt} export "$ck" -o model-ft.pt -e extensions']
+    return None
+
+
 # ── .sh rendering (same body-then-header pattern as catbench_jobgen.py) ─────
 def _render_body(resolved: dict, argv: list[str], out_dir: Path, *,
                  pre_steps: list | None = None, extra_env: dict | None = None) -> str:
@@ -2883,6 +2935,11 @@ def main() -> int:
     sh_path.write_text(render_sh(resolved, spec.argv, out, pre_steps=spec.pre_steps, extra_env=spec.extra_env))
     sh_path.chmod(0o755)
     print(f"[ft_run] wrote {sh_path}")
+    export_argv = export_after_stop_argv(family, resolved, spec.argv)
+    if export_argv:
+        export_path = out / f"export_after_stop_{version}.sh"
+        export_path.write_text(render_sh(resolved, export_argv, out, extra_env=spec.extra_env))
+        export_path.chmod(0o755)
 
     slurm_path = None
     if args.slurm:

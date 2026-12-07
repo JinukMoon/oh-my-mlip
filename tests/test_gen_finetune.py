@@ -10,7 +10,7 @@ Mirrors tests/test_gen_recipes.py's discipline for the fine-tuning doc
      fine-tuning section;
   3. every family's upstream `src` URL is quoted somewhere in the doc, so a
      citation can never be silently dropped;
-  4. coverage: all 38 variants carry a classification -- each is either
+  4. coverage: all 39 variants carry a classification -- each is either
      "supported-ish" (status starts with 'documented', has an entrypoint,
      and its family carries a src) or `not-supported` with a `reason` and
      at least one `evidence` URL;
@@ -101,7 +101,7 @@ def test_coverage_38_of_38_classified(models: dict, families: list[str]):
             assert UPSTREAM_FT[fam].get("src", "").startswith("http"), (
                 f"{fam}/{v}: family {fam} carries no src"
             )
-    assert total == 38, f"expected 38 registry variants, found {total}"
+    assert total == 39, f"expected 39 registry variants, found {total}"
 
 
 # The five divergence candidates named in the consensus plan (P2a task 2 /

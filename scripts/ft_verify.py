@@ -544,17 +544,22 @@ def build_script(model: str, ckpt: str, device: str, modal: str | None = None,
 
 
 def _child_env(resolved: dict, device: str) -> dict:
-    env = dict(os.environ)
-    # The env's own lib dir first on the loader path, as oh_my_mlip/provider.py does for
-    # inference: GRACE's TensorFlow finds its cuDNN 8 only there and otherwise registers no
-    # GPU. env_run is applied after this, so its overrides (e.g. LD_LIBRARY_PATH="") still win.
+    # The env's toolchain exactly as inference sets it (oh_my_mlip/provider.py
+    # env_toolchain): its bin first on PATH (NequIP/SevenNet's OpenEquivariance JIT runs
+    # `ninja` from PATH: "Ninja is required to load C++ extensions"), its lib on the
+    # loader path (GRACE's TensorFlow finds its cuDNN 8 only there), CUDA headers and
+    # compilers. env_run is applied after this, so its overrides (e.g. LD_LIBRARY_PATH="") still win.
+    from oh_my_mlip.provider import env_toolchain
     python = os.path.expandvars(resolved.get("python") or "")
+    env = env_toolchain(python) if python else dict(os.environ)
     env_lib = os.path.join(os.path.dirname(os.path.dirname(python)), "lib") if python else ""
     if env_lib and os.path.isdir(env_lib):
         # the env's pip CUPTI wheel too, so the TF profiler witness can trace GPU kernels
         cupti = sorted(glob.glob(os.path.join(env_lib, "python3*", "site-packages", "nvidia", "cuda_cupti", "lib")))
-        existing = env.get("LD_LIBRARY_PATH", "")
-        env["LD_LIBRARY_PATH"] = os.pathsep.join([env_lib, *cupti]) + (os.pathsep + existing if existing else "")
+        if cupti:   # right after the env lib, as before
+            rest = env.get("LD_LIBRARY_PATH", "")
+            rest = rest[len(env_lib):].lstrip(os.pathsep) if rest.startswith(env_lib) else rest
+            env["LD_LIBRARY_PATH"] = os.pathsep.join([env_lib, *cupti]) + (os.pathsep + rest if rest else "")
     env.update(resolved.get("env_run") or {})
     if device == "cpu":
         env["CUDA_VISIBLE_DEVICES"] = ""
