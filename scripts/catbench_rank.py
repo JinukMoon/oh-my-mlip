@@ -32,6 +32,9 @@ import sys
 from pathlib import Path
 
 RULE_VERSION = "1"
+CATEGORY_FIELDS = ("material", "family")
+MIN_CELL = 5          # reactions; a category with fewer is shown but never called a blind spot
+MIN_CATEGORIES = 4    # a quartile over fewer qualifying categories says nothing: no blind spots then
 MIN_REACTIONS = 20
 MIN_PROB = 0.95
 N_BOOT = 2000
@@ -95,8 +98,10 @@ def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None)
         errors[m] = err
         rows.append({"model": m, "mae_total": mae, "n_reactions": len(err), "anomalies": anomaly_counts(result_dir, m)})
     rows.sort(key=lambda r: (r["mae_total"], r["model"]))
+    n_max = max((r["n_reactions"] for r in rows), default=0)
     for i, r in enumerate(rows, 1):
         r["rank"] = i
+        r["complete"] = r["n_reactions"] == n_max   # MAEs over different reaction sets are not comparable
     return {"result": str(result_dir), "checked_against_catbench_table": table is not None,
             "models": rows, "_errors": errors}
 
@@ -108,6 +113,8 @@ def verdict(rows: list[dict], errors: dict) -> dict:
     shared = sorted(set(errors[best]) & set(errors[second]))
     out = {"best": best, "runner_up": second, "n_shared": len(shared),
            "gap_ev": rows[1]["mae_total"] - rows[0]["mae_total"]}
+    if rows[0]["n_reactions"] != rows[1]["n_reactions"]:
+        out["n_differs"] = [rows[0]["n_reactions"], rows[1]["n_reactions"]]
     if len(shared) < MIN_REACTIONS:
         return {**out, "clear_winner": False, "why": f"only {len(shared)} shared reactions (< {MIN_REACTIONS})"}
     p = paired_bootstrap([errors[best][r] for r in shared], [errors[second][r] for r in shared])
@@ -120,10 +127,45 @@ def verdict(rows: list[dict], errors: dict) -> dict:
 def line(v: dict, label: str) -> str:
     if "best" not in v:
         return f"{label}: no recommendation ({v['why']})"
+    if "n_differs" in v:
+        v = {**v, "why": f"{v['why']}; N differs {v['n_differs'][0]} vs {v['n_differs'][1]}, "
+                         f"MAEs are over different reactions"}
     if v["clear_winner"]:
         return (f"{label}: use {v['best']} (MAE lower than {v['runner_up']} by {v['gap_ev']:.3f} eV; "
                 f"{v['why']})")
     return f"{label}: no clear winner between {v['best']} and {v['runner_up']} (gap {v['gap_ev']:.3f} eV; {v['why']})"
+
+
+def categories(sets: list[dict]) -> dict:
+    """MAE per category per model over all given datasets (reactions keyed by dataset so
+    two datasets never merge a reaction), using the index's category rule. A blind spot is
+    a category (n >= MIN_CELL for every model) that is among every model's own worst
+    max(1, n//4) categories of that field (its worst quartile)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import catbench_index as ci
+    models = sorted(set.intersection(*[set(d["_errors"]) for d in sets])) if sets else []
+    out = {"index_rule_version": ci.RULE_VERSION, "min_cell": MIN_CELL, "min_categories": MIN_CATEGORIES, "models": models, "fields": {}}
+    for field in CATEGORY_FIELDS:
+        cells: dict = {}
+        for d in sets:
+            for m in models:
+                for rxn, err in d["_errors"][m].items():
+                    cat = ci.fields_from_key(rxn)[field]
+                    cells.setdefault(cat, {}).setdefault(m, []).append(abs(err))
+        table = {cat: {m: {"mae": sum(v) / len(v), "n": len(v)} for m, v in per.items()}
+                 for cat, per in sorted(cells.items())}
+
+        def q75(m):
+            vals = sorted(table[c][m]["mae"] for c in table if m in table[c] and table[c][m]["n"] >= MIN_CELL)
+            return vals[-max(1, len(vals) // 4)] if vals else None   # the model's worst n//4 categories
+        thr = {m: q75(m) for m in models}
+        enough = all(sum(1 for c in table if m in table[c] and table[c][m]["n"] >= MIN_CELL) >= MIN_CATEGORIES
+                     for m in models)
+        blind = [c for c, per in table.items()
+                 if models and enough and all(m in per and per[m]["n"] >= MIN_CELL and thr[m] is not None
+                                   and per[m]["mae"] >= thr[m] for m in models)]
+        out["fields"][field] = {"table": table, "q75": thr, "blind_spots": blind}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -132,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mae-table", action="append", default=[], help="catbench_report mae_table.csv, one per --result")
     ap.add_argument("--models", default=None)
     ap.add_argument("--out", default=None, help="writes rank.json and rank.md here")
+    ap.add_argument("--categories", action="store_true",
+                    help="also MAE per material class and adsorbate family per model (index rule), with blind spots")
     args = ap.parse_args(argv)
     if args.mae_table and len(args.mae_table) != len(args.result):
         print("give one --mae-table per --result, or none", file=sys.stderr)
@@ -155,7 +199,10 @@ def main(argv: list[str] | None = None) -> int:
             macro.append({"model": m, "macro_mae": sum(maes) / len(maes),
                           "pooled_mae": sum(abs(e) for e in pooled) / len(pooled), "n_reactions": len(pooled)})
         macro.sort(key=lambda r: (r["macro_mae"], r["model"]))
-        report["macro"] = {"models_in_every_dataset": common, "ranking": macro}
+        report["macro"] = {"models_in_every_dataset": common, "ranking": macro,
+                           "left_out": sorted({r["model"] for d in sets for r in d["models"]} - set(common))}
+    if args.categories:
+        report["categories"] = categories(sets)
     for d in sets:
         print(d["line"])
     if args.out:
@@ -168,12 +215,22 @@ def main(argv: list[str] | None = None) -> int:
                    "| rank | model | MAE_total (eV) | N | anomalies |", "|---|---|---|---|---|"]
             for r in d["models"]:
                 an = sum(v for k, v in r["anomalies"].items() if k != "normal")
-                md.append(f"| {r['rank']} | {r['model']} | {r['mae_total']:.3f} | {r['n_reactions']} | {an} |")
+                n = f"{r['n_reactions']}" + ("" if r["complete"] else " (incomplete)")
+                md.append(f"| {r['rank']} | {r['model']} | {r['mae_total']:.3f} | {n} | {an} |")
             md.append("")
         if "macro" in report:
             md += ["## Macro over datasets", "", "| model | macro MAE (eV) | pooled MAE (eV) | N |", "|---|---|---|---|"]
             md += [f"| {r['model']} | {r['macro_mae']:.3f} | {r['pooled_mae']:.3f} | {r['n_reactions']} |"
                    for r in report["macro"]["ranking"]]
+        if "categories" in report:
+            cat = report["categories"]
+            for field, f in cat["fields"].items():
+                md += ["", f"## MAE (eV) by {field} (cells: MAE (n); rule v{cat['index_rule_version']})", "",
+                       "| " + field + " | " + " | ".join(cat["models"]) + " |",
+                       "|---|" + "---|" * len(cat["models"])]
+                for c, per in f["table"].items():
+                    md.append(f"| {c}{' (blind spot)' if c in f['blind_spots'] else ''} | " + " | ".join(
+                        f"{per[m]['mae']:.3f} ({per[m]['n']})" if m in per else "-" for m in cat["models"]) + " |")
         (out / "rank.md").write_text("\n".join(md) + "\n")
     return 0
 

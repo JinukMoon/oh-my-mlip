@@ -71,3 +71,38 @@ def test_macro_over_datasets(tmp_path):
     # pooled favours A (the big set dominates); the macro mean favours B
     assert [m["model"] for m in macro] == ["B", "A"]
     assert macro[1]["pooled_mae"] < macro[0]["pooled_mae"]
+
+
+def test_incomplete_model_is_flagged_and_categories(tmp_path, capsys):
+    res = tmp_path / "ds" / "result"
+    write_model(res, "Partial", [0.01] * 25)
+    write_model(res, "Full", [0.20] * 40)
+    cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
+    assert "N differs 25 vs 40" in capsys.readouterr().out
+    rank = json.loads((tmp_path / "o" / "rank.json").read_text())
+    assert [r["complete"] for r in rank["datasets"][0]["models"]] == [False, True]
+
+
+def test_category_blind_spots_need_enough_categories(tmp_path):
+    def model(result, name, errs):
+        d = {"calculation_settings": {}}
+        for key, e in errs.items():
+            d[key] = {"reference": {"ads_eng": 0.0}, "final": {"median_num": 0}, "0": {"ads_eng": e}}
+        (result / name).mkdir(parents=True)
+        (result / name / f"{name}_result.json").write_text(json.dumps(d))
+    res = tmp_path / "ds" / "result"
+    keys = {}
+    for i in range(6):
+        keys[f"Pt16_0.5H2(g) + * -> H*_{i}"] = 0.05
+        keys[f"Pt16_H2O(g) - H2(g) + * -> O*_{i}"] = 0.06
+        keys[f"Pt16_CO(g) + * -> CO*_{i}"] = 0.07
+        keys[f"Pt16_0.5N2(g) + * -> N*_{i}"] = 0.9      # every model is worst here
+        keys[f"Pt16_H2S(g) - H2(g) + * -> S*_{i}"] = 0.04
+    model(res, "A", keys)
+    model(res, "B", {k: v * 1.5 for k, v in keys.items()})
+    cr.main(["--result", str(res), "--categories", "--out", str(tmp_path / "o")])
+    fam = json.loads((tmp_path / "o" / "rank.json").read_text())["categories"]["fields"]["family"]
+    assert fam["blind_spots"] == ["N"]
+    assert fam["table"]["N"]["A"]["n"] == 6
+    mat = json.loads((tmp_path / "o" / "rank.json").read_text())["categories"]["fields"]["material"]
+    assert mat["blind_spots"] == []          # one material class: no quartile, no call

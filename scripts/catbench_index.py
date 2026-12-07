@@ -146,6 +146,18 @@ def reaction_fields(key: str, entry: dict) -> dict:
     }
 
 
+def fields_from_key(key: str) -> dict:
+    """The category fields of a reaction from its key alone (`<slab>_<equation>`, as in
+    catbench result files): the product side names the adsorbate (`-> HO2*`, `-> O*_2`)."""
+    slab = parse_formula(key.split("_", 1)[0])
+    prod = re.sub(r"_\d+$", "", key.rsplit("->", 1)[-1].strip()).replace("*", "")
+    prod = re.sub(r"^\d*\.?\d+", "", prod)          # a leading coefficient (2H*)
+    ads = parse_formula(prod)
+    return {"material": material_class(slab) if slab else "unknown",
+            "adsorbate": adsorbate_name(ads) if ads else prod or "unknown",
+            "family": family(ads) if ads else "other"}
+
+
 # ── sources ───────────────────────────────────────────────────────────────────
 def read_pubids(path: Path) -> list[str]:
     ids = [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines()]
