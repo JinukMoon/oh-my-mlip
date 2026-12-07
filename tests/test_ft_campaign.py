@@ -1,8 +1,11 @@
 """scripts/ft_campaign.py: shared split, per-model zero-shot / train / fine-tuned
 eval, equal budget, results table. GPU-free: fake ft_run / ft_verify in a temp hub."""
 import json
+import os
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -40,6 +43,11 @@ def _hub(tmp_path):
     (hub / "scripts").mkdir(parents=True)
     (hub / "scripts" / "ft_run.py").write_text(FT_RUN)
     (hub / "scripts" / "ft_verify.py").write_text(FT_VERIFY)
+    ok, blocked = {"finetune": {"runnable_as_installed": True}}, {"finetune": {"runnable_as_installed": False}}
+    (hub / "models.json").write_text(json.dumps({
+        "_schema": {}, "Alpha": {"versions": {"Alpha": ok}}, "Beta": {"versions": {"Beta": ok}},
+        "Slow": {"versions": {"Slow": ok, "Slow-blocked": blocked}},
+        "NoBuilder": {"versions": {"NB-1": ok}}}))
     return hub
 
 
@@ -73,8 +81,9 @@ def test_campaign_rows_budget_cap_and_tables(tmp_path, monkeypatch, capsys):
     alpha = st["models"]["Alpha"]
     assert alpha["zero_shot"]["energy_mae_mev_per_atom"] == 50.0 and alpha["fine_tuned"]["energy_mae_mev_per_atom"] == 5.0
     assert alpha["fine_tuned"]["eval_file"] == st["split"]["test"]
-    assert "--seed 3" in (out / "models" / "Alpha" / "argv.txt").read_text()
-    assert st["models"]["Beta"]["status"] == "failed" and st["models"]["Beta"]["note"] == "no checkpoint"
+    argv = (out / "models" / "Alpha" / "argv.txt").read_text()
+    assert "--seed 3" in argv and "--allow-partial-seed" in argv   # NequIP/Allegro would exit 5 without it
+    assert st["models"]["Beta"]["status"] == "failed" and st["models"]["Beta"]["note"].startswith("ft_run exited 1: trainer crashed; see ")
     slow = st["models"]["Slow"]
     assert slow["train"]["stopped_at_cap"] is True and slow["train"]["ckpt"].endswith("early.pt")
     md = (out / "results.md").read_text()
@@ -135,3 +144,172 @@ def test_stop_group_waits_for_descendants(tmp_path):
     except ProcessLookupError:
         alive = False
     assert not alive
+
+
+def test_models_all_is_the_finetune_eligible_versions(tmp_path):
+    """`all` = versions marked runnable_as_installed whose family has a builder:
+    not the builder families (which named blocked UMA/ORB and missed SevenNet-Omni)."""
+    hub = _hub(tmp_path)
+    assert fc.finetune_eligible(hub) == ["Alpha", "Beta", "Slow"]
+    real = fc.finetune_eligible(REPO)
+    reg = json.loads((REPO / "models.json").read_text())
+    for fam, spec in reg.items():
+        for ver, vs in (spec.get("versions") or {}).items() if not fam.startswith("_") else ():
+            runnable = ((vs or {}).get("finetune") or {}).get("runnable_as_installed") is True
+            assert (ver in real) == (runnable and fam in fc.builder_families(REPO)), ver
+    assert "MACE-MH-1-OMAT" not in real and "SevenNet-Omni" in real
+
+
+def test_ft_dataset_runs_from_an_interpreter_without_ase(tmp_path):
+    """`python3 scripts/ft_dataset.py` (AGENTS.md) from a python without numpy/ase
+    re-runs itself in a hub env that has them, or stops with one clear line."""
+    import subprocess
+    xyz = tmp_path / "f.extxyz"
+    xyz.write_text("".join(f"1\nProperties=species:S:1:pos:R:3:forces:R:3 energy={-i}.0 pbc=\"F F F\"\n"
+                           f"Cu 0 0 {i}.0 0 0 0\n" for i in range(3)))
+    proc = subprocess.run([sys.executable, "-S", str(REPO / "scripts" / "ft_dataset.py"), "--input", str(xyz),
+                           "--split", "1.0", "--to", "extxyz-canonical", "--out", str(tmp_path / "o")],
+                          capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(REPO)})
+    if proc.returncode == 0:   # a hub env was found and the conversion ran there
+        assert json.loads(proc.stdout.strip().splitlines()[-1])["n_frames_total"] == 3
+    else:                      # CI: no env installed
+        assert "needs numpy and ase" in proc.stderr + proc.stdout
+
+
+def test_hub_python_with_ase_without_a_hub(tmp_path):
+    sys.path.insert(0, str(REPO / "scripts"))
+    import ft_dataset
+    assert ft_dataset.hub_python_with_ase(tmp_path) is None
+
+
+REEXEC_WRAPPER = r'''
+import runpy, sys
+scripts, full_python, script = sys.argv[1:4]
+sys.path.insert(0, scripts)
+import _hub_python
+_hub_python.hub_python_with = lambda modules, home=None: full_python   # the "hub env"
+sys.argv = [script, *sys.argv[4:]]
+runpy.run_path(script, run_name="__main__")
+'''
+
+
+@pytest.mark.parametrize("script", ["ft_run.py", "ft_dataset.py"])
+def test_campaign_children_run_from_a_stdlib_only_python3(tmp_path, script):
+    """A fresh pod's `python3` has only the standard library (no PyYAML, numpy, ase):
+    the scripts ft_campaign starts with it re-run themselves under a hub env."""
+    import subprocess
+    wrapper = tmp_path / "wrap.py"
+    wrapper.write_text(REEXEC_WRAPPER)
+    env = {"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(REPO)}
+    bare = subprocess.run([sys.executable, "-S", "-c", "import yaml"], capture_output=True)
+    assert bare.returncode != 0   # -S really is a python without site-packages
+    proc = subprocess.run([sys.executable, "-S", str(wrapper), str(REPO / "scripts"), sys.executable,
+                           str(REPO / "scripts" / script), "--help"], capture_output=True, text=True, env=env)
+    assert proc.returncode == 0, proc.stderr
+    assert "usage" in proc.stdout.lower()
+
+
+def test_ft_run_without_yaml_and_no_hub_env_stops_with_one_line(tmp_path):
+    import subprocess
+    proc = subprocess.run([sys.executable, "-S", str(REPO / "scripts" / "ft_run.py"), "--help"], capture_output=True,
+                          text=True, env={"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(tmp_path)})
+    assert proc.returncode != 0 and "ft_run.py needs yaml" in proc.stderr
+
+
+def test_eval_children_get_the_env_bin_first_on_path(tmp_path, monkeypatch):
+    """NequIP/SevenNet zero-shot eval JIT-loads OpenEquivariance, which runs `ninja`
+    from PATH; the env has its own ninja and the host none."""
+    sys.path.insert(0, str(REPO / "scripts"))
+    import ft_verify
+    env_bin = tmp_path / "envs" / "nequip" / "bin"
+    env_bin.mkdir(parents=True)
+    (env_bin / "python").write_text("")
+    (env_bin / "ninja").write_text("")
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    child = ft_verify._child_env({"python": str(env_bin / "python"), "env_run": {}}, "cuda")
+    assert child["PATH"].split(os.pathsep)[0] == str(env_bin)
+
+
+FT_RUN_LATE = r'''
+import sys, pathlib, time
+BUILDERS = {"Late": None, "DeePMD": None}
+a = sys.argv[1:]
+model, out = a[0], pathlib.Path(a[a.index("--out") + 1])
+out.mkdir(parents=True, exist_ok=True)
+(out / "argv.txt").write_text(" ".join(a))
+if model == "Late":
+    # like gracemaker / mtt train: only a periodic checkpoint until the end, plus the
+    # export script ft_run writes next to the training script
+    (out / "periodic.ckpt-state").write_text("x")
+    (out / "export_after_stop_Late.sh").write_text("echo exported > final.pt\n")
+    time.sleep(30)
+(out / "model.pt").write_text("ckpt")
+'''
+
+
+def test_a_cap_stop_exports_the_newest_checkpoint_and_deepmd_gets_a_length(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    (hub / "scripts" / "ft_run.py").write_text(FT_RUN_LATE)
+    ok = {"finetune": {"runnable_as_installed": True}}
+    (hub / "models.json").write_text(json.dumps({"_schema": {}, "Late": {"versions": {"Late": ok}},
+                                                 "DeePMD": {"versions": {"DeePMD": ok}}}))
+    monkeypatch.setattr(fc, "HOME", hub)
+    orig = fc.Campaign.__init__
+    monkeypatch.setattr(fc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    out = tmp_path / "camp"
+    rc = fc.main(["--dataset", str(data), "--models", "Late,DeePMD", "--out", str(out),
+                  "--gpu-hours-cap", str(2 / 3600), "--ft-args", "DeePMD=--lr 0.002"])
+    assert rc == 0
+    st = json.loads((out / ".campaign" / "status.json").read_text())
+    late = st["models"]["Late"]
+    assert late["status"] == "ok" and late["note"] == "stopped at the budget cap"
+    assert late["train"]["stopped_at_cap"] and late["train"]["ckpt"].endswith("final.pt")
+    assert late["train"]["exported_after_stop"]["returncode"] == 0
+    dp = (out / "models" / "DeePMD" / "argv.txt").read_text()
+    assert "--max-steps 1000000" in dp and dp.endswith("--lr 0.002")
+    assert st["models"]["DeePMD"]["train"]["length"].startswith("--max-steps 1000000")
+    assert st["ft_args"] == {"DeePMD": ["--lr", "0.002"]}
+
+
+def test_ft_args_must_name_a_model(tmp_path):
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    assert fc.main(["--dataset", str(data), "--models", "A", "--out", str(tmp_path / "o"),
+                    "--ft-args", "--lr 1"]) == 2
+
+
+FT_RUN_RATE = r'''
+import sys, pathlib
+BUILDERS = {"DeePMD": None}
+a = sys.argv[1:]
+out = pathlib.Path(a[a.index("--out") + 1])
+out.mkdir(parents=True, exist_ok=True)
+(out / "argv.txt").write_text(" ".join(a))
+print("DEEPMD INFO    average training time: 0.0100 s/batch")
+(out / "model.pt").write_text("ckpt")
+'''
+
+
+def test_deepmd_under_a_cap_gets_a_step_count_sized_from_a_probe(tmp_path, monkeypatch):
+    hub = _hub(tmp_path)
+    (hub / "scripts" / "ft_run.py").write_text(FT_RUN_RATE)
+    ok = {"finetune": {"runnable_as_installed": True}}
+    (hub / "models.json").write_text(json.dumps({"_schema": {}, "DeePMD": {"versions": {"DeePMD": ok}}}))
+    monkeypatch.setattr(fc, "HOME", hub)
+    orig = fc.Campaign.__init__
+    monkeypatch.setattr(fc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    out = tmp_path / "camp"
+    assert fc.main(["--dataset", str(data), "--models", "DeePMD", "--out", str(out),
+                    "--gpu-hours-cap", str(60 / 3600)]) == 0
+    probe = (out / "models" / "DeePMD.steps_probe" / "argv.txt").read_text()
+    assert probe.endswith(f"--max-steps {fc.PROBE_STEPS}")
+    real = (out / "models" / "DeePMD" / "argv.txt").read_text().split()
+    steps = int(real[real.index("--max-steps") + 1])
+    assert 3000 < steps < int(0.85 * 60 / 0.01) + 1          # ~85% of what is left of 60 s at 0.01 s/step
+    st = json.loads((out / ".campaign" / "status.json").read_text())
+    assert "sized to the cap" in st["models"]["DeePMD"]["train"]["length"]
+    assert not st["models"]["DeePMD"]["train"]["stopped_at_cap"]

@@ -32,7 +32,9 @@ import hashlib
 import json
 import os
 import random
+import re
 import signal
+import shlex
 import subprocess
 import sys
 import time
@@ -103,6 +105,18 @@ def builder_families(home: Path | None = None) -> list[str]:
     return []
 
 
+def finetune_eligible(home: Path | None = None) -> list[str]:
+    """`--models all`: every version whose family has a fine-tune builder and whose
+    `finetune` block says runnable_as_installed, in registry order. Blocked versions
+    (UMA, ORB, MACE-MH-1, ...) and families without a builder are not attempted."""
+    home = home or HOME
+    builders = set(builder_families(home))
+    reg = json.loads((home / "models.json").read_text(encoding="utf-8"))
+    return [version for family, spec in reg.items() if not family.startswith("_") and family in builders
+            for version, vspec in (spec.get("versions") or {}).items()
+            if ((vspec or {}).get("finetune") or {}).get("runnable_as_installed") is True]
+
+
 def run_logged(cmd: list[str], log: Path, cwd: Path, timeout: float | None = None) -> tuple[int, bool]:
     """(returncode, stopped_at_cap). The child runs in its own session so a
     budget stop ends the whole trainer process group."""
@@ -166,6 +180,20 @@ def last_json(log: Path) -> dict | None:
     return None
 
 
+# Families whose recipe sets no training length at all (deepmd-kit requires numb_steps
+# and has no default). Under --gpu-hours-cap a short probe run measures seconds per
+# step (deepmd's own "average training time: X s/batch" line) and the real run gets
+# the step count that fits the rest of the cap, so its exponential lr decay runs to
+# the end inside the cap (deepmd shrinks decay_steps itself when it exceeds numb_steps,
+# dpmodel/utils/learning_rate.py). Without a measured rate the step count falls back to
+# one no run reaches and the cap stops it. Recorded per row as train.length.
+CAP_LENGTH = {"DeePMD": ["--max-steps", "1000000"], "DPA4": ["--max-steps", "1000000"],
+              "DPA41": ["--max-steps", "1000000"]}
+PROBE_STEPS = 30
+CAP_FILL = 0.85    # share of the remaining cap the sized run plans to use (eval, saving)
+_RATE_RE = re.compile(r"average training time:\s*([0-9.eE+-]+)\s*s/batch")
+
+
 class Campaign:
     def __init__(self, out: Path, home: Path = HOME, python: str = sys.executable):
         self.out, self.home, self.python = out, home, python
@@ -187,27 +215,81 @@ class Campaign:
         run_logged(cmd, log, self.out)
         return last_json(log) or {"ok": False, "reason": f"no result (see {log})"}
 
-    def finetune(self, model: str, epochs: int | None, cap_h: float | None, seed: int) -> dict:
+    def finetune(self, model: str, epochs: int | None, cap_h: float | None, seed: int,
+                 extra: list[str] | None = None) -> dict:
         from ft_sweep import family_checkpoint_globs, find_checkpoint
         out = self.out / "models" / model
-        cmd = [self.python, str(self.home / "scripts" / "ft_run.py"), model, "--dataset",
-               self.state["split"]["train"], "--out", str(out), "--seed", str(seed)]
-        if epochs:
-            cmd += ["--epochs", str(epochs)]
-        log = self.dir / f"train_{model}.log"
-        t0 = time.time()
-        rc, capped = run_logged(cmd, log, self.out, timeout=cap_h * 3600 if cap_h else None)
-        seconds = round(time.time() - t0, 1)
         try:
             from oh_my_mlip import registry
             spec = registry.resolve(model)
             family, version = spec["model"], spec["version"]
         except Exception:  # noqa: BLE001 - the row still records the training outcome
             family, version = model, model
-        ckpt = find_checkpoint(out, family, version, not_before=t0,
-                               globs=family_checkpoint_globs(self.home)["globs"])
-        return {"returncode": rc, "stopped_at_cap": capped, "train_seconds": seconds, "log": str(log),
-                "ckpt": str(ckpt) if ckpt else None}
+        extra = list(extra or [])
+        cmd = [self.python, str(self.home / "scripts" / "ft_run.py"), model, "--dataset",
+               self.state["split"]["train"], "--out", str(out), "--seed", str(seed),
+               # every model gets the split seed; where a framework seeds only its data
+               # split (NequIP, Allegro) ft_run records that scope instead of exiting 5
+               "--allow-partial-seed"]
+        length_note = None
+        timeout = cap_h * 3600 if cap_h else None
+        if epochs:
+            cmd += ["--epochs", str(epochs)]
+        elif cap_h and family in CAP_LENGTH and not {"--epochs", "--max-steps"} & set(extra):
+            sized = self.steps_in_cap(model, cmd, extra, out, cap_h * 3600)
+            if sized:
+                cmd += ["--max-steps", str(sized["steps"])]
+                timeout = sized["remaining_s"]
+                length_note = (f"--max-steps {sized['steps']} (sized to the cap: {sized['s_per_step']:.4g} s/step "
+                               f"measured in a {PROBE_STEPS}-step probe of {sized['probe_s']:.0f} s, "
+                               f"{CAP_FILL:.0%} of the remaining {sized['remaining_s']:.0f} s)")
+            else:
+                cmd += CAP_LENGTH[family]
+                length_note = (f"{' '.join(CAP_LENGTH[family])} (no step rate measured; "
+                               "the recipe sets no training length; the cap stops it)")
+        cmd += extra
+        log = self.dir / f"train_{model}.log"
+        t0 = time.time()
+        rc, capped = run_logged(cmd, log, self.out, timeout=timeout)
+        seconds = round(time.time() - t0, 1)
+        globs = family_checkpoint_globs(self.home)["globs"]
+        ckpt = find_checkpoint(out, family, version, not_before=t0, globs=globs)
+        row = {"returncode": rc, "stopped_at_cap": capped, "train_seconds": seconds, "log": str(log),
+               "ckpt": str(ckpt) if ckpt else None, "args": extra, "length": length_note}
+        export = out / f"export_after_stop_{version}.sh"
+        if capped and not ckpt and export.is_file():
+            # the trainer writes its loadable model only at the end: export the newest
+            # periodic checkpoint the way the finished run would (ft_run.export_after_stop_argv)
+            elog = self.dir / f"export_{model}.log"
+            erc, _ = run_logged(["sh", str(export)], elog, out, timeout=3600)
+            ckpt = find_checkpoint(out, family, version, not_before=t0, globs=globs)
+            row.update(ckpt=str(ckpt) if ckpt else None,
+                       exported_after_stop={"script": str(export), "returncode": erc, "log": str(elog)})
+        return row
+
+    def steps_in_cap(self, model: str, base_cmd: list[str], extra: list[str], out: Path,
+                     cap_s: float) -> dict | None:
+        """A PROBE_STEPS-step run in its own folder (charged to the cap); its measured
+        s/step sizes the real run to CAP_FILL of what is left. None when no rate shows."""
+        probe_out = out.parent / f"{out.name}.steps_probe"
+        cmd = list(base_cmd)
+        cmd[cmd.index("--out") + 1] = str(probe_out)
+        cmd += ["--max-steps", str(PROBE_STEPS)] + extra
+        log = self.dir / f"steps_probe_{model}.log"
+        t0 = time.time()
+        rc, _ = run_logged(cmd, log, self.out, timeout=cap_s / 2)
+        probe_s = time.time() - t0
+        rates = _RATE_RE.findall(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else []
+        if rc != 0 or not rates or float(rates[-1]) <= 0:
+            return None
+        rate = float(rates[-1])
+        remaining = cap_s - probe_s
+        startup = max(0.0, probe_s - PROBE_STEPS * rate)
+        steps = int(CAP_FILL * (remaining - startup) / rate)
+        if steps < PROBE_STEPS:
+            return None
+        return {"steps": steps, "s_per_step": rate, "probe_s": probe_s, "remaining_s": remaining,
+                "probe_log": str(log)}
 
     def write_tables(self) -> None:
         head = ["model", "status", "E MAE zero-shot (meV/atom)", "F MAE zero-shot (meV/A)",
@@ -243,14 +325,25 @@ def _alive(pid) -> bool:
         return True
 
 
+def _last_line(log) -> str:
+    """The last non-empty line of a log, which for a crash is the exception."""
+    try:
+        lines = [ln.strip() for ln in Path(log).read_text(encoding="utf-8", errors="replace").splitlines()]
+    except (OSError, TypeError):
+        return ""
+    return next((ln for ln in reversed(lines) if ln), "")[-300:]
+
+
 def row_status(row: dict) -> tuple[str, str]:
     """ok only when every stage did its part: zero-shot scored, training ended
     normally or at the budget cap, a checkpoint found, and that checkpoint scored."""
     train, z, f = row.get("train") or {}, row.get("zero_shot") or {}, row.get("fine_tuned") or {}
-    if not train.get("ckpt"):
-        return "failed", "no checkpoint"
     if train.get("returncode") not in (0, None) and not train.get("stopped_at_cap"):
-        return "failed", f"ft_run exited {train['returncode']}; see {train.get('log')}"
+        tail = _last_line(train.get("log"))
+        return "failed", f"ft_run exited {train['returncode']}" + (f": {tail}" if tail else "") + \
+            f"; see {train.get('log')}"
+    if not train.get("ckpt"):
+        return "failed", "no checkpoint" + (f"; see {train['log']}" if train.get("log") else "")
     if not f.get("ok"):
         return "failed", "fine-tuned evaluation: " + str(f.get("reason", ""))[-300:]
     if not z.get("ok"):
@@ -301,14 +394,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("mode", nargs="?", default="run", choices=("run", "report"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--dataset", help="extxyz frames with reference energy and forces")
-    ap.add_argument("--models", help="comma-separated families or versions, or all (every family with a builder)")
+    ap.add_argument("--models", help="comma-separated families or versions, or all (every version marked "
+                    "runnable_as_installed whose family has a fine-tune builder)")
     ap.add_argument("--test-frac", type=float, default=0.1)
     ap.add_argument("--split-seed", type=int, default=0)
     budget = ap.add_mutually_exclusive_group()
     budget.add_argument("--epochs", type=int, default=None, help="the same epoch count for every model")
     budget.add_argument("--gpu-hours-cap", type=float, default=None, help="the same training wall-time cap per model")
+    ap.add_argument("--ft-args", action="append", default=[], metavar="MODEL=ARGS",
+                    help="extra ft_run.py arguments for one model, e.g. 'TACE-OAM-L=--batch-size 4' (repeatable); "
+                         "for settings a recipe leaves without a value (TACE batch size, DPA4 --lr)")
     ap.add_argument("--wait", nargs="?", type=float, const=540.0, default=None, metavar="SECONDS")
     args = ap.parse_args(argv)
+    ft_args: dict[str, list[str]] = {}
+    for item in args.ft_args:
+        name, sep, rest = item.partition("=")
+        if not sep or not name.strip():
+            print(f"--ft-args needs MODEL=ARGS, got {item!r}", file=sys.stderr)
+            return 2
+        ft_args.setdefault(name.strip(), []).extend(shlex.split(rest))
     out = Path(args.out).expanduser().resolve()
     if args.mode == "report":
         return report(out, args.wait)
@@ -319,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
     if dataset.suffix not in (".xyz", ".extxyz"):
         print("--dataset must be extxyz; convert it first with scripts/ft_dataset.py", file=sys.stderr)
         return 2
-    models = builder_families() if args.models.lower() == "all" else [m.strip() for m in args.models.split(",") if m.strip()]
+    models = finetune_eligible() if args.models.lower() == "all" else [m.strip() for m in args.models.split(",") if m.strip()]
     out.mkdir(parents=True, exist_ok=True)
     try:
         lock = lockmod.acquire(out / ".campaign")
@@ -333,6 +437,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     camp = Campaign(out)
     camp.state.update(split=split,
+                      ft_args=ft_args,
                       budget={"epochs": args.epochs, "gpu_hours_cap": args.gpu_hours_cap,
                               "default": "each family's own fine-tune recipe" if not (args.epochs or args.gpu_hours_cap) else None})
     for m in models:
@@ -346,7 +451,7 @@ def main(argv: list[str] | None = None) -> int:
             row["status"] = "running"
             camp.save()
             row["zero_shot"] = camp.evaluate(m, None, "zero_shot")
-            row["train"] = camp.finetune(m, args.epochs, args.gpu_hours_cap, args.split_seed)
+            row["train"] = camp.finetune(m, args.epochs, args.gpu_hours_cap, args.split_seed, ft_args.get(m))
             if row["train"]["ckpt"]:
                 row["fine_tuned"] = camp.evaluate(m, Path(row["train"]["ckpt"]), "fine_tuned")
             row["status"], row["note"] = row_status(row)

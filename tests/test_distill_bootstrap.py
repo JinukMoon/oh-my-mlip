@@ -2024,3 +2024,23 @@ def test_homebrew_gtimeout_is_found(tmp_path, monkeypatch):
     _fake_timeout(tmp_path / "gtimeout", "timeout (GNU coreutils) 9.5")
     monkeypatch.setenv("PATH", str(tmp_path))
     assert db._find_gnu_timeout() == str(tmp_path / "gtimeout")
+
+
+def test_the_campaigns_own_state_dir_does_not_make_work_non_empty(tmp_path, fake_d, cu_structure):
+    # distill_campaign.py takes <work>/.campaign/start.lock before it runs this
+    # bootstrap, and a failed start leaves that lock behind; neither is a refusal.
+    work = tmp_path / "w"
+    (work / ".campaign").mkdir(parents=True)
+    (work / ".campaign" / "start.lock").write_text("")
+    _boot(fake_d, cu_structure, work, "--acceptance", "--mode", "fixture", "--energy-mae-max", "5",
+          "--force-mae-max", "50", "--target-ps", "0.5", "--max-iter", "1", "--no-progress-limit", "1")
+    assert (work / "run_distill.sh").exists() and (work / ".campaign" / "start.lock").exists()
+
+
+def test_a_symlinked_campaign_dir_is_still_refused(tmp_path, cu_structure):
+    work = tmp_path / "w"
+    work.mkdir()
+    (tmp_path / "elsewhere").mkdir()
+    (work / ".campaign").symlink_to(tmp_path / "elsewhere")
+    with pytest.raises(SystemExit, match=r"is not empty \(\.campaign\)"):
+        db.refuse_unowned_work(work, structure_abs=Path(cu_structure).resolve(), heldout_abs=None)

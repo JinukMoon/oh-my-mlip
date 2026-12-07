@@ -102,8 +102,9 @@ command or config from memory.
    does not have is refused with its list of available knobs; never map it to
    something else. `ft_run.json`
    records every emitted value with its origin (user, official-finetune, default).
-1. **Convert the data.** `scripts/ft_dataset.py` reads anything `ase.io.read`
-   reads and writes one extxyz with a `SinglePointCalculator` **and** the same
+1. **Convert the data.** `python3 scripts/ft_dataset.py --input <files> --to extxyz-canonical
+   --out <dir>` reads anything `ase.io.read` reads (run it with plain `python3`: without
+   numpy/ase it re-runs itself in the first installed hub env that has them) and writes one extxyz with a `SinglePointCalculator` **and** the same
    values as `REF_energy`/`REF_forces`, so a single file serves MACE (reads
    `REF_*`) and SevenNet, NequIP, Allegro, GRACE, MatterSim, PET and TACE (read
    the calculator). `--to deepmd` / `--to dpa4` writes the npy layout instead.

@@ -1195,6 +1195,37 @@ def test_grace_finetune_names_the_upstream_foundation_model(tmp_path):
         assert cfg["potential"]["finetune_foundation_model"] == upstream
 
 
+# what ft_campaign adds under --gpu-hours-cap (CAP_LENGTH) plus the values a recipe leaves
+# without one, which the user passes with --ft-args (no upstream default exists)
+EXTRA = {"DPA-3.1-3M-FT": ["--max-steps", "1000000"],
+         "DPA-4.0.1-pro-MPtrj": ["--max-steps", "1000000", "--lr", "0.001"],
+         "TACE-OAM-L": ["--batch-size", "4"], "TECE-OAM-RRA-1.0": ["--batch-size", "4"]}
+
+
+def _campaign_versions():
+    sys.path.insert(0, str(Path(ft_run.__file__).resolve().parent))
+    import ft_campaign
+    return ft_campaign.finetune_eligible()
+
+
+@pytest.mark.parametrize("version", _campaign_versions())
+def test_every_campaign_builder_runs_without_epochs(tmp_path, monkeypatch, synthetic_traj, version):
+    """ft_campaign --gpu-hours-cap passes no --epochs: every builder must then fall
+    back to its family's own recipe default (the cap stops training), never crash."""
+    out = tmp_path / "out"
+    rc, _ = _run_main(monkeypatch, [version, "--dataset", str(synthetic_traj), "--out", str(out), "--emit-only",
+                                    "--seed", "3", "--allow-partial-seed", *EXTRA.get(version, [])])
+    assert rc == 0
+    # families whose loadable model is written only at the end get the cap-stop export
+    family = reg.resolve(version)["model"]
+    export = out / f"export_after_stop_{version}.sh"
+    assert export.is_file() == (family in ("GRACE", "PET")), family
+    if family == "GRACE":
+        assert "-r -s" in export.read_text() and "final_model" in export.read_text()
+    if family == "PET":
+        assert "export" in export.read_text() and "model-ft.pt" in export.read_text()
+
+
 def test_deepmd_multitask_checkpoint_is_finetuned_from_its_inference_head(tmp_path):
     """DPA-3.1-3M-FT is a 31-head checkpoint: without --model-branch, deepmd-kit
     re-initialises the fitting net, so the run must name the head inference uses."""

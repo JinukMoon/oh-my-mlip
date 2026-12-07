@@ -11,6 +11,9 @@ Your judgment is limited to two things:
   convert them with `python3 scripts/ft_dataset.py --input <files> --to <format> --out <dir>`.
 - **The budget.** Only when the user names one. The default is each family's own
   fine-tune recipe.
+- **Values a recipe leaves empty.** TACE has no batch size and DPA-4 no learning rate
+  upstream. A row that fails with "has no resolved value" or "pass --lr" needs one from
+  the user, passed as `--ft-args '<model>=--batch-size 4'` (repeatable).
 
 Start in the background:
 `nohup python3 scripts/ft_campaign.py --dataset <extxyz> --models <A,B | all> [--epochs N | --gpu-hours-cap H] --out <dir> > <dir>.log 2>&1 &`

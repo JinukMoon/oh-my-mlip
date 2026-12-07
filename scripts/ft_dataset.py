@@ -59,14 +59,35 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
+import subprocess
 import sys
 from pathlib import Path
 
-import numpy as np
-from ase import Atoms
-from ase.calculators.singlepoint import SinglePointCalculator
-from ase.io import read, write
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _hub_python import hub_python_with, reexec_or_stop  # noqa: E402
+
+_REEXEC_MARKER = "OMM_FT_DATASET_REEXEC"
+
+
+def hub_python_with_ase(home: Path | None = None) -> str | None:
+    """The first installed hub env (registry order) whose interpreter imports
+    numpy and ase. Any model env qualifies: the conversion needs nothing else."""
+    return hub_python_with(("numpy", "ase"), home)
+
+
+try:
+    import numpy as np
+    from ase import Atoms
+    from ase.calculators.singlepoint import SinglePointCalculator
+    from ase.io import read, write
+except ImportError as _exc:
+    # `python3 scripts/ft_dataset.py ...` (AGENTS.md) from an interpreter without
+    # numpy/ase: run again under a hub env that has them, as catbench_report does.
+    if __name__ == "__main__":
+        reexec_or_stop(__file__, ("numpy", "ase"), _exc, _REEXEC_MARKER)
+    raise SystemExit(f"[stop] ft_dataset.py needs numpy and ase ({_exc}); run it with an env's python")
 
 # ── target aliasing ──────────────────────────────────────────────────────────
 # Family/framework names the fine-tuning skill and ft_run.py speak, mapped to

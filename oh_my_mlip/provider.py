@@ -164,6 +164,81 @@ def _tree_bytes(roots: list[Path]) -> int:
     return total
 
 
+def env_toolchain(python_exe: str, base: dict | None = None) -> dict:
+    """`base` (default os.environ) as a child running `python_exe` from a conda env
+    needs it, without `conda activate`: the env's bin first on PATH, its lib on the
+    loader path, its CUDA headers and link libraries for JIT builds, its conda
+    compilers. Every hub subprocess that runs an env interpreter uses this, so a
+    JIT build (OpenEquivariance, D3) finds the same tools in each of them."""
+    child_env = dict(os.environ if base is None else base)
+    # Prepend the env's own bin dir to PATH (conda-activate-equivalent for
+    # TOOL resolution only — the interpreter is still invoked by absolute
+    # path, never via `conda activate`). Some envs shell out to their own
+    # console scripts at runtime: NequIP/Allegro load an AOT .pt2 whose
+    # OpenEquivariance extension JIT-loads via torch.utils.cpp_extension,
+    # which runs `ninja` from PATH. Without the env bin on PATH that `ninja`
+    # is invisible and the load fails ("Ninja is required to load C++
+    # extensions"). Prepending the env bin fixes this generally.
+    env_bin = os.path.dirname(os.path.expandvars(python_exe))
+    if env_bin:
+        existing = child_env.get("PATH", "")
+        child_env["PATH"] = env_bin + (os.pathsep + existing if existing else "")
+    # Prepend the env's own lib dir to LD_LIBRARY_PATH (conda-activate-
+    # equivalent for the LOADER). On hosts with an old system
+    # libstdc++ (e.g. Fedora 36), GRACE/TACE scipy imports need CXXABI_1.3.15, which the old system
+    # libstdc++ lacks; the env ships a new-enough libstdc++ but — since we
+    # never `conda activate` — it was not on the loader path. env_run still
+    # wins below (DPA4/DeePMD's LD_LIBRARY_PATH="" override is applied after
+    # this prepend). Only applied when the lib dir actually exists.
+    env_lib = os.path.join(os.path.dirname(env_bin), "lib") if env_bin else ""
+    if env_lib and os.path.isdir(env_lib):
+        existing_ld = child_env.get("LD_LIBRARY_PATH", "")
+        child_env["LD_LIBRARY_PATH"] = env_lib + (
+            os.pathsep + existing_ld if existing_ld else ""
+        )
+    # Prepend the env's own pip-wheel CUDA headers (site-packages/nvidia/*/include,
+    # e.g. nvidia-cuda-nvrtc-cu12's nvrtc.h) to CPATH. OpenEquivariance JIT-builds
+    # its extension at first use and needs nvrtc.h; a fresh env has the header
+    # but nothing put it on the include path, so the worker failed to start
+    # ("fatal error: nvrtc.h: no such file or directory"). Only existing dirs.
+    # The conda CUDA toolkit headers (<env>/targets/<arch>/include, e.g.
+    # cuda-crt-dev's crt/host_defines.h that nvrtc/cuda headers #include) are
+    # needed by the same JIT build and are not in the pip wheels.
+    env_prefix = os.path.dirname(env_bin) if env_bin else ""
+    nv_includes = (sorted(glob.glob(os.path.join(
+        env_prefix, "lib", "python3*", "site-packages", "nvidia", "*", "include")))
+        + sorted(glob.glob(os.path.join(env_prefix, "targets", "*", "include")))) if env_prefix else []
+    if nv_includes:
+        existing_cpath = child_env.get("CPATH", "")
+        child_env["CPATH"] = os.pathsep.join(nv_includes) + (
+            os.pathsep + existing_cpath if existing_cpath else ""
+        )
+    # The same JIT build links -lcuda -lnvrtc; gcc/ld search LIBRARY_PATH for
+    # them. The env's conda CUDA libs (unversioned .so and the libcuda link
+    # stub) live under targets/<arch>/lib[/stubs]; the real driver libcuda is
+    # still what loads at runtime.
+    lib_dirs = [d for d in (sorted(glob.glob(os.path.join(env_prefix, "targets", "*", "lib")))
+                            + sorted(glob.glob(os.path.join(env_prefix, "targets", "*", "lib", "stubs"))))
+                if os.path.isdir(d)] if env_prefix else []
+    if lib_dirs:
+        existing_lp = child_env.get("LIBRARY_PATH", "")
+        child_env["LIBRARY_PATH"] = os.pathsep.join(lib_dirs) + (
+            os.pathsep + existing_lp if existing_lp else ""
+        )
+    # JIT builds in the worker (OpenEquivariance's libtorch_tp_jit via torch
+    # cpp_extension) use `c++` from PATH unless CXX is set; an old system g++
+    # (8.5 on RHEL/Rocky 8) cannot compile it against torch 2.9 headers
+    # ("non-constant condition for static assertion"), the extension is then
+    # silently missing and the .pt2 load fails with "Couldn't resolve type
+    # ...libtorch_tp_jit.TorchJITConv". Use the env's conda compilers when it has them.
+    _gcc = os.path.join(env_bin, "x86_64-conda-linux-gnu-gcc") if env_bin else ""
+    _gxx = os.path.join(env_bin, "x86_64-conda-linux-gnu-g++") if env_bin else ""
+    if _gcc and os.access(_gcc, os.X_OK) and os.access(_gxx, os.X_OK):
+        child_env.setdefault("CC", _gcc)
+        child_env.setdefault("CXX", _gxx)
+    return child_env
+
+
 class DeviceUnavailableError(RuntimeError):
     """Raised when the caller's device cannot be honoured by a registry line."""
 
@@ -270,72 +345,7 @@ class Worker:
 
     # -- lifecycle --
     def _build_env(self) -> dict:
-        child_env = dict(os.environ)
-        # Prepend the env's own bin dir to PATH (conda-activate-equivalent for
-        # TOOL resolution only — the interpreter is still invoked by absolute
-        # path, never via `conda activate`). Some envs shell out to their own
-        # console scripts at runtime: NequIP/Allegro load an AOT .pt2 whose
-        # OpenEquivariance extension JIT-loads via torch.utils.cpp_extension,
-        # which runs `ninja` from PATH. Without the env bin on PATH that `ninja`
-        # is invisible and the load fails ("Ninja is required to load C++
-        # extensions"). Prepending the env bin fixes this generally.
-        env_bin = os.path.dirname(os.path.expandvars(self._python_exe))
-        if env_bin:
-            existing = child_env.get("PATH", "")
-            child_env["PATH"] = env_bin + (os.pathsep + existing if existing else "")
-        # Prepend the env's own lib dir to LD_LIBRARY_PATH (conda-activate-
-        # equivalent for the LOADER). On hosts with an old system
-        # libstdc++ (e.g. Fedora 36), GRACE/TACE scipy imports need CXXABI_1.3.15, which the old system
-        # libstdc++ lacks; the env ships a new-enough libstdc++ but — since we
-        # never `conda activate` — it was not on the loader path. env_run still
-        # wins below (DPA4/DeePMD's LD_LIBRARY_PATH="" override is applied after
-        # this prepend). Only applied when the lib dir actually exists.
-        env_lib = os.path.join(os.path.dirname(env_bin), "lib") if env_bin else ""
-        if env_lib and os.path.isdir(env_lib):
-            existing_ld = child_env.get("LD_LIBRARY_PATH", "")
-            child_env["LD_LIBRARY_PATH"] = env_lib + (
-                os.pathsep + existing_ld if existing_ld else ""
-            )
-        # Prepend the env's own pip-wheel CUDA headers (site-packages/nvidia/*/include,
-        # e.g. nvidia-cuda-nvrtc-cu12's nvrtc.h) to CPATH. OpenEquivariance JIT-builds
-        # its extension at first use and needs nvrtc.h; a fresh env has the header
-        # but nothing put it on the include path, so the worker failed to start
-        # ("fatal error: nvrtc.h: no such file or directory"). Only existing dirs.
-        # The conda CUDA toolkit headers (<env>/targets/<arch>/include, e.g.
-        # cuda-crt-dev's crt/host_defines.h that nvrtc/cuda headers #include) are
-        # needed by the same JIT build and are not in the pip wheels.
-        env_prefix = os.path.dirname(env_bin) if env_bin else ""
-        nv_includes = (sorted(glob.glob(os.path.join(
-            env_prefix, "lib", "python3*", "site-packages", "nvidia", "*", "include")))
-            + sorted(glob.glob(os.path.join(env_prefix, "targets", "*", "include")))) if env_prefix else []
-        if nv_includes:
-            existing_cpath = child_env.get("CPATH", "")
-            child_env["CPATH"] = os.pathsep.join(nv_includes) + (
-                os.pathsep + existing_cpath if existing_cpath else ""
-            )
-        # The same JIT build links -lcuda -lnvrtc; gcc/ld search LIBRARY_PATH for
-        # them. The env's conda CUDA libs (unversioned .so and the libcuda link
-        # stub) live under targets/<arch>/lib[/stubs]; the real driver libcuda is
-        # still what loads at runtime.
-        lib_dirs = [d for d in (sorted(glob.glob(os.path.join(env_prefix, "targets", "*", "lib")))
-                                + sorted(glob.glob(os.path.join(env_prefix, "targets", "*", "lib", "stubs"))))
-                    if os.path.isdir(d)] if env_prefix else []
-        if lib_dirs:
-            existing_lp = child_env.get("LIBRARY_PATH", "")
-            child_env["LIBRARY_PATH"] = os.pathsep.join(lib_dirs) + (
-                os.pathsep + existing_lp if existing_lp else ""
-            )
-        # JIT builds in the worker (OpenEquivariance's libtorch_tp_jit via torch
-        # cpp_extension) use `c++` from PATH unless CXX is set; an old system g++
-        # (8.5 on RHEL/Rocky 8) cannot compile it against torch 2.9 headers
-        # ("non-constant condition for static assertion"), the extension is then
-        # silently missing and the .pt2 load fails with "Couldn't resolve type
-        # ...libtorch_tp_jit.TorchJITConv". Use the env's conda compilers when it has them.
-        _gcc = os.path.join(env_bin, "x86_64-conda-linux-gnu-gcc") if env_bin else ""
-        _gxx = os.path.join(env_bin, "x86_64-conda-linux-gnu-g++") if env_bin else ""
-        if _gcc and os.access(_gcc, os.X_OK) and os.access(_gxx, os.X_OK):
-            child_env.setdefault("CC", _gcc)
-            child_env.setdefault("CXX", _gxx)
+        child_env = env_toolchain(self._python_exe)
         # env_run is already parsed + allowlisted by registry.resolve().
         child_env.update(self.spec["env_run"])
         # The child runs `<env>/bin/python -m oh_my_mlip._worker`, and oh_my_mlip
