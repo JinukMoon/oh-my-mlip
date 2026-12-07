@@ -30,6 +30,7 @@ How to read the columns:
 |---|---|---|---|---|---|
 | SevenNet-MF-OMPA | SevenNet | auto-download | no | validated | [GitHub](https://github.com/MDIL-SNU/SevenNet){ .md-button .omm-repo } |
 | SevenNet-Omni | SevenNet | auto-download | no | validated | [GitHub](https://github.com/MDIL-SNU/SevenNet){ .md-button .omm-repo } |
+| SevenNet-Omni-OC20 | SevenNet | auto-download | no | not checked | [GitHub](https://github.com/MDIL-SNU/SevenNet){ .md-button .omm-repo } |
 | MACE-MPA-0 | MACE | auto-download | no | validated | [GitHub](https://github.com/ACEsuit/mace){ .md-button .omm-repo } |
 | MACE-MH-1-OMAT | MACE | auto-download | no | validated | [GitHub](https://github.com/ACEsuit/mace){ .md-button .omm-repo } |
 | MACE-MH-1-OC20 | MACE | auto-download | no | validated | [GitHub](https://github.com/ACEsuit/mace){ .md-button .omm-repo } |

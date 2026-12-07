@@ -1224,3 +1224,13 @@ def test_every_campaign_builder_runs_without_epochs(tmp_path, monkeypatch, synth
         assert "-r -s" in export.read_text() and "final_model" in export.read_text()
     if family == "PET":
         assert "export" in export.read_text() and "model-ft.pt" in export.read_text()
+
+
+def test_deepmd_multitask_checkpoint_is_finetuned_from_its_inference_head(tmp_path):
+    """DPA-3.1-3M-FT is a 31-head checkpoint: without --model-branch, deepmd-kit
+    re-initialises the fitting net, so the run must name the head inference uses."""
+    spec = ft_run.build_deepmd(_ctx("DPA-3.1-3M-FT", tmp_path))
+    i = spec.argv.index("--model-branch")
+    assert spec.argv[i + 1] == "Omat24"
+    for single in ("DPA-4.0.1-pro-MPtrj", "DPA-4.1-Air-OAM"):
+        assert "--model-branch" not in ft_run.build_deepmd(_ctx(single, tmp_path)).argv
