@@ -150,7 +150,10 @@ def fields_from_key(key: str) -> dict:
     """The category fields of a reaction from its key alone (`<slab>_<equation>`, as in
     catbench result files): the product side names the adsorbate (`-> HO2*`, `-> O*_2`)."""
     slab = parse_formula(key.split("_", 1)[0])
-    prod = re.sub(r"_\d+$", "", key.rsplit("->", 1)[-1].strip()).replace("*", "")
+    side = re.sub(r"_\d+$", "", key.rsplit("->", 1)[-1].strip())
+    # a product side may also release a gas (`-> OH* + 0.5H2(g)`): the adsorbate is the * term
+    starred = [t.strip() for t in side.split(" + ") if "*" in t]
+    prod = (starred[0] if len(starred) == 1 else side).replace("*", "")
     prod = re.sub(r"^\d*\.?\d+", "", prod)          # a leading coefficient (2H*)
     ads = parse_formula(prod)
     return {"material": material_class(slab) if slab else "unknown",
@@ -549,8 +552,9 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--pubids", default=str(HOME / "data" / "catbench" / "cathub_pubids.txt"))
         p.add_argument("--cache", default=str(DEFAULT_CACHE))
         p.add_argument("--raw-dir", default=None)
-        p.add_argument("--publications", default=None)
-        p.add_argument("--functionals", default=None)
+        # the inputs the committed index was built from (title/DOI/year, functional per publication)
+        p.add_argument("--publications", default=str(HOME / "data" / "catbench" / "cathub_publications.json"))
+        p.add_argument("--functionals", default=str(HOME / "data" / "catbench" / "cathub_functionals.json"))
         p.add_argument("--out" if name == "build" else "--index",
                        default=str(HOME / "data" / "catbench" / "cathub_index.json"))
     sl = sub.add_parser("select", help="datasets passing a functional/material rule, with the filter command for mixed ones")

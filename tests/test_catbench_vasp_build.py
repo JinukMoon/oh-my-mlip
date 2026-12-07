@@ -66,13 +66,13 @@ def test_builds_a_loadable_json_and_refuses_unresolved(tmp_path):
     assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 0
     data = load_catbench_json(str(out))
     (tag, rxn), = [(k, v) for k, v in data.items() if not k.startswith("_")]
-    assert tag == "Pt4_OH"
+    assert tag == "Pt4_H2O(g) - 0.5H2(g) + * -> OH*"
     assert {k: v["stoi"] for k, v in rxn["raw"].items()} == {"star": -1, "OHstar": 1, "H2gas": 0.5, "H2Ogas": -1.0}
     # the OH energy came from OUTCAR.summary.json (no OSZICAR in that folder)
     assert rxn["ref_ads_eng"] == pytest.approx(-30.0 + 20.0 + 0.5 * -6.8 + 14.2)
     assert sorted(rxn["adsorbate_indices"]) == [4, 5]
     prov = json.loads((tmp_path / "b" / "t.provenance.json").read_text())
-    assert prov["reactions"]["Pt4_OH"]["adslab"] == "s/OH" and len(prov["skipped_unresolved"]) == 1
+    assert prov["reactions"][tag]["adslab"] == "s/OH" and len(prov["skipped_unresolved"]) == 1
     # never overwrites
     assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 2
 
@@ -97,3 +97,47 @@ def test_reference_settings_rule():
     assert vb.ref_mismatch(rxn, {**rxn, "ISPIN": "1", "U": "-"}, {"H": 2}) == {}          # H2: no spin, no U
     assert "IVDW" in vb.ref_mismatch(rxn, {**rxn, "IVDW": "0"}, {"H": 2})
     assert "U[Mn]" in vb.ref_mismatch(rxn, {**rxn, "U": "-"}, {"Mn": 1, "O": 2})       # a Mn reference needs the same U
+
+
+def test_a_pick_from_another_group_is_refused_everywhere(tmp_path):
+    pytest.importorskip("ase")
+    pytest.importorskip("catbench")
+    cand = tree(tmp_path)
+    r = json.loads(cand.read_text())
+    h = next(g for g in r["groups"] if g["adsorbate"] == "H")
+    # through the candidates step: the cross-group pick is an error and is not stored
+    picks = tmp_path / "picks.json"
+    picks.write_text(json.dumps({h["id"]: {"slab": "s/bare", "adslab": "s/OH"}}))
+    out = tmp_path / "c_bad.json"
+    assert vc.main(["--source", str(tmp_path / "raw"), "--slab", "/bare$", "--pick", str(picks), "--out", str(out)]) == 1
+    bad = json.loads(out.read_text())
+    assert bad["pick_errors"] and not next(g for g in bad["groups"] if g["id"] == h["id"]).get("picked")
+    args = ["--basis", "gas:H2", "--basis", "gas:H2O", "--name", "t", "--skip-unresolved"]
+    assert vb.main(["--candidates", str(out), *args, "--out", str(tmp_path / "a" / "t.json")]) == 1
+    assert not (tmp_path / "a").exists()
+    # a hand-edited candidates file that skips that check: the builder checks the pick itself
+    h["picked"] = {"slab": "s/bare", "adslab": "s/OH"}
+    edited = tmp_path / "c_edited.json"
+    edited.write_text(json.dumps(r))
+    assert vb.main(["--candidates", str(edited), *args, "--out", str(tmp_path / "b" / "t.json")]) == 1
+    assert not (tmp_path / "b").exists()
+
+
+def test_reaction_names_carry_the_adsorbate_for_the_category_tables(tmp_path):
+    pytest.importorskip("ase")
+    pytest.importorskip("catbench")
+    import catbench_index as ci
+    cand = tree(tmp_path)
+    r = json.loads(cand.read_text())
+    h = next(g for g in r["groups"] if g["adsorbate"] == "H")
+    picks = tmp_path / "picks.json"
+    picks.write_text(json.dumps({h["id"]: {"slab": "s/bare", "adslab": "s/H"}}))
+    good = tmp_path / "c_good.json"
+    assert vc.main(["--source", str(tmp_path / "raw"), "--slab", "/bare$", "--pick", str(picks), "--out", str(good)]) == 0
+    out = tmp_path / "o" / "t.json"
+    assert vb.main(["--candidates", str(good), "--basis", "gas:H2", "--basis", "gas:H2O", "--name", "t",
+                    "--out", str(out)]) == 0
+    keys = sorted(k for k in json.loads(out.read_text()) if not k.startswith("_"))
+    assert keys == ["Pt4_0.5H2(g) + * -> H*", "Pt4_H2O(g) - 0.5H2(g) + * -> OH*"]
+    assert [ci.fields_from_key(k)["family"] for k in keys] == ["H", "O"]
+    assert vb.reaction_name("Ru16O32", "vac_O", {"gas:H2": -1.0, "gas:H2O": 1.0}) == "Ru16O32_H2(g) - H2O(g) + * -> vac_O*"

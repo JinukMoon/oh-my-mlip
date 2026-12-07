@@ -108,13 +108,24 @@ def grid(args) -> int:
         cmd = [py, str(HOME / "scripts" / "catbench_rank.py"), "--categories", "--out", str(out / "report")]
         for res, table in results:
             cmd += ["--result", str(res), "--mae-table", str(table)]
-        state["rank_returncode"] = run(cmd, out / "grid.log")
-        state["rank_md"] = str(out / "report" / "rank.md") if state["rank_returncode"] == 0 else None
+        (out / "report").mkdir(parents=True, exist_ok=True)
+        state["rank_log"] = str(out / "report" / "rank.log")
+        state["rank_returncode"] = run(cmd, out / "report" / "rank.log")
+        ok = state["rank_returncode"] == 0
+        state["rank_md"] = str(out / "report" / "rank.md") if ok else None
+        if ok:
+            rj = json.loads((out / "report" / "rank.json").read_text(encoding="utf-8"))
+            # models the cross-dataset tables could not include (missing from some dataset)
+            state["left_out"] = sorted(set(rj.get("categories", {}).get("left_out", []))
+                                       | set(rj.get("macro", {}).get("left_out", [])))
+    else:
+        state["rank_returncode"], state["rank_log"] = None, None
     state["finished"] = True
     save(out, state)
     print(json.dumps({"finished": True, "datasets": {t: c["status"] for t, c in state["datasets"].items()},
-                      "rank_md": state.get("rank_md")}))
-    return 0
+                      "rank_returncode": state.get("rank_returncode"), "rank_log": state.get("rank_log"),
+                      "rank_md": state.get("rank_md"), "left_out": state.get("left_out", [])}))
+    return 0 if state.get("rank_returncode") in (0, None) else 1
 
 
 def report(args) -> int:
@@ -129,7 +140,8 @@ def report(args) -> int:
     for t, c in st["datasets"].items():
         print(f"| {t} | {'on' if c['d3'] else 'off'} | " + " | ".join(c.get("cells", {}).get(m, c.get("status", "-"))
                                                                 for m in models) + " |")
-    print(json.dumps({"finished": st["finished"], "rank_md": st.get("rank_md")}))
+    print(json.dumps({"finished": st["finished"], "rank_returncode": st.get("rank_returncode"),
+                      "rank_log": st.get("rank_log"), "rank_md": st.get("rank_md"), "left_out": st.get("left_out", [])}))
     return 0
 
 

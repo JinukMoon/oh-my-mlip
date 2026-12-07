@@ -5,9 +5,11 @@ with every candidate calculation and its settings; never pick one silently.
 A published group's tree (an uploader's own folders: repeats, re-runs, tests, other
 settings) is read WITHOUT following symlinks and without writing anything to it. For
 every directory with CONTCAR + OSZICAR (or OUTCAR) it records the composition and cell (CONTCAR),
-the last E0 and magnetisation (OSZICAR) and the settings that decide whether two
-energies can be subtracted (INCAR: ENCUT, ISPIN, GGA, METAGGA, LDAU/LDAUU, IVDW, LSOL,
-plus KPOINTS when present).
+the last E0 and magnetisation (OSZICAR, OUTCAR or OUTCAR.summary.json), how the run ended
+(`run`: converged / stopped_before_NSW / hit_NSW / single_point / frequency / unknown) and the
+settings that decide whether two energies can be subtracted (INCAR: ENCUT, ISPIN, GGA,
+METAGGA, LDAU/LDAUU, IVDW, LSOL, PREC, LASPH, ISMEAR, SIGMA; the KPOINTS scheme and mesh; the
+POTCAR variant labels a CONTCAR carries -- an upload without POTCAR files cannot show more).
 
 A reaction candidate is a (slab, adslab) pair that
   * shares the cell (lattice vectors equal to CELL_TOL),
@@ -40,8 +42,13 @@ from pathlib import Path
 
 RULE_VERSION = "1"
 CELL_TOL = 1e-3          # Angstrom, per lattice-vector component
-SETTING_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "LDAU", "LDAUU", "IVDW", "LSOL")   # read from INCAR
-SIG_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "U", "IVDW", "LSOL")   # compared (U per element)
+SETTING_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "LDAU", "LDAUU", "IVDW", "LSOL", "PREC", "LASPH",
+                "ISMEAR", "SIGMA", "NSW", "IBRION")   # read from INCAR
+# compared between a slab and an adslab (U per element; KPOINTS = scheme + mesh; POTCAR = the
+# species labels a CONTCAR carries, e.g. Pt_pv, on the slab's elements only -- uploads without
+# POTCAR files cannot show more)
+SIG_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "U", "IVDW", "LSOL", "PREC", "LASPH", "ISMEAR", "SIGMA",
+            "KPOINTS", "POTCAR")
 # adsorbate compositions (element counts); the name is what catbench calls the adsorbate
 ADSORBATES = {
     "H": {"H": 1}, "O": {"O": 1}, "OH": {"O": 1, "H": 1}, "OOH": {"O": 2, "H": 1}, "O2": {"O": 2},
@@ -69,6 +76,12 @@ def read_contcar(path: Path) -> tuple[Counter, list[list[float]], list[str]]:
     return comp, cell, order
 
 
+def potcar_labels(path: Path) -> dict:
+    """Species labels with a POTCAR variant suffix (Pt_pv) on the CONTCAR element line."""
+    names = path.read_text(errors="replace").splitlines()[5].split()
+    return {n.split("/")[0].split("_")[0]: n.split("/")[0] for n in names if "_" in n.split("/")[0]}
+
+
 def normalise_u(settings: dict, order: list[str]) -> dict:
     """LDAUU is one value per species, so adding an adsorbate species appends a value.
     Replace LDAU/LDAUU by U = 'El:value,...' over the non-zero values (no U = '-')."""
@@ -87,42 +100,82 @@ def normalise_u(settings: dict, order: list[str]) -> dict:
     return s
 
 
-def read_oszicar(path: Path) -> tuple[float | None, float | None]:
-    e0 = mag = None
+def oszicar_info(path: Path) -> dict:
+    """Last E0 and mag of an OSZICAR, and the number of ionic steps it printed."""
+    out = {"E0": None, "mag": None, "steps": 0, "reached": None}
     for line in path.read_text(errors="replace").splitlines():
         m = re.search(r"E0=\s*([-+0-9.Ee]+)", line)
         if m:
-            e0 = float(m.group(1))
+            out["steps"] += 1
+            out["E0"] = float(m.group(1))
             g = re.search(r"mag=\s*([-+0-9.Ee]+)", line)
-            mag = float(g.group(1)) if g else None
-    return e0, mag
+            out["mag"] = float(g.group(1)) if g else None
+    return out
 
 
-def read_outcar(path: Path) -> tuple[float | None, float | None]:
+def outcar_info(path: Path) -> dict:
     """The same numbers from OUTCAR, for uploads without OSZICAR: the last
-    `energy(sigma->0) =` (what OSZICAR prints as E0) and the last total magnetisation."""
-    e0 = mag = None
+    `energy(sigma->0) =` (what OSZICAR prints as E0), the last total magnetisation, and
+    whether VASP wrote 'reached required accuracy'."""
+    out = {"E0": None, "mag": None, "steps": None, "reached": False}
     with path.open(errors="replace") as fh:
         for line in fh:
-            if "energy(sigma->0)" in line:
+            if "reached required accuracy" in line:
+                out["reached"] = True
+            elif "energy(sigma->0)" in line:
                 m = re.search(r"energy\(sigma->0\)\s*=\s*([-+0-9.Ee]+)", line)
                 if m:
-                    e0 = float(m.group(1))
+                    out["E0"] = float(m.group(1))
             elif "number of electron" in line and "magnetization" in line:
                 m = re.search(r"magnetization\s+([-+0-9.Ee]+)", line)
                 if m:
-                    mag = float(m.group(1))
-    return e0, mag
+                    out["mag"] = float(m.group(1))
+    return out
 
 
 SUMMARY = "OUTCAR.summary.json"   # written when the OUTCAR itself was archived elsewhere
 
 
-def read_summary(path: Path) -> tuple[float | None, float | None]:
-    """E0 and magnetisation read from an OUTCAR before it was moved off this machine
-    (with its sha256, size and new location, so the number can be traced back)."""
+def summary_info(path: Path) -> dict:
+    """E0, magnetisation and 'reached required accuracy' read from an OUTCAR before it was
+    moved off this machine (with its sha256, size and new location, so it can be traced back)."""
     d = json.loads(path.read_text())
-    return d.get("E0"), d.get("mag")
+    return {"E0": d.get("E0"), "mag": d.get("mag"), "steps": None, "reached": d.get("reached_required_accuracy")}
+
+
+def read_oszicar(path: Path) -> tuple[float | None, float | None]:
+    i = oszicar_info(path)
+    return i["E0"], i["mag"]
+
+
+def read_outcar(path: Path) -> tuple[float | None, float | None]:
+    i = outcar_info(path)
+    return i["E0"], i["mag"]
+
+
+READERS = {"OSZICAR": oszicar_info, "OUTCAR": outcar_info, SUMMARY: summary_info}
+
+
+def run_status(settings: dict, source_file: str, steps: int | None, reached: bool | None) -> str:
+    """single_point (NSW 0/1 or IBRION -1), frequency (IBRION 5-8), converged (the OUTCAR says
+    'reached required accuracy'), stopped_before_NSW (only an OSZICAR: fewer ionic steps than
+    NSW, which is what a converged run looks like but also a job killed early), hit_NSW, or
+    unknown."""
+    def num(k, default):
+        try:
+            return int(float(settings.get(k, default)))
+        except ValueError:
+            return None
+    nsw, ibrion = num("NSW", 0), num("IBRION", -1 if num("NSW", 0) in (0, 1) else 0)
+    if nsw in (0, 1) or ibrion == -1:
+        return "single_point"
+    if ibrion in (5, 6, 7, 8):
+        return "frequency"
+    if reached is not None and source_file != "OSZICAR":
+        return "converged" if reached else "hit_NSW"
+    if source_file == "OSZICAR" and steps is not None and nsw is not None:
+        return "stopped_before_NSW" if steps < nsw else "hit_NSW"
+    return "unknown"
 
 
 def read_incar(path: Path) -> dict:
@@ -156,8 +209,23 @@ def cell_key(cell) -> str:
     return ",".join(f"{round(x / CELL_TOL) * CELL_TOL:.3f}" for row in cell for x in row)
 
 
-def settings_sig(s: dict) -> str:
-    return ";".join(f"{k}={s.get(k, '-')}" for k in SIG_KEYS)
+def settings_sig(s: dict, elements=None) -> str:
+    """The pairing signature. POTCAR labels count only on `elements` (the slab's) when given:
+    an adsorbate species adds a label of its own without changing the slab's."""
+    def val(k):
+        if k == "POTCAR" and elements is not None:
+            return ",".join(x for x in s.get(k, "-").split(",") if x.split(":")[0] in elements) or "-"
+        return s.get(k, "-")
+    return ";".join(f"{k}={val(k)}" for k in SIG_KEYS)
+
+
+def kpoints_key(kp: list[str] | None) -> str:
+    """Scheme letter + mesh for an automatic KPOINTS (`G:4 4 1`); the raw lines otherwise."""
+    if not kp:
+        return "-"
+    if len(kp) > 3 and kp[1].strip() in ("0", "") and kp[2].strip():
+        return f"{kp[2].strip()[0].upper()}:{' '.join(kp[3].split()[:3])}"
+    return "|".join(" ".join(k.split()) for k in kp[1:])
 
 
 def scan(source: Path, within: list[str] | None = None) -> tuple[list[dict], list[dict]]:
@@ -170,7 +238,7 @@ def scan(source: Path, within: list[str] | None = None) -> tuple[list[dict], lis
             continue
         d = Path(root)
         rel = str(d.relative_to(source))
-        if within and not any(rel.startswith(w.rstrip("/")) for w in within):
+        if within and not any(under(rel, w) for w in within):
             continue
         source_file = ("OSZICAR" if "OSZICAR" in files else "OUTCAR" if "OUTCAR" in files
                        else SUMMARY if SUMMARY in files else None)
@@ -179,8 +247,9 @@ def scan(source: Path, within: list[str] | None = None) -> tuple[list[dict], lis
             continue
         try:
             comp, cell, order = read_contcar(d / "CONTCAR")
-            e0, mag = {"OSZICAR": read_oszicar, "OUTCAR": read_outcar,
-                       SUMMARY: read_summary}[source_file](d / source_file)
+            info = READERS[source_file](d / source_file)
+            e0, mag = info["E0"], info["mag"]
+            labels = potcar_labels(d / "CONTCAR")
         except (ValueError, IndexError) as exc:
             skipped.append({"path": rel, "reason": f"{type(exc).__name__}: {exc}"})
             continue
@@ -189,11 +258,21 @@ def scan(source: Path, within: list[str] | None = None) -> tuple[list[dict], lis
             continue
         s = normalise_u(read_incar(d / "INCAR"), order)
         kp = (d / "KPOINTS").read_text(errors="replace").split("\n")[:4] if (d / "KPOINTS").is_file() else None
+        s["KPOINTS"] = kpoints_key(kp)
+        s["POTCAR"] = ",".join(f"{k}:{v}" for k, v in sorted(labels.items())) or "-"
+        status = run_status(s, source_file, info["steps"], info["reached"])
         calcs.append({"path": rel, "formula": hill(comp), "comp": dict(comp), "natoms": sum(comp.values()),
                       "cell": cell_key(cell), "E0": e0, "mag": mag, "energy_from": source_file, "settings": s,
+                      "run": status,
                       "incar": (d / "INCAR").is_file(), "kpoints": [k.strip() for k in kp] if kp else None})
     calcs.sort(key=lambda c: c["path"])
     return calcs, skipped
+
+
+def under(path: str, prefix: str) -> bool:
+    """`path` is `prefix` or inside it, by path component (`final` does not match `final_old/`)."""
+    prefix = prefix.rstrip("/")
+    return path == prefix or path.startswith(prefix + "/")
 
 
 def _diff(a: dict, b: dict) -> dict:
@@ -243,13 +322,14 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
                     if not slab_ok(s["path"]):
                         continue
                     for a in adslabs:
-                        if settings_sig(s["settings"]) != settings_sig(a["settings"]):
+                        els = set(s["comp"])
+                        if settings_sig(s["settings"], els) != settings_sig(a["settings"], els):
                             mismatch.append({"slab": s["path"], "adslab": a["path"], "adsorbate": ads,
                                              "differ": {k: [s["settings"].get(k), a["settings"].get(k)]
                                                         for k in SIG_KEYS
                                                         if s["settings"].get(k) != a["settings"].get(k)}})
                             continue
-                        key = (fs, cell, ads, settings_sig(s["settings"]))
+                        key = (fs, cell, ads, settings_sig(s["settings"], els))
                         g = groups.setdefault(key, {"slab_formula": fs, "adsorbate": ads,
                                                     "settings": s["settings"], "slab": {}, "adslab": {}})
                         g["slab"][s["path"]] = s
@@ -267,7 +347,7 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
 
 
 def _brief(c: dict) -> dict:
-    return {"path": c["path"], "formula": c["formula"], "E0": c["E0"], "mag": c["mag"],
+    return {"path": c["path"], "formula": c["formula"], "E0": c["E0"], "mag": c["mag"], "run": c["run"],
             "kpoints": c["kpoints"], "incar": c["incar"], "settings": c["settings"]}
 
 
@@ -280,25 +360,36 @@ def gas_groups(gases: list[dict]) -> list[dict]:
 
 
 def apply_picks(groups: list[dict], picks: dict, gas: list[dict] | None = None) -> list[str]:
-    """picks: {group_id: {"slab": path, "adslab": path}, "gas:<formula>": path}."""
+    """picks: {group_id: {"slab": path, "adslab": path}, "gas:<formula>": path}. A pick is
+    stored only when every role names one of THAT group's own candidates; anything else is an
+    error and the group stays unpicked."""
     errors = []
     ids = {g["id"]: g for g in groups}
-    for gg in gas or []:
-        if gg["id"] in picks:
-            if picks[gg["id"]] not in {c["path"] for c in gg["candidates"]}:
-                errors.append(f"pick {gg['id']}: {picks[gg['id']]!r} is not one of its candidates")
-            gg["picked"] = picks[gg["id"]]
+    gas_ids = {gg["id"]: gg for gg in gas or []}
     for gid, p in picks.items():
         if gid.startswith("gas:"):
+            gg = gas_ids.get(gid)
+            if gg is None:
+                errors.append(f"pick {gid}: no such reference group")
+            elif not isinstance(p, str) or p not in {c["path"] for c in gg["candidates"]}:
+                errors.append(f"pick {gid}: {p!r} is not one of its candidates")
+            else:
+                gg["picked"] = p
             continue
         g = ids.get(gid)
         if g is None:
             errors.append(f"pick {gid}: no such group")
             continue
-        for role, key in (("slab", "slab_candidates"), ("adslab", "adslab_candidates")):
-            if p.get(role) not in {c["path"] for c in g[key]}:
-                errors.append(f"pick {gid}: {role} {p.get(role)!r} is not one of its candidates")
-        g["picked"] = p
+        if not isinstance(p, dict):
+            errors.append(f"pick {gid}: expected {{'slab': path, 'adslab': path}}, got {p!r}")
+            continue
+        bad = [f"{role} {p.get(role)!r} is not one of its candidates"
+               for role, key in (("slab", "slab_candidates"), ("adslab", "adslab_candidates"))
+               if p.get(role) not in {c["path"] for c in g[key]}]
+        if bad:
+            errors += [f"pick {gid}: {b}" for b in bad]
+            continue
+        g["picked"] = {"slab": p["slab"], "adslab": p["adslab"]}
     return errors
 
 
@@ -316,7 +407,7 @@ def apply_prefer(groups: list[dict], prefixes: list[str]) -> None:
                 pick[role], why[role] = paths[0], "only candidate"
                 continue
             for pre in prefixes:
-                hit = [p for p in paths if p.startswith(pre)]
+                hit = [p for p in paths if under(p, pre)]
                 if len(hit) == 1:
                     pick[role], why[role] = hit[0], f"prefer {pre}"
                     break

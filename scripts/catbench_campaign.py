@@ -180,10 +180,17 @@ class Campaign:
                    "--mae-table", str(self.out / "report" / "mae_table.csv"), "--models", ",".join(done),
                    "--out", str(self.out / "report")]
             rc, log = self.run(cmd, "rank.log")
-            text = log.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+            rec = None
+            if rc == 0:
+                # the verdict line from rank.json (the log also carries stderr)
+                try:
+                    rj = json.loads((self.out / "report" / "rank.json").read_text(encoding="utf-8"))
+                    rec = rj["datasets"][0]["line"]
+                except (OSError, ValueError, KeyError, IndexError):
+                    rec = None
             self.state["steps"]["rank"] = {"returncode": rc, "log": str(log),
                                            "rank_md": str(self.out / "report" / "rank.md") if rc == 0 else None,
-                                           "recommendation": text[0] if rc == 0 and text else None}
+                                           "recommendation": rec}
 
 
 def registry_family(version: str, home: Path) -> str | None:

@@ -73,14 +73,83 @@ def test_macro_over_datasets(tmp_path):
     assert macro[1]["pooled_mae"] < macro[0]["pooled_mae"]
 
 
-def test_incomplete_model_is_flagged_and_categories(tmp_path, capsys):
+def test_an_incomplete_model_is_never_best_or_clear_winner(tmp_path, capsys):
     res = tmp_path / "ds" / "result"
-    write_model(res, "Partial", [0.01] * 25)
-    write_model(res, "Full", [0.20] * 40)
+    write_model(res, "Partial", [0.01] * 25)            # easy subset, lowest MAE
+    write_model(res, "Full", [0.10, -0.10] * 20)
+    write_model(res, "Full2", [0.30, -0.30] * 20)
     cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
-    assert "N differs 25 vs 40" in capsys.readouterr().out
+    out = capsys.readouterr().out
     rank = json.loads((tmp_path / "o" / "rank.json").read_text())
-    assert [r["complete"] for r in rank["datasets"][0]["models"]] == [False, True]
+    d = rank["datasets"][0]
+    assert {r["model"]: r["complete"] for r in d["models"]} == {"Partial": False, "Full": True, "Full2": True}
+    v = d["verdict"]
+    assert (v["best"], v["runner_up"]) == ("Full", "Full2") and v["clear_winner"] is True
+    assert v["incomplete"] == ["Partial"] and "use Full " in out and "incomplete: Partial" in out
+
+
+def test_when_no_two_models_finish_everything_they_compare_on_shared_reactions(tmp_path):
+    res = tmp_path / "ds" / "result"
+    write_model(res, "A", [0.10] * 30)
+    write_model(res, "B", [0.50] * 30)
+    for name, drop in (("A", "r0"), ("B", "r1")):        # each misses a different reaction
+        f = res / name / f"{name}_result.json"
+        d = json.loads(f.read_text())
+        del d[drop]
+        f.write_text(json.dumps(d))
+    cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
+    v = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["verdict"]
+    assert v["best"] == "A" and v["basis"] == "the 28 reactions every model has" and v["n_shared"] == 28
+
+
+def keyed_model(result, name, errs):
+    d = {"calculation_settings": {}}
+    for key, e in errs.items():
+        d[key] = {"reference": {"ads_eng": 0.0}, "final": {"median_num": 0}, "0": {"ads_eng": e}}
+    (result / name).mkdir(parents=True)
+    (result / name / f"{name}_result.json").write_text(json.dumps(d))
+
+
+def test_d3_runs_line_up_with_plain_runs_across_datasets(tmp_path, capsys):
+    """A D3 dataset's results are `<model>_D3`; categories, macro and blind spots still see one model."""
+    plain, d3 = tmp_path / "plain" / "result", tmp_path / "d3" / "result"
+    for i, (res, suffix) in enumerate(((plain, ""), (d3, "_D3"))):
+        for m, scale in (("A", 1.0), ("B", 2.0)):
+            keys = {}
+            for j in range(6):
+                keys[f"Pt16_0.5H2(g) + * -> H*_{i}{j}"] = 0.05 * scale
+                keys[f"Pt16_H2O(g) - H2(g) + * -> O*_{i}{j}"] = 0.06 * scale
+                keys[f"Pt16_CO(g) + * -> CO*_{i}{j}"] = 0.07 * scale
+                keys[f"Pt16_0.5N2(g) + * -> N*_{i}{j}"] = 0.9 * scale
+                keys[f"Pt16_H2S(g) - H2(g) + * -> S*_{i}{j}"] = 0.04 * scale
+            keyed_model(res, m + suffix, keys)
+    cr.main(["--result", str(plain), "--result", str(d3), "--categories", "--out", str(tmp_path / "o")])
+    rank = json.loads((tmp_path / "o" / "rank.json").read_text())
+    assert rank["categories"]["models"] == ["A", "B"] and rank["categories"]["left_out"] == []
+    assert rank["categories"]["fields"]["family"]["blind_spots"] == ["N"]
+    assert rank["macro"]["models_in_every_dataset"] == ["A", "B"]
+    assert [r["d3"] for r in rank["datasets"][1]["models"]] == [True, True]
+    assert "leave out" not in capsys.readouterr().err
+
+
+def test_a_model_missing_from_one_dataset_is_left_out_and_said(tmp_path, capsys):
+    one, two = tmp_path / "one" / "result", tmp_path / "two" / "result"
+    write_model(one, "A", [0.1] * 5)
+    write_model(one, "B", [0.2] * 5)
+    write_model(two, "A", [0.1] * 5)
+    cr.main(["--result", str(one), "--result", str(two), "--categories", "--out", str(tmp_path / "o")])
+    rank = json.loads((tmp_path / "o" / "rank.json").read_text())
+    assert rank["categories"]["left_out"] == ["B"] and rank["macro"]["left_out"] == ["B"]
+    assert "leave out B" in capsys.readouterr().err
+    assert "leave out (not in every dataset): B" in (tmp_path / "o" / "rank.md").read_text()
+
+
+def test_a_d3_and_plain_run_of_one_model_in_one_dataset_is_refused(tmp_path):
+    res = tmp_path / "ds" / "result"
+    write_model(res, "A", [0.1] * 5)
+    write_model(res, "A_D3", [0.1] * 5)
+    with pytest.raises(SystemExit, match="both a D3 and a non-D3 run"):
+        cr.main(["--result", str(res)])
 
 
 def test_category_blind_spots_need_enough_categories(tmp_path):

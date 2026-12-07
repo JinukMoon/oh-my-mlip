@@ -138,10 +138,12 @@ def test_second_campaign_on_the_same_out_is_refused(tmp_path, capsys):
         held.close()
 
 
-RANK = """import sys, pathlib
+RANK = """import sys, json, pathlib
 a = sys.argv
 out = pathlib.Path(a[a.index('--out') + 1])
 (out / 'rank.md').write_text('models ' + a[a.index('--models') + 1] + ' table ' + pathlib.Path(a[a.index('--mae-table') + 1]).name)
+(out / 'rank.json').write_text(json.dumps({'datasets': [{'line': 'MyData: use Good-1 (stub)'}]}))
+sys.stderr.write('a warning that lands first in the shared log\\n'); sys.stderr.flush()
 print('MyData: use Good-1 (stub)')
 """
 

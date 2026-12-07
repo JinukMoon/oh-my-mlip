@@ -1,0 +1,1113 @@
+{
+ "fetched": "2026-12-08",
+ "functionals": {
+  "AlonsoStrain2023": {
+   "code": [
+    "Quantum Espresso"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "AraComputational2022": {
+   "code": [
+    "VASP-5.3.5"
+   ],
+   "functional": [
+    "PBE-D3"
+   ],
+   "source": "survey"
+  },
+  "BackPrediction2018": {
+   "code": [
+    "VASP 5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "BackSingle2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "BaeumerTuning2020": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U_2eV",
+    "PBE+U_5.5eV"
+   ],
+   "source": "survey"
+  },
+  "BajdichWO32018": {
+   "code": [
+    "VASP 5.4.1"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "BalzarettiDensity2024": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "GGA-RPBE"
+   ],
+   "source": "survey"
+  },
+  "BaseraImplications2025": {
+   "code": [
+    "VASP-6.4.2"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "Baserarole2024": {
+   "code": [
+    "VASP-6.3.2"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "BothraExtendedICOHP2024": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "BothraSodium2024": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "BukasORR2017": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "CamposEfficient2021": {
+   "code": [
+    "VASP_5.4.4"
+   ],
+   "functional": [
+    "BEEF-vdw"
+   ],
+   "source": "survey"
+  },
+  "CarlsonLiquidcrystal2024": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "CarlsonpH-dependent2026": {
+   "code": [
+    "VASPsol-5.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "ChenUnderstanding2018": {
+   "code": [
+    "VASP 5.4.1"
+   ],
+   "functional": [
+    "EXX100",
+    "HSE06",
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "ChungEnhancing2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "ClarkInfluence2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "ComerGeneralized2024": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "ComerUnraveling2022": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "CraigHigh-throughput2021": {
+   "code": [
+    "Gaussian16"
+   ],
+   "functional": [
+    "TPSSh-smd-ts+zpe+d3"
+   ],
+   "source": "survey"
+  },
+  "DStructure2024": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE+D3"
+   ],
+   "source": "survey"
+  },
+  "DheerNitrogenase2025": {
+   "code": [
+    "QMCPACK-3.17.9"
+   ],
+   "functional": [
+    "FNDMC-RPBE+U-2"
+   ],
+   "source": "survey"
+  },
+  "DheerRefinement2026": {
+   "code": [
+    "QMCPACK-4.2.9"
+   ],
+   "functional": [
+    "FNDMC-RPBE+U-2",
+    "FNDMC-RPBE+U-4.3"
+   ],
+   "source": "cathub reactions first:3"
+  },
+  "DickensElectronic2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "RPBE_400eV"
+   ],
+   "source": "survey"
+  },
+  "E.Molecular2026": {
+   "code": [
+    "VASP-6.4.2"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "ErdemEnhancing2026": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "FantaQMCRefCorrection2026": {
+   "code": [
+    "QMCPACK"
+   ],
+   "functional": [
+    "SD-FNDMC-2x2"
+   ],
+   "source": "cathub reactions first:3"
+  },
+  "FantaQMCcopperCO2024": {
+   "code": [
+    "QMCPACK-3.17.9"
+   ],
+   "functional": [
+    "FNDMC"
+   ],
+   "source": "survey"
+  },
+  "FesterEdge2017": {
+   "code": [
+    "VASP 5.3.5"
+   ],
+   "functional": [
+    "PBE+U=1"
+   ],
+   "source": "survey"
+  },
+  "FloresActive2020": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "GauthierFacile2019": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "HSE06",
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "GauthierSolvation2017": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "Gauthierrole2021": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "RPBE_-0.413VSHE"
+   ],
+   "source": "survey"
+  },
+  "GoswamiHigh-throughput2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "cathub reactions first:3"
+  },
+  "GoswamiInverse2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "cathub reactions first:3"
+  },
+  "GrewalHighly2019": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "GrugerAb2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "HalldinAssessing2023": {
+   "code": [
+    "Quantum-Espresso"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "HamkinsCoordination2025": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "HamkinsPtSupport2026": {
+   "code": [
+    "VASP-6.4.1"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "HansenFirst2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "HassanBidentate2024": {
+   "code": [
+    "VASP-6.2.1"
+   ],
+   "functional": [
+    "PBE-vdW"
+   ],
+   "source": "survey"
+  },
+  "HoffmannFramework2016": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "HossainInvestigation2022": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "HossainTitanium2025": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "HubertAcidic2020": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "Jia-ChengAtomistic2021": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE_D3"
+   ],
+   "source": "survey"
+  },
+  "JiangDynamic2023": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "JiangModelling2021": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "RPBE-D3"
+   ],
+   "source": "survey"
+  },
+  "JuUnraveling2019": {
+   "code": [
+    "GPAW"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "JungHybrid2026": {
+   "code": [
+    "VASP-6.4.2"
+   ],
+   "functional": [
+    "PBE+U+VASPsol"
+   ],
+   "source": "survey"
+  },
+  "JungRuO2-doping2026": {
+   "code": [
+    "VASP-6.4.2"
+   ],
+   "functional": [
+    "PBE+U+VASPsol"
+   ],
+   "source": "survey"
+  },
+  "JungSpin2025": {
+   "code": [
+    "VASP-6.3.2"
+   ],
+   "functional": [
+    "PBE+U+D3+VASPsol"
+   ],
+   "source": "survey"
+  },
+  "KaiData-driven2022": {
+   "code": [
+    "VASP_5.4.4"
+   ],
+   "functional": [
+    "MS2"
+   ],
+   "source": "survey"
+  },
+  "KimStabilizing2026": {
+   "code": [
+    "VASP-6.4.2"
+   ],
+   "functional": [
+    "PBE+U+VASPsol"
+   ],
+   "source": "cathub reactions first:3"
+  },
+  "KoshyInvestigation2022": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "KothakondaPlatinum-Group-Metal2026": {
+   "code": [
+    "VASP=6.4.2"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "LandersUnderstanding2020": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "LeeEpitaxial2020": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "LiScreening2021": {
+   "code": [
+    "QE"
+   ],
+   "functional": [
+    "BEEF"
+   ],
+   "source": "survey"
+  },
+  "LiccardoTailored2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "LiccardoUnveiling2024": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "LiuCatalytic2022": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "LungerCation-dependent2022": {
+   "code": [
+    "DFT-CODE"
+   ],
+   "functional": [
+    "XC-FUNCTIONAL"
+   ],
+   "source": "survey"
+  },
+  "MamunHighT2019": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "MandalClassification2023": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "MandalMetal2024": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "MandalTowards2025": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "MeffordInterpreting2019": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U-500eV"
+   ],
+   "source": "survey"
+  },
+  "MichalLixCoO22017": {
+   "code": [
+    "VASP 5.4.1"
+   ],
+   "functional": [
+    "PBE+U=3.32"
+   ],
+   "source": "survey"
+  },
+  "MontoyaThe2015": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "NhanALD-derived2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "NhanSinter-resistant2025": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "Park2D2019": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "PasumarthiDoubleLayer2023": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "PasumarthiFacetDependence2023": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW_-0.26VSHE"
+   ],
+   "source": "survey"
+  },
+  "PatelGeneralizable2021": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "PatelTheoretical2018": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "PengRole2020": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "PengTrends2022": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "RaoResolving2022": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "RolingBimetallic2017": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "RolingConfigurational2017": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "SainiElectronic2022": {
+   "code": [
+    "VASP_5.4.4"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "Sainifirst2023": {
+   "code": [
+    "DFT-CODE"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "SanchezCatalyst2020": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U_600eV_bulk"
+   ],
+   "source": "survey"
+  },
+  "SandbergStrongly2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "SarkerMechanistic2024": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "SarkerPrediction2023": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "Schlexer2019pH": {
+   "code": [
+    "QE"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "SchumannSelectivity2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "SeitzA2016": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "SharadaAdsorption2019": {
+   "code": [
+    "VASP.5.4.4"
+   ],
+   "functional": [
+    "SCAN"
+   ],
+   "source": "survey"
+  },
+  "ShiLong-term2021": {
+   "code": [
+    "VASP_5.4.4"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "SkafteSelective2019": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "SmithAtmosphere2025": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "SniderRevealing2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "RPBE"
+   ],
+   "source": "survey"
+  },
+  "SongStrongly2026": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "beef-vdW"
+   ],
+   "source": "survey"
+  },
+  "StreibelMicrokinetic2021": {
+   "code": [
+    "Quantum Espresso"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "StricklerSystematic2019": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "TangActive2025": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "TangComplementary2024": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "TangFrom2020": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "TangModeling2020": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "TangNitrate2024": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "TangRevamped2024": {
+   "code": [
+    "QE-5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "TettehCompressively2022": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "WangAchieving2021": {
+   "code": [
+    "Quantum Espresso"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "WangTheory-aided2020": {
+   "code": [
+    "Quantum Espresso"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "WeiInsights2022": {
+   "code": [
+    "VASP_5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "WeiTuning2024": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U+D3+VASPsol"
+   ],
+   "source": "survey"
+  },
+  "WerghiDynamic2024": {
+   "code": [
+    "DFT-CODE"
+   ],
+   "functional": [
+    "BEEF"
+   ],
+   "source": "survey"
+  },
+  "YangIntrinsic2016": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  },
+  "YohannesCombined2023": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE"
+   ],
+   "source": "survey"
+  },
+  "ZhangDopant-dependent2025": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE_D3"
+   ],
+   "source": "survey"
+  },
+  "ZhangOff-equilibrium2025": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE_D3"
+   ],
+   "source": "survey"
+  },
+  "ZhangUnlocking2025": {
+   "code": [
+    "VASP"
+   ],
+   "functional": [
+    "PBE_D3"
+   ],
+   "source": "survey"
+  },
+  "ZhaoImproved2019": {
+   "code": [
+    "VASP-5.4.1"
+   ],
+   "functional": [
+    "PBE+U-400eV_Os"
+   ],
+   "source": "survey"
+  },
+  "ZhaoTrends2019": {
+   "code": [
+    "VASP 4.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "ZhengOrigin2020": {
+   "code": [
+    "VASP-5.4.4"
+   ],
+   "functional": [
+    "PBE+U"
+   ],
+   "source": "survey"
+  },
+  "mgfieldslanders2018": {
+   "code": [
+    "Quantum ESPRESSO 5.1"
+   ],
+   "functional": [
+    "BEEF-vdW"
+   ],
+   "source": "survey"
+  }
+ },
+ "survey": {
+  "file": "cathub_d3_survey_20260923.json",
+  "kind": "survey file",
+  "sha256": "e91f9178937db890eabf311b775c97ddf9c6c0c05eeb9147b905de52cfc2782b"
+ }
+}

@@ -36,8 +36,15 @@ import catbench_vasp_candidates as vc  # noqa: E402
 
 
 def resolved_pair(g: dict) -> dict | None:
-    if g.get("picked"):
-        return g["picked"]
+    """The group's (slab, adslab) paths: its pick, which must name this group's own
+    candidates in both roles, or its only candidates. None when unresolved; a pick that is
+    not this group's raises ValueError (never built)."""
+    p = g.get("picked")
+    if p:
+        if not isinstance(p, dict) or any(p.get(role) not in {c["path"] for c in g[key]} for role, key in
+                                          (("slab", "slab_candidates"), ("adslab", "adslab_candidates"))):
+            raise ValueError(f"group {g['id']}: pick {p!r} is not one of this group's candidates")
+        return {"slab": p["slab"], "adslab": p["adslab"]}
     if len(g["slab_candidates"]) == 1 and len(g["adslab_candidates"]) == 1:
         return {"slab": g["slab_candidates"][0]["path"], "adslab": g["adslab_candidates"][0]["path"]}
     return None
@@ -45,8 +52,28 @@ def resolved_pair(g: dict) -> dict | None:
 
 def gas_choice(gg: dict) -> dict | None:
     if gg.get("picked"):
-        return next(c for c in gg["candidates"] if c["path"] == gg["picked"])
+        hit = [c for c in gg["candidates"] if c["path"] == gg["picked"]]
+        if not hit:
+            raise ValueError(f"{gg['id']}: pick {gg['picked']!r} is not one of its candidates")
+        return hit[0]
     return gg["candidates"][0] if len(gg["candidates"]) == 1 else None
+
+
+def _num(x: float) -> str:
+    return "" if abs(x - 1) < 1e-9 else (f"{x:.1f}" if abs(x * 2 - round(x * 2)) < 1e-9 else f"{x:g}")
+
+
+def reaction_name(slab_formula: str, ads_name: str, coeff: dict) -> str:
+    """CatHub-style key, `<slab>_<gases> + * -> <ads>*` (e.g. `Pt16_H2O(g) - 0.5H2(g) + * -> OH*`):
+    a gas consumed is written with +, one released with - (catbench stoi > 0), so the index and
+    rank tools read the adsorbate from after `->` exactly as for CatHub data."""
+    terms = []
+    for gid, x in sorted(coeff.items(), key=lambda kv: (kv[1] > 0, kv[0])):
+        name = gid.split(":", 1)[1] + "(g)"
+        terms.append(("- " if x > 0 else "+ ") + _num(abs(x)) + name)
+    lhs = " ".join(terms).lstrip("+ ").strip()
+    lhs = (lhs + " + *") if lhs else "*"
+    return f"{slab_formula}_{lhs} -> {ads_name}*"
 
 
 REF_KEYS = ("ENCUT", "GGA", "METAGGA", "IVDW", "LSOL")   # must match between a reaction and its references
@@ -111,11 +138,20 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     res = json.loads(Path(args.candidates).read_text())
     src = Path(res["source"])
+    if res.get("pick_errors"):
+        print(json.dumps({"ok": False, "problems": ["the candidates file has pick errors; fix the picks and "
+                                                     "rerun catbench_vasp_candidates.py"] + res["pick_errors"]},
+                         indent=1), file=sys.stderr)
+        return 1
     gas_by_id = {gg["id"]: gg for gg in res.get("gas_groups", [])}
     basis, problems = {}, []
     for gid in args.basis:
         gg = gas_by_id.get(gid)
-        c = gas_choice(gg) if gg else None
+        try:
+            c = gas_choice(gg) if gg else None
+        except ValueError as exc:
+            problems.append(str(exc))
+            continue
         if c is None:
             problems.append(f"{gid}: {'no such gas group' if gg is None else 'several candidates, no pick'}")
             continue
@@ -139,7 +175,11 @@ def main(argv: list[str] | None = None) -> int:
     for gid, c in basis.items():
         energy[c["path"]] = c["E0"]
     for g in groups:
-        pair = resolved_pair(g)
+        try:
+            pair = resolved_pair(g)
+        except ValueError as exc:
+            problems.append(str(exc))
+            continue
         if pair is None:
             unresolved.append(g["id"])
             continue
@@ -157,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
             unbalanced.append({"group": g["id"], "adsorbate": g["adsorbate"], "why": why})
             continue
         ads_name = g["adsorbate"]
-        tag = f"{g['slab_formula']}_{ads_name}"
+        tag = reaction_name(g["slab_formula"], ads_name, coeff)
         n = tags.count(tag)
         tags.append(tag)
         if n:

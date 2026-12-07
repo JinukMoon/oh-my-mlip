@@ -149,3 +149,49 @@ def test_energy_from_an_archived_outcar_summary(tmp_path):
     _, r = run(tmp_path, "--slab", "/bare$")
     g = next(g for g in r["groups"] if g["adsorbate"] == "H")
     assert g["adslab_candidates"][0]["E0"] == -104.5
+
+
+def test_kpoints_and_smearing_are_part_of_the_pairing(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "a/bare", {"Pt": 16}, -100.0)
+    calc(src, "a/H", {"Pt": 16, "H": 1}, -104.0)
+    calc(src, "b/bare", {"Pt": 16}, -100.2)                        # same cell, other k-mesh
+    calc(src, "a/H_smear", {"Pt": 16, "H": 1}, -104.1, incar="ENCUT = 400\nISPIN = 2\nISMEAR = 1\nSIGMA = 0.2\n")
+    for rel, mesh in (("a/bare", "4 4 1"), ("a/H", "4 4 1"), ("b/bare", "3 3 1"), ("a/H_smear", "4 4 1")):
+        (src / rel / "KPOINTS").write_text(f"k\n0\nGamma\n{mesh}\n")
+    _, r = run(tmp_path, "--slab", "/bare$")
+    h = [g for g in r["groups"] if g["adsorbate"] == "H"]
+    # b/bare (3x3x1) never pairs with a 4x4x1 adslab; ISMEAR/SIGMA differences are listed, not paired
+    assert [[c["path"] for c in g["slab_candidates"]] for g in h] == [["a/bare"]]
+    assert [c["path"] for c in h[0]["adslab_candidates"]] == ["a/H"]
+    differ = {(m["slab"], m["adslab"]): set(m["differ"]) for m in r["settings_differ"]}
+    assert differ[("b/bare", "a/H")] == {"KPOINTS"}
+    assert {"ISMEAR", "SIGMA"} <= differ[("a/bare", "a/H_smear")]
+
+
+def test_within_and_prefer_match_whole_folders(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "final/bare", {"Pt": 16}, -100.0)
+    calc(src, "final/H", {"Pt": 16, "H": 1}, -104.0)
+    calc(src, "final_old/H", {"Pt": 16, "H": 1}, -104.2)
+    _, r = run(tmp_path, "--slab", "/bare$", "--within", "final")
+    assert r["counts"]["calcs"] == 2                                  # final_old/ is not under final
+    _, r = run(tmp_path, "--slab", "/bare$", "--prefer", "final")
+    g = next(g for g in r["groups"] if g["adsorbate"] == "H")
+    assert g["picked"]["adslab"] == "final/H"
+
+
+def test_every_candidate_says_how_its_run_ended(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "s/bare", {"Pt": 16}, -100.0, incar="ENCUT = 400\nNSW = 100\nIBRION = 2\n")   # 1 step < NSW
+    calc(src, "s/H", {"Pt": 16, "H": 1}, -104.0, incar="ENCUT = 400\nNSW = 1\nIBRION = 2\n")  # 1 step = NSW
+    calc(src, "s/O", {"Pt": 16, "O": 1}, -105.0, incar="ENCUT = 400\nNSW = 0\n")
+    calc(src, "s/OH", {"Pt": 16, "O": 1, "H": 1}, -110.0, incar="ENCUT = 400\nNSW = 300\nIBRION = 2\n")
+    (src / "s/OH/OSZICAR").unlink()
+    (src / "s/OH" / vc.SUMMARY).write_text(json.dumps({"E0": -110.0, "mag": 0.0, "reached_required_accuracy": False}))
+    calc(src, "s/CO", {"Pt": 16, "C": 1, "O": 1}, -120.0, incar="ENCUT = 400\nNSW = 300\nIBRION = 2\n")
+    (src / "s/CO/OSZICAR").unlink()
+    (src / "s/CO/OUTCAR").write_text("  energy(sigma->0) =     -120.0\n reached required accuracy - stopping\n")
+    calcs, _ = vc.scan(src)
+    assert {c["path"]: c["run"] for c in calcs} == {"s/bare": "stopped_before_NSW", "s/H": "single_point",
+                                                     "s/O": "single_point", "s/OH": "hit_NSW", "s/CO": "converged"}

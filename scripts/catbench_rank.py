@@ -13,7 +13,14 @@ Per dataset: models ranked by MAE_total, with catbench's anomaly counts. Over se
 datasets: the macro MAE (mean of per-dataset MAEs, so one large dataset does not
 decide the ranking) next to the pooled one.
 
-Clear winner (rule version below): the best and runner-up models are compared on the
+A model run with D3 on a D3 dataset is stored by catbench as `<version>_D3`; it is ranked
+under its version name (marked d3) so that one model lines up across D3 and non-D3 datasets.
+
+Only complete models (every reaction of the dataset) are ranked for a recommendation: an
+incomplete one is listed with its MAE but is never best or runner-up, since its MAE is over
+an easier or harder subset.
+
+Clear winner (rule version below): the best and runner-up complete models are compared on the
 reactions both have, by a paired bootstrap of the difference in mean absolute error
 (fixed seed). The line recommends the best model only when
   n_shared >= MIN_REACTIONS  and  P(best has the lower MAE) >= MIN_PROB;
@@ -31,7 +38,7 @@ import random
 import sys
 from pathlib import Path
 
-RULE_VERSION = "1"
+RULE_VERSION = "2"
 CATEGORY_FIELDS = ("material", "family")
 MIN_CELL = 5          # reactions; a category with fewer is shown but never called a blind spot
 MIN_CATEGORIES = 4    # a quartile over fewer qualifying categories says nothing: no blind spots then
@@ -79,11 +86,21 @@ def paired_bootstrap(a: list[float], b: list[float]) -> float:
     return wins / N_BOOT
 
 
+def base_name(name: str) -> tuple[str, bool]:
+    """catbench result name -> (model name across datasets, D3 on)."""
+    return (name[:-3], True) if name.endswith("_D3") else (name, False)
+
+
 def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None) -> dict:
     names = sorted(p.name for p in result_dir.iterdir()
                    if p.is_dir() and (p / f"{p.name}_result.json").is_file())
     if models:
-        names = [m for m in names if m in models]
+        names = [m for m in names if m in models or base_name(m)[0] in models]
+    bases = [base_name(m)[0] for m in names]
+    clash = sorted({b for b in bases if bases.count(b) > 1})
+    if clash:
+        raise SystemExit(f"catbench_rank: {result_dir} has both a D3 and a non-D3 run of {clash}; "
+                         "rank them separately (--models)")
     rows, errors = [], {}
     for m in names:
         err = model_errors(result_dir, m)
@@ -95,13 +112,16 @@ def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None)
                 raise SystemExit(f"catbench_rank: {m} is not in the catbench table")
             if abs(table[m] - mae) > MAE_TOL:
                 raise SystemExit(f"catbench_rank: {m} reconstructed MAE {mae:.6f} != catbench {table[m]:.6f}")
-        errors[m] = err
-        rows.append({"model": m, "mae_total": mae, "n_reactions": len(err), "anomalies": anomaly_counts(result_dir, m)})
+        base, d3 = base_name(m)
+        errors[base] = err
+        rows.append({"model": base, "result_name": m, "d3": d3, "mae_total": mae, "n_reactions": len(err),
+                     "anomalies": anomaly_counts(result_dir, m)})
     rows.sort(key=lambda r: (r["mae_total"], r["model"]))
-    n_max = max((r["n_reactions"] for r in rows), default=0)
+    # complete = has every reaction any model has (the union); MAEs over different sets don't compare
+    union = set().union(*errors.values()) if errors else set()
     for i, r in enumerate(rows, 1):
         r["rank"] = i
-        r["complete"] = r["n_reactions"] == n_max   # MAEs over different reaction sets are not comparable
+        r["complete"] = set(errors[r["model"]]) == union
     return {"result": str(result_dir), "checked_against_catbench_table": table is not None,
             "models": rows, "_errors": errors}
 
@@ -109,12 +129,24 @@ def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None)
 def verdict(rows: list[dict], errors: dict) -> dict:
     if len(rows) < 2:
         return {"clear_winner": False, "why": "fewer than two models finished"}
-    best, second = rows[0]["model"], rows[1]["model"]
+    complete = [r for r in rows if r.get("complete", True)]
+    left = [r["model"] for r in rows if not r.get("complete", True)]
+    basis = "all reactions"
+    if len(complete) >= 2:
+        order = [(r["mae_total"], r["model"]) for r in complete]
+    else:
+        # no two models finished everything: compare every model on the reactions all of them have
+        common = set.intersection(*[set(errors[r["model"]]) for r in rows])
+        if not common:
+            return {"clear_winner": False, "incomplete": left, "why": "no reaction is shared by every model"}
+        order = sorted((sum(abs(errors[r["model"]][x]) for x in common) / len(common), r["model"]) for r in rows)
+        basis, left = f"the {len(common)} reactions every model has", []
+    order.sort()
+    (mae1, best), (mae2, second) = order[0], order[1]
     shared = sorted(set(errors[best]) & set(errors[second]))
-    out = {"best": best, "runner_up": second, "n_shared": len(shared),
-           "gap_ev": rows[1]["mae_total"] - rows[0]["mae_total"]}
-    if rows[0]["n_reactions"] != rows[1]["n_reactions"]:
-        out["n_differs"] = [rows[0]["n_reactions"], rows[1]["n_reactions"]]
+    out = {"best": best, "runner_up": second, "n_shared": len(shared), "basis": basis, "gap_ev": mae2 - mae1}
+    if left:
+        out["incomplete"] = left
     if len(shared) < MIN_REACTIONS:
         return {**out, "clear_winner": False, "why": f"only {len(shared)} shared reactions (< {MIN_REACTIONS})"}
     p = paired_bootstrap([errors[best][r] for r in shared], [errors[second][r] for r in shared])
@@ -127,9 +159,10 @@ def verdict(rows: list[dict], errors: dict) -> dict:
 def line(v: dict, label: str) -> str:
     if "best" not in v:
         return f"{label}: no recommendation ({v['why']})"
-    if "n_differs" in v:
-        v = {**v, "why": f"{v['why']}; N differs {v['n_differs'][0]} vs {v['n_differs'][1]}, "
-                         f"MAEs are over different reactions"}
+    if v.get("incomplete"):
+        v = {**v, "why": f"{v['why']}; not ranked, incomplete: {', '.join(v['incomplete'])}"}
+    if v.get("basis", "all reactions") != "all reactions":
+        v = {**v, "why": f"{v['why']}; compared on {v['basis']}"}
     if v["clear_winner"]:
         return (f"{label}: use {v['best']} (MAE lower than {v['runner_up']} by {v['gap_ev']:.3f} eV; "
                 f"{v['why']})")
@@ -144,7 +177,13 @@ def categories(sets: list[dict]) -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import catbench_index as ci
     models = sorted(set.intersection(*[set(d["_errors"]) for d in sets])) if sets else []
-    out = {"index_rule_version": ci.RULE_VERSION, "min_cell": MIN_CELL, "min_categories": MIN_CATEGORIES, "models": models, "fields": {}}
+    left_out = sorted(set().union(*[set(d["_errors"]) for d in sets]) - set(models)) if sets else []
+    if left_out:
+        print(f"catbench_rank: categories leave out {', '.join(left_out)} (not in every dataset)", file=sys.stderr)
+    if sets and not models:
+        print("catbench_rank: no model is in every dataset; the category table is empty", file=sys.stderr)
+    out = {"index_rule_version": ci.RULE_VERSION, "min_cell": MIN_CELL, "min_categories": MIN_CATEGORIES,
+           "models": models, "left_out": left_out, "fields": {}}
     for field in CATEGORY_FIELDS:
         cells: dict = {}
         for d in sets:
@@ -222,8 +261,12 @@ def main(argv: list[str] | None = None) -> int:
             md += ["## Macro over datasets", "", "| model | macro MAE (eV) | pooled MAE (eV) | N |", "|---|---|---|---|"]
             md += [f"| {r['model']} | {r['macro_mae']:.3f} | {r['pooled_mae']:.3f} | {r['n_reactions']} |"
                    for r in report["macro"]["ranking"]]
+            if report["macro"]["left_out"]:
+                md += ["", f"Left out (not in every dataset): {', '.join(report['macro']['left_out'])}"]
         if "categories" in report:
             cat = report["categories"]
+            if cat["left_out"]:
+                md += ["", f"Category tables leave out (not in every dataset): {', '.join(cat['left_out'])}"]
             for field, f in cat["fields"].items():
                 md += ["", f"## MAE (eV) by {field} (cells: MAE (n); rule v{cat['index_rule_version']})", "",
                        "| " + field + " | " + " | ".join(cat["models"]) + " |",
