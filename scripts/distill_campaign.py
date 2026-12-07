@@ -133,60 +133,62 @@ def start(argv: list[str], home: Path = HOME, lmp: Path = LMP, bootstrap_cmd: li
     except lockmod.Busy:
         print(json.dumps({"started": False, "running": True, "note": "another start is in progress"}))
         return 0
-    state = json.loads(_status_path(work).read_text()) if _status_path(work).exists() else {}
-    teacher = next((rest[i + 1] for i, a in enumerate(rest[:-1]) if a == "--teacher"), None)
-    python = teacher_python(teacher, home) if teacher else (state.get("python") or teacher_python(None, home))
-    if pid_alive(state.get("pid")):
-        print(json.dumps({"started": False, "running": True, "pid": state["pid"],
-                          "note": "already running; poll with report --wait"}))
-        return 0
-    # LAMMPS: the campaign builds only its default binary. A default binary built
-    # from older pair_nnmtp sources is kept under another name and rebuilt by the
-    # chain (bootstrap refuses a stale one); a --lmp-bin of the user's is never
-    # touched, so a missing or stale one stops here.
-    target = Path(known.lmp_bin).expanduser().resolve() if known.lmp_bin else lmp
-    why = stale_lmp(known.repo, target)
-    if known.lmp_bin and (why or not target.exists()):
-        err = why or f"--lmp-bin {target} does not exist"
-        print(json.dumps({"started": False, "finished": True, "step": "lammps", "error":
-                          f"{err}. Rebuild it (scripts/build_lammps_nnmtp.sh --repo <engine>) or drop --lmp-bin "
-                          "to let the campaign build its own."}))
-        return 2
-    lmp_note = None
-    if why:
-        aside = target.with_name(f"{target.name}.stale-{time.strftime('%Y%m%dT%H%M%S')}")
-        target.rename(aside)
-        lmp_note = f"{why}; kept as {aside}, rebuilt before the loop"
-    if not (work / "run_distill.sh").exists():
-        cmd = (bootstrap_cmd or [python, str(home / "scripts" / "distill_bootstrap.py")]) \
-            + ["--work", str(work)] + (["--repo", known.repo] if known.repo else []) + rest
-        proc = subprocess.run(cmd, capture_output=True, text=True)
-        if proc.returncode != 0:
-            print(proc.stdout + proc.stderr, file=sys.stderr)
-            print(json.dumps({"started": False, "finished": True, "step": "bootstrap",
-                              "returncode": proc.returncode, "error": (proc.stderr or proc.stdout).strip()[-500:]}))
-            return proc.returncode
+    try:   # released on every return, a failed bootstrap included, so a retry can take it
+        state = json.loads(_status_path(work).read_text()) if _status_path(work).exists() else {}
+        teacher = next((rest[i + 1] for i, a in enumerate(rest[:-1]) if a == "--teacher"), None)
+        python = teacher_python(teacher, home) if teacher else (state.get("python") or teacher_python(None, home))
+        if pid_alive(state.get("pid")):
+            print(json.dumps({"started": False, "running": True, "pid": state["pid"],
+                              "note": "already running; poll with report --wait"}))
+            return 0
+        # LAMMPS: the campaign builds only its default binary. A default binary built
+        # from older pair_nnmtp sources is kept under another name and rebuilt by the
+        # chain (bootstrap refuses a stale one); a --lmp-bin of the user's is never
+        # touched, so a missing or stale one stops here.
+        target = Path(known.lmp_bin).expanduser().resolve() if known.lmp_bin else lmp
+        why = stale_lmp(known.repo, target)
+        if known.lmp_bin and (why or not target.exists()):
+            err = why or f"--lmp-bin {target} does not exist"
+            print(json.dumps({"started": False, "finished": True, "step": "lammps", "error":
+                              f"{err}. Rebuild it (scripts/build_lammps_nnmtp.sh --repo <engine>) or drop --lmp-bin "
+                              "to let the campaign build its own."}))
+            return 2
+        lmp_note = None
+        if why:
+            aside = target.with_name(f"{target.name}.stale-{time.strftime('%Y%m%dT%H%M%S')}")
+            target.rename(aside)
+            lmp_note = f"{why}; kept as {aside}, rebuilt before the loop"
+        if not (work / "run_distill.sh").exists():
+            cmd = (bootstrap_cmd or [python, str(home / "scripts" / "distill_bootstrap.py")]) \
+                + ["--work", str(work)] + (["--repo", known.repo] if known.repo else []) + rest
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if proc.returncode != 0:
+                print(proc.stdout + proc.stderr, file=sys.stderr)
+                print(json.dumps({"started": False, "finished": True, "step": "bootstrap",
+                                  "returncode": proc.returncode, "error": (proc.stderr or proc.stdout).strip()[-500:]}))
+                return proc.returncode
+            camp.mkdir(parents=True, exist_ok=True)
+            (camp / "bootstrap.log").write_text(proc.stdout + proc.stderr)
+            state["bootstrap"] = {"command": cmd}
         camp.mkdir(parents=True, exist_ok=True)
-        (camp / "bootstrap.log").write_text(proc.stdout + proc.stderr)
-        state["bootstrap"] = {"command": cmd}
-    camp.mkdir(parents=True, exist_ok=True)
-    for stale in ("verify.json", "result.json"):   # never report an earlier run's outcome
-        (camp / stale).unlink(missing_ok=True)
-    run_id = time.strftime("%Y%m%dT%H%M%S") + f"-{os.getpid()}"
-    script = camp / "chain.sh"
-    script.write_text(chain_script(work, known.repo, target, home, run_id, python))
-    with (camp / "chain.log").open("a") as log:
-        proc = subprocess.Popen(["bash", str(script)], cwd=str(work), stdout=log, stderr=subprocess.STDOUT,
-                                stdin=subprocess.DEVNULL, start_new_session=True)
-    state.update(pid=proc.pid, run_id=run_id, started=time.strftime("%Y-%m-%dT%H:%M:%S%z"), chain=str(script),
-                 log=str(camp / "chain.log"), resumed=bool(state.get("pid")), lmp=str(target), lmp_note=lmp_note,
-                 python=python)
-    lockmod.write_json_atomic(_status_path(work), state)
-    lock.close()
-    print(json.dumps({"started": True, "pid": proc.pid, "work": str(work),
-                      **({"lammps": lmp_note} if lmp_note else {}),
-                      "poll": f"python3 {home / 'scripts' / 'distill_campaign.py'} report --work {work} --wait"}))
-    return 0
+        for stale in ("verify.json", "result.json"):   # never report an earlier run's outcome
+            (camp / stale).unlink(missing_ok=True)
+        run_id = time.strftime("%Y%m%dT%H%M%S") + f"-{os.getpid()}"
+        script = camp / "chain.sh"
+        script.write_text(chain_script(work, known.repo, target, home, run_id, python))
+        with (camp / "chain.log").open("a") as log:
+            proc = subprocess.Popen(["bash", str(script)], cwd=str(work), stdout=log, stderr=subprocess.STDOUT,
+                                    stdin=subprocess.DEVNULL, start_new_session=True)
+        state.update(pid=proc.pid, run_id=run_id, started=time.strftime("%Y-%m-%dT%H:%M:%S%z"), chain=str(script),
+                     log=str(camp / "chain.log"), resumed=bool(state.get("pid")), lmp=str(target), lmp_note=lmp_note,
+                     python=python)
+        lockmod.write_json_atomic(_status_path(work), state)
+        print(json.dumps({"started": True, "pid": proc.pid, "work": str(work),
+                          **({"lammps": lmp_note} if lmp_note else {}),
+                          "poll": f"python3 {home / 'scripts' / 'distill_campaign.py'} report --work {work} --wait"}))
+        return 0
+    finally:
+        lock.close()
 
 
 def snapshot(work: Path) -> dict:

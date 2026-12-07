@@ -266,3 +266,40 @@ def test_bootstrap_and_verify_run_in_the_teacher_env(tmp_path, monkeypatch):
     assert dc.teacher_python("T") == str(py)
     assert dc.teacher_python("unknown") == sys.executable and dc.teacher_python(None) == sys.executable
     assert f"then {py} " in dc.chain_script(tmp_path, "/e", Path(__file__), home=Path("/hub"), python=str(py))
+
+
+STRICT_BOOT = r'''
+import sys, pathlib
+sys.path.insert(0, sys.argv[1])
+import distill_bootstrap as db
+fail = pathlib.Path(sys.argv[2])
+a = sys.argv[3:]
+w = pathlib.Path(a[a.index("--work") + 1])
+db.refuse_unowned_work(w, structure_abs=pathlib.Path("/nonexistent/s.xyz"), heldout_abs=None)  # the real rule
+if fail.exists():
+    fail.unlink()
+    raise SystemExit("teacher env broke")
+w.mkdir(parents=True, exist_ok=True)
+(w / "run_distill.sh").write_text("mkdir -p run; echo 'done: target reached' > run/.al_status\n")
+'''
+
+
+def test_a_new_work_dir_passes_the_real_bootstrap_rule_and_a_failed_start_can_be_retried(tmp_path, capsys):
+    # the campaign's own .campaign/start.lock sits in --work before bootstrap runs
+    hub, _, lmp = _hub(tmp_path)
+    boot = tmp_path / "strict_boot.py"
+    boot.write_text(STRICT_BOOT)
+    work = tmp_path / "new_work"
+    fail = tmp_path / "fail_once"
+    fail.write_text("")
+    cmd = [sys.executable, str(boot), str(REPO / "scripts"), str(fail)]
+    assert dc.start(["--teacher", "X", "--structure", "s.xyz", "--work", str(work)],
+                    home=hub, lmp=lmp, bootstrap_cmd=cmd) == 1
+    out = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert out["step"] == "bootstrap" and "teacher env broke" in out["error"]
+    assert sorted(os.listdir(work)) == [".campaign"]
+    # the retry, in the same process, takes the lock and bootstraps into the same --work
+    assert dc.start(["--teacher", "X", "--structure", "s.xyz", "--work", str(work)],
+                    home=hub, lmp=lmp, bootstrap_cmd=cmd) == 0
+    assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["started"] is True
+    assert _wait_done(work)["al_status"] == "done: target reached"

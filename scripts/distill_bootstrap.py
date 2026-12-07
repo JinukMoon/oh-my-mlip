@@ -267,11 +267,12 @@ COMPOSITION_SPAN_RTOL = 1e-8
 # or held-out file that resolves to one of these names, a symlink or hardlink
 # parked there, or a previous bootstrap's output is refused, never overwritten,
 # never regenerated.
+CAMPAIGN_DIR = ".campaign"   # distill_campaign.py state, ignored by the empty-work check
 BOOTSTRAP_OUTPUTS = ("bootstrap.log", STAGED_STRUCTURE, "pool_structure_<k>.vasp", "omm_teacher.py", "config.yaml",
                      "run_distill.sh", "acceptance.json", "PLAN.md")
 WORK_DIR_POLICY = ("--work must be new or empty at bootstrap; every output is created exclusively (O_EXCL, no "
                    "symlink following) and nothing preexisting is overwritten, regenerated or deleted -- a "
-                   "non-empty work directory is refused before any write; bootstrap.log is created once, "
+                   "non-empty work directory (other than distill_campaign's .campaign/) is refused before any write; bootstrap.log is created once, "
                    "exclusively, and its stream is held open for the whole bootstrap (never reopened by name)")
 STAGING_ATOL = 1e-8  # read-back tolerance for the staged copy (the writer prints 16 decimals)
 
@@ -508,7 +509,11 @@ def refuse_unowned_work(work: Path, *, structure_abs: Path, heldout_abs: Path | 
         return
     if not work.is_dir():
         raise SystemExit(f"--work {work} exists and is not a directory; nothing was written")
-    entries = sorted(os.listdir(work))
+    # .campaign/ is scripts/distill_campaign.py's own state (its start lock and
+    # status); bootstrap never writes there, so it does not make --work "used".
+    camp = work / CAMPAIGN_DIR
+    entries = sorted(e for e in os.listdir(work)
+                     if not (e == CAMPAIGN_DIR and camp.is_dir() and not camp.is_symlink()))
     if not entries:
         return
     inside = []
