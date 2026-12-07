@@ -1,0 +1,1043 @@
+{
+ "fetched": "2026-12-08",
+ "n": 148,
+ "publications": [
+  {
+   "doi": "10.1039/D4CY00491D",
+   "journal": " Catalysis Science & Technology",
+   "pubId": "AlonsoStrain2023",
+   "title": "Application of machine learning to discover new intermetallic catalysts for the hydrogen evolution and the oxygen reduction reactions",
+   "year": 2024
+  },
+  {
+   "doi": "10.3389/fchem.2022.873609",
+   "journal": "Frontiers in Chemistry",
+   "pubId": "AraComputational2022",
+   "title": "Computational Screening of Single-Metal-Atom Embedded Graphene-Based Electrocatalysts Stabilized by Heteroatoms",
+   "year": 2022
+  },
+  {
+   "doi": "10.1021/acsami.8b15428",
+   "journal": "ACS Appl. Mater. Interfaces",
+   "pubId": "BackPrediction2018",
+   "title": "Prediction of Stable and Active (Oxy-Hydro) Oxide Nanoislands on Noble-Metal Supports for Electrochemical Oxygen Reduction Reaction",
+   "year": 2018
+  },
+  {
+   "doi": "10.1002/cctc.201800447",
+   "journal": "ChemCatChem",
+   "pubId": "BackSingle2018",
+   "title": "Single Metal Atoms Anchored in Two-Dimensional Materials:Bifunctional Catalysts for Fuel Cell Applications",
+   "year": 2018
+  },
+  {
+   "doi": "10.1038/s41563-020-00877-1",
+   "journal": "Nature Materials",
+   "pubId": "BaeumerTuning2020",
+   "title": "Tuning electrochemically driven surface transformation in atomically flat LaNiO3 thin films for enhanced water electrolysis",
+   "year": 2021
+  },
+  {
+   "doi": null,
+   "journal": "Unpublished",
+   "pubId": "BajdichWO32018",
+   "title": "WO3 surface doping for OER to be published",
+   "year": 2018
+  },
+  {
+   "doi": "10.1021/acs.jctc.4c00345",
+   "journal": "Journal of Chemical Theory and Computation",
+   "pubId": "BalzarettiDensity2024",
+   "title": "Density Functional Tight-Binding Models for Band Structures of Transition-Metal Alloys and Surfaces across the <i>d</i>-Block",
+   "year": 2024
+  },
+  {
+   "doi": "10.1002/advs.202517229",
+   "journal": "Advanced Science",
+   "pubId": "BaseraImplications2025",
+   "title": "Crossing the Oxo\u2010Peroxo Wall for Selective Electrochemical Epoxidation",
+   "year": 2025
+  },
+  {
+   "doi": "10.1021/jacs.4c18147",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "Baserarole2024",
+   "title": "The Role of Cu<sup>3+</sup> in the Oxygen Evolution Activity of Copper Oxides",
+   "year": 2025
+  },
+  {
+   "doi": "10.1126/science.1219831",
+   "journal": "Science",
+   "pubId": "BehrensThe2012",
+   "title": "The active site of methanol synthesis over Cu/ZnO/Al2O3 industrial catalysts",
+   "year": 2012
+  },
+  {
+   "doi": null,
+   "journal": "Unpublished",
+   "pubId": "BoesAdsorption2018",
+   "title": "Adsorption energies on fcc 111 transition metals",
+   "year": 2018
+  },
+  {
+   "doi": "10.1021/acs.jpcc.6c03326",
+   "journal": "The Journal of Physical\nChemistry C",
+   "pubId": "BothraExtendedICOHP2024",
+   "title": "Descriptor of Nonlocal\nEffects in Oxidative Adsorption\non Metal Oxides",
+   "year": 2026
+  },
+  {
+   "doi": "10.1002/adfm.202417758",
+   "journal": "Advanced Functional Materials",
+   "pubId": "BothraSodium2024",
+   "title": "Coupling Anionic Oxygen Redox with Selenium for Stable High\u2010Voltage Sodium Layered Oxide Cathodes",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/acscatal.8b02813",
+   "journal": "ACS Catalysis",
+   "pubId": "BukasORR2017",
+   "title": "Combining Experiment and Theory to Unravel the Mechanism of Two-Electron Oxygen Reduction at a Selective and Active Co-Catalyst",
+   "year": 2018
+  },
+  {
+   "doi": "10.1016/j.electacta.2021.139283",
+   "journal": "Electrochimica Acta",
+   "pubId": "CamposEfficient2021",
+   "title": "Efficient Screening of Bi-Metallic Electrocatalysts for Glycerol Valorization",
+   "year": 2021
+  },
+  {
+   "doi": "10.1038/s41560-024-01638-z",
+   "journal": "Submitted",
+   "pubId": "CarlsonLiquidcrystal2024",
+   "title": "Liquidcrystal interphase in electrolytes with soft templating effects for aqueous dual-electrode-free batteries",
+   "year": 2024
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "CarlsonpH-dependent2026",
+   "title": "pH-dependent Scaling Relations and Ion Insertion Promote Bifunctional Oxygen Electrocatalysis on MnO2",
+   "year": 2026
+  },
+  {
+   "doi": "10.1002/ange.200801479",
+   "journal": "Angewandte Chemie",
+   "pubId": "CatappTrends2008",
+   "title": "Trends in the catalytic CO oxidation activity of nanoparticles",
+   "year": 2008
+  },
+  {
+   "doi": "10.1002/cctc.201402128 ",
+   "journal": "ChemCatChem",
+   "pubId": "ChanMolybdenum2014",
+   "title": "Molybdenum sulfides and selenides as possible electrocatalysts for CO2 reduction",
+   "year": 2014
+  },
+  {
+   "doi": "10.1038/s41467-018-05511-y",
+   "journal": "Nature Communications",
+   "pubId": "ChenUnderstanding2018",
+   "title": "Understanding the apparent fractional charge of protons in the aqueous electrochemical double layer",
+   "year": 2018
+  },
+  {
+   "doi": "10.1021/jacs.6c10886",
+   "journal": "Journal of the American\nChemical Society",
+   "pubId": "ChungEnhancing2026",
+   "title": "Enhancing\nCO Oxidation Rate via Electronic Tuning\nof CO Binding on Bimetallic Nanoparticle Catalysts",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acscatal.9b00260",
+   "journal": "ACS Catalysis",
+   "pubId": "ClarkInfluence2018",
+   "title": "Influence of Atomic Surface Structure on the Activity of Ag for the Electrochemical Reduction of CO2 to CO",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acscatal.4c00111",
+   "journal": "ACS Catalysis",
+   "pubId": "ComerGeneralized2024",
+   "title": "Prediction of O and OH Adsorption on Transition Metal Oxide Surfaces from Bulk Descriptors",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/acs.jpcc.2c02381",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "ComerUnraveling2022",
+   "title": "Unraveling Electronic Trends in O* and OH* Surface Adsorption in the MO<sub>2</sub> Transition-Metal Oxide Series",
+   "year": 2022
+  },
+  {
+   "doi": "10.1016/j.xcrp.2021.100492",
+   "journal": "Cell. Rep. Phys. Sci.",
+   "pubId": "CraigHigh-throughput2021",
+   "title": "High-throughput screening and rational design to drive discovery in molecular water oxidation catalysis",
+   "year": 2021
+  },
+  {
+   "doi": "10.1039/D3GC03021K",
+   "journal": "Green Chemistry",
+   "pubId": "DStructure2024",
+   "title": "Structure sensitivity of the electrochemical hydrogenation of <i>cis</i>,<i>cis</i>-muconic acid to hexenedioic acid and adipic acid",
+   "year": 2024
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "DheerNitrogenase2025",
+   "title": "Nitrogenase New Perspective on the Limitations of Nitrogen Reduction in the Nitrogenase System",
+   "year": 2025
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "DheerRefinement2026",
+   "title": "Refinement of the Electrochemical Description of the Nitrogenase Cofactor: Ground States, Activation and N2 Selectivity from Quantum Monte Carlo",
+   "year": 2026
+  },
+  {
+   "doi": "10.1016/j.susc.2018.11.019",
+   "journal": "Surface Science",
+   "pubId": "DickensElectronic2018",
+   "title": "An Electronic Structure Descriptor for Oxygen Reactivity at Metal and Metal-Oxide Surfaces",
+   "year": 2018
+  },
+  {
+   "doi": "10.NNN/...",
+   "journal": "TBD",
+   "pubId": "E.Molecular2026",
+   "title": "Molecular Approaches to the Mechanism of CO2 Reduction to Methanol by Cobalt Phthalocyanine",
+   "year": 2026
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "ErdemEnhancing2026",
+   "title": "Enhancing Low Temperature Reverse Water-Gas Shift Activity of Cu-In catalyst with Potassium",
+   "year": 2026
+  },
+  {
+   "doi": "10.1007/s11244-013-0164-5",
+   "journal": "Topics in Catalysis",
+   "pubId": "FalsigOn2014",
+   "title": "On the structure sensitivity of direct no decomposition over low-index transition metal facets",
+   "year": 2014
+  },
+  {
+   "doi": "10.1103/cgmx-p5n9",
+   "journal": "Physical Review B",
+   "pubId": "FantaQMCRefCorrection2026",
+   "title": "Molecular reference corrections for quantum Monte Carlo adsorption energies",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acs.jpclett.4c03409",
+   "journal": "The Journal of Physical Chemistry Letters",
+   "pubId": "FantaQMCcopperCO2024",
+   "title": "Resolution of Selectivity Steps of CO Reduction Reaction on Copper by Quantum Monte Carlo",
+   "year": 2025
+  },
+  {
+   "doi": "10.1016/j.susc.2011.12.017",
+   "journal": "Surface science",
+   "pubId": "FerrinHydrogen2012",
+   "title": "Hydrogen adsorption, absorption and diffusion on and in transition metal surfaces: A DFT study",
+   "year": 2012
+  },
+  {
+   "doi": "10.1038/ncomms14169",
+   "journal": "Nature Communications",
+   "pubId": "FesterEdge2017",
+   "title": "Edge reactivity and water-assisted dissociation on cobalt oxide nanoislands",
+   "year": 2017
+  },
+  {
+   "doi": "10.1021/acs.chemmater.0c01894",
+   "journal": "Chemistry of Materials",
+   "pubId": "FloresActive2020",
+   "title": "Active Learning Accelerated Discovery of Stable IrOx Polymorphs for the Oxygen Evolution Reaction",
+   "year": 2020
+  },
+  {
+   "doi": "10.1021/acs.jpcc.9b10205",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "GauthierFacile2019",
+   "title": "Facile Electron Transfer to CO2 during Adsorption at the Metal | Solution Interface",
+   "year": 2019
+  },
+  {
+   "doi": "10.26434/chemrxiv.9700214.v1",
+   "journal": null,
+   "pubId": "GauthierImplications2019",
+   "title": "Implications of the Fractional Charge of Hydroxide at the Electrochemical Interface",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acs.jpcc.7b02383",
+   "journal": "JPCC",
+   "pubId": "GauthierSolvation2017",
+   "title": "Solvation Effects for Oxygen Evolution Reaction Catalysis on IrO2(110)",
+   "year": 2017
+  },
+  {
+   "doi": "https://doi.org/10.1021/acsenergylett.1c01485",
+   "journal": "ACS Energy Lett",
+   "pubId": "Gauthierrole2021",
+   "title": "The role of roughening in enhancing selectivity to C2+ products during CO2 electroreduction on copper",
+   "year": 2021
+  },
+  {
+   "doi": "10.1038/s41524-026-02220-9",
+   "journal": "NPJ Computational Materials",
+   "pubId": "GoswamiHigh-throughput2026",
+   "title": "High-throughput design of catalytic materials for NOx reduction from aircrafts emissions",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/jacs.6c01296",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "GoswamiInverse2026",
+   "title": "Inverse Design of Ag\u2013Cu Bimetallic Alloys: Tuning C\n                    <sub>1+</sub>\n                    Selectivity during CO\n                    <sub>2</sub>\n                    Electroreduction",
+   "year": 2026
+  },
+  {
+   "doi": "10.1002/anie.201100353",
+   "journal": "Angewandte Chemie International Edition",
+   "pubId": "GrabowDescriptor-Based2011",
+   "title": "Descriptor-Based Analysis Applied to HCN Synthesis from NH3 and CH4",
+   "year": 2011
+  },
+  {
+   "doi": "10.1002/adsu.202000048",
+   "journal": "Advanced Sustainable Systems",
+   "pubId": "GrewalHighly2019",
+   "title": "Highly Active Bifunctional Oxygen Electrocatalytic Sites Realized in Ceria\u2013Functionalized Graphene",
+   "year": 2020
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "GrugerAb2026",
+   "title": "Ab initio simulation of alloy-based nanoparticles using Kinetic Monte Carlo",
+   "year": 2026
+  },
+  {
+   "doi": "10.1016/j.checat.2023.100636",
+   "journal": "Chem Catalysis",
+   "pubId": "HalldinAssessing2023",
+   "title": "Assessing catalytic rates of bimetallic nanoparticles\u00a0with active-site specificity: A case study using NO decomposition",
+   "year": 2023
+  },
+  {
+   "doi": "10.1038/s41467-026-70982-3",
+   "journal": "Nature Communications",
+   "pubId": "HamkinsCoordination2025",
+   "title": "Modulating coordinate site occupancy in high-entropy spinel electrocatalysts",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acs.jpcc.6c00559",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "HamkinsPtSupport2026",
+   "title": "Electronic Role of a Buried Platinum Layer in TiO\n                    <sub>2</sub>\n                    for Selective Two-Electron Water Oxidation to H\n                    <sub>2</sub>\n                    O\n                    <sub>2</sub>",
+   "year": 2026
+  },
+  {
+   "doi": "10.26434/chemrxiv.7438889.v1",
+   "journal": "ChemRxiv",
+   "pubId": "HansenFirst2018",
+   "title": "First Principles Micro-kinetic Model of Catalytic Non-oxidative Dehydrogenation of Ethane over Close-packed Metallic Facets",
+   "year": 2018
+  },
+  {
+   "doi": "10.1021/jacs.4c13724",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "HassanBidentate2024",
+   "title": "Bidentate Lewis Base Ligand-Mediated Surface Stabilization and Modulation of the Electronic Structure of CsPbBr<sub>3</sub> Perovskite Nanocrystals",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/acs.jpcc.6b03375",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "HoffmannFramework2016",
+   "title": "Framework for Scalable Adsorbate-Adsorbate Interaction Models",
+   "year": 2016
+  },
+  {
+   "doi": "10.1126/science.1106435",
+   "journal": "Science",
+   "pubId": "HonkalaAmmonia2005",
+   "title": "Ammonia synthesis from first-principles calculations",
+   "year": 2005
+  },
+  {
+   "doi": "10.1038/s41467-023-41359-7",
+   "journal": "Nature Communications",
+   "pubId": "HossainInvestigation2022",
+   "title": "Synergistic effects of mixing and strain in high entropy spinel oxides for oxygen evolution reaction",
+   "year": 2023
+  },
+  {
+   "doi": "10.1021/jacs.5c07334",
+   "journal": "Jouranl of the American Chemical Society",
+   "pubId": "HossainTitanium2025",
+   "title": "Titanium Nitrogen-Doped Carbon Flowers Catalyze Electrochemical Nitrate Reduction Reaction to Ammonia",
+   "year": 2025
+  },
+  {
+   "doi": "10.1021/acscatal.0c02252",
+   "journal": "ACS Catalysis",
+   "pubId": "HubertAcidic2020",
+   "title": "Acidic oxygen evolution reaction activity-stability relationships in Ru-based pyrochlores",
+   "year": 2020
+  },
+  {
+   "doi": null,
+   "journal": null,
+   "pubId": "In Preparation",
+   "title": null,
+   "year": 2012
+  },
+  {
+   "doi": "10.1021/acscatal.1c03574",
+   "journal": "ACS Catalysis",
+   "pubId": "Jia-ChengAtomistic2021",
+   "title": "Atomistic Insights into Cl--Triggered Highly Selective Ethylene Electrochemical Oxidation to Epoxide on RuO2 Unexpected Role of the In Situ Generated Intermediate to Achieve Active Site Isolation",
+   "year": 2021
+  },
+  {
+   "doi": "10.1038/s41929-023-00983-8",
+   "journal": "Nature Catalysis",
+   "pubId": "JiangDynamic2023",
+   "title": "Dynamic and reversible transformations of subnanometre-sized palladium on ceria for efficient methane removal",
+   "year": 2023
+  },
+  {
+   "doi": "10.1021/jacs.1c07276",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "JiangModelling2021",
+   "title": "Modeling Potential-Dependent Electrochemical Activation Barriers: Revisiting the Alkaline Hydrogen Evolution Reaction",
+   "year": 2021
+  },
+  {
+   "doi": "10.1021/jp811185g",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "JiangTrends2009",
+   "title": "Trends in CO oxidation rates for metal nanoparticles and close-packed, stepped, and kinked surfaces",
+   "year": 2009
+  },
+  {
+   "doi": "10.1021/acsenergylett.9b01049",
+   "journal": "ACS Energy Lett.",
+   "pubId": "JuUnraveling2019",
+   "title": "Unraveling Mechanistic Reaction Pathways of the Electrochemical CO2 Reduction on Fe\u2013N\u2013C Single-Site Catalysts",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acs.jpcc.6c04369",
+   "journal": "The Journal of Physical\nChemistry C",
+   "pubId": "JungHybrid2026",
+   "title": "Bridging Bulk and\nSurface Thermodynamics: A Hybrid\nPourbaix Framework for Electrocatalyst Stability",
+   "year": 2026
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "JungRuO2-doping2026",
+   "title": "RuO2-doping stabilization OER dataset",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acscatal.5c04591",
+   "journal": "ACS Catalysis",
+   "pubId": "JungSpin2025",
+   "title": "Spin State Modulation in M\u2013N\u2013C Single-Atom Catalysts for Oxygen Electrocatalysis",
+   "year": 2025
+  },
+  {
+   "doi": "10.1002/jcc.26872",
+   "journal": "Journal of Computational Chemistry",
+   "pubId": "KaiData-driven2022",
+   "title": "Data\u2010driven and constrained optimization of semi\u2010local exchange and nonlocal correlation functionals for materials and surface chemistry",
+   "year": 2022
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "KimStabilizing2026",
+   "title": "Stabilizing lattice oxygen in RuO2 with high-valent 5d Re dopants for durable acidic water electrolysis",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/jacs.2c09825",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "KoshyInvestigation2022",
+   "title": "Investigation of the Structure of Atomically Dispersed NiN<sub><i>x</i></sub> Sites in Ni and N-Doped Carbon Electrocatalysts by <sup>61</sup>Ni M\u00f6ssbauer Spectroscopy and Simulations",
+   "year": 2022
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "KothakondaPlatinum-Group-Metal2026",
+   "title": "Platinum-Group-Metal Doping of IrOx OER Datasets",
+   "year": 2026
+  },
+  {
+   "doi": null,
+   "journal": null,
+   "pubId": "Kulkarni et. al. (2015)",
+   "title": null,
+   "year": 2018
+  },
+  {
+   "doi": "10.1021/acs.chemmater.1c00291",
+   "journal": "Chemistry of Materials",
+   "pubId": "LandersUnderstanding2020",
+   "title": "Dynamics and Hysteresis of Hydrogen Intercalation and Deintercalation in Palladium Electrodes: A Multimodal <i>In Situ</i> X-ray Diffraction, Coulometry, and Computational Study",
+   "year": 2021
+  },
+  {
+   "doi": "10.1021/acsaem.0c02788",
+   "journal": "ACS Applied Energy Materials",
+   "pubId": "LeeEpitaxial2020",
+   "title": "Epitaxial Stabilization and Oxygen Evolution Reaction Activity of Metastable Columbite Iridium Oxide",
+   "year": 2021
+  },
+  {
+   "doi": "10.1039/D2TA02749F",
+   "journal": "Journal of Materials Chemistry A",
+   "pubId": "LiScreening2021",
+   "title": "Screening binary alloys for electrochemical CO<sub>2</sub> reduction towards multi-carbon products",
+   "year": 2022
+  },
+  {
+   "doi": "10.1021/acs.chemmater.6c00505",
+   "journal": "Chemistry of Materials",
+   "pubId": "LiccardoTailored2026",
+   "title": "Tailored Rh\u2013Al\n                    <sub>2</sub>\n                    O\n                    <sub>3</sub>\n                    \u2013ZrO\n                    <sub>2</sub>\n                    Interfaces: Insights into Rh Aluminate Formation and Enhanced Stability",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/jacs.4c06423",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "LiccardoUnveiling2024",
+   "title": "Unveiling the Stability of Encapsulated Pt Catalysts Using Nanocrystals and Atomic Layer Deposition",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/jacs.2c01274",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "LiuCatalytic2022",
+   "title": "Catalytic Performance and Near-Surface X-ray Characterization of Titanium Hydride Electrodes for the Electrochemical Nitrate Reduction Reaction",
+   "year": 2022
+  },
+  {
+   "doi": "10.1016/S0021-9517(03)00156-8",
+   "journal": "Journal of Catalysis",
+   "pubId": "LogadottirAmmonia2003",
+   "title": "Ammonia synthesis over a Ru (0001) surface studied by density functional calculations",
+   "year": 2003
+  },
+  {
+   "doi": "10.1021/acs.chemmater.2c00602",
+   "journal": "Chemistry of Materials",
+   "pubId": "LungerCation-dependent2022",
+   "title": "Cation-Dependent Multielectron Kinetics of Metal Oxide Splitting",
+   "year": 2022
+  },
+  {
+   "doi": "10.1038/s41597-019-0080-z",
+   "journal": "Scientific Data",
+   "pubId": "MamunHighT2019",
+   "title": "High-Throughput Calculations of Catalytic Properties of Bimetallic Alloy Surfaces",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acscatal.3c03239",
+   "journal": "ACS Catalysis",
+   "pubId": "MandalClassification2023",
+   "title": "Classification of Adsorbed Hydrocarbons Based on Bonding Configurations of the Adsorbates and Surface Site Stabilities",
+   "year": 2023
+  },
+  {
+   "doi": "10.1021/jacsau.4c00759",
+   "journal": "JACS Au",
+   "pubId": "MandalMetal2024",
+   "title": "Metal-Independent Correlations for Site-Specific Binding Energies of Relevant Catalytic Intermediates",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/acs.jpcc.5c07376",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "MandalTowards2025",
+   "title": "Toward Instant Prediction of Metal Adatom Diffusion Barriers for Understanding of Sintering and Catalyst Durability",
+   "year": 2025
+  },
+  {
+   "doi": "10.1126/science.1253486",
+   "journal": "Science",
+   "pubId": "MedfordAssessing2014",
+   "title": "Assessing the reliability of calculated catalytic ammonia synthesis rates",
+   "year": 2014
+  },
+  {
+   "doi": "10.1016/j.jcat.2012.03.007",
+   "journal": "Journal of catalysis",
+   "pubId": "MedfordElementary2012",
+   "title": "Elementary steps of syngas reactions on Mo 2 C (001): adsorption thermochemistry and bond dissociation",
+   "year": 2012
+  },
+  {
+   "doi": "10.1016/j.jcat.2013.10.015",
+   "journal": "Journal of Catalysis",
+   "pubId": "MedfordThermochemistry2014",
+   "title": "Thermochemistry and micro-kinetic analysis of methanol synthesis on ZnO (0001)",
+   "year": 2014
+  },
+  {
+   "doi": "10.1039/C9EE02697E",
+   "journal": "Energy &amp; Environmental Science",
+   "pubId": "MeffordInterpreting2019",
+   "title": "Interpreting Tafel behavior of consecutive electrochemical reactions through combined thermodynamic and steady state microkinetic approaches",
+   "year": 2020
+  },
+  {
+   "doi": "10.1021/jacs.7b02622",
+   "journal": "JACS",
+   "pubId": "MichalLixCoO22017",
+   "title": "Identifying the Active Surfaces of Electrochemically Tuned LiCoO2 for Oxygen Evolution Reaction",
+   "year": 2017
+  },
+  {
+   "doi": "10.1002/cctc.201200564",
+   "journal": "ChemCatChem",
+   "pubId": "MontoyaInsights2013",
+   "title": "Insights into CC Coupling in CO2 Electroreduction on Copper Electrodes",
+   "year": 2013
+  },
+  {
+   "doi": "10.1002/cssc.201500322",
+   "journal": "ChemSusChem",
+   "pubId": "MontoyaThe2015",
+   "title": "The Challenge of Electrochemical Ammonia Synthesis: A New Perspective on the Role of Nitrogen Scaling Relations",
+   "year": 2015
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "NhanALD-derived2026",
+   "title": "ALD-derived MnOx overlayers stabilize PtCu alloy under oxidative conditions",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acscatal.5c08342",
+   "journal": "ACS Catalysis",
+   "pubId": "NhanSinter-resistant2025",
+   "title": "Effect of Oxide Chemistry on Pt Redistribution and Site Exposure in ALD-Coated Catalysts",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acsami.0c09323",
+   "journal": "To be submitted",
+   "pubId": "Park2D2019",
+   "title": "2D Conductive Ni-HAB for the Electrocatalytic Oxygen Reduction Reaction",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acs.jpcc.3c02953",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "PasumarthiDoubleLayer2023",
+   "title": "A Comparative Study of Electrical Double Layer Effects for CO Reduction Reaction Kinetics",
+   "year": 2023
+  },
+  {
+   "doi": "10.1021/acs.jpcc.4c07279",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "PasumarthiFacetDependence2023",
+   "title": "Facet-Dependent Catalytic Selectivity for Electrochemical Reduction of CO on Copper",
+   "year": 2025
+  },
+  {
+   "doi": "10.1021/acs.jpclett.1c00800",
+   "journal": "The Journal of Physical Chemistry Letters",
+   "pubId": "PatelGeneralizable2021",
+   "title": "Generalizable Trends in Electrochemical Protonation Barriers",
+   "year": 2021
+  },
+  {
+   "doi": "10.1021/acs.jpcc.8b09430",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "PatelTheoretical2018",
+   "title": "Theoretical Approaches to Describing the Oxygen Reduction Reaction Activity of Single Atom Catalysts",
+   "year": 2018
+  },
+  {
+   "doi": "10.1039/D0EE02826F",
+   "journal": "Energy Environ. Sci",
+   "pubId": "PengRole2020",
+   "title": "The Role of Atomic Carbon in Directing Electrochemical CO(2) Reduction to Multicarbon Products",
+   "year": 2020
+  },
+  {
+   "doi": "10.1038/s41467-022-29140-8",
+   "journal": "Nature Communications",
+   "pubId": "PengTrends2022",
+   "title": "Trends in oxygenate/hydrocarbon selectivity for electrochemical CO(2) reduction to C2 products",
+   "year": 2022
+  },
+  {
+   "doi": "10.1039/D2TA08854A",
+   "journal": "Journal of Materials Chemistry A",
+   "pubId": "RaoResolving2022",
+   "title": "Resolving atomistic structure and oxygen evolution activity in nickel antimonates",
+   "year": 2023
+  },
+  {
+   "doi": null,
+   "journal": null,
+   "pubId": "RolingBimetallic2017",
+   "title": "Bimetallic Nanoparticle Energies from Coordination Numbers",
+   "year": 2017
+  },
+  {
+   "doi": "10.1021/acs.jpcc.7b08438",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "RolingConfigurational2017",
+   "title": "Configurational Energies of Nanoparticles Based on Metal-Metal Coordination",
+   "year": 2017
+  },
+  {
+   "doi": "10.1038/s41524-022-00846-z",
+   "journal": "npj Comput Mater",
+   "pubId": "SainiElectronic2022",
+   "title": "Electronic structure factors and the importance of adsorbate effects in chemisorption on surface alloys",
+   "year": 2022
+  },
+  {
+   "doi": "10.1021/acscatal.3c04337",
+   "journal": "ACS Catalysis",
+   "pubId": "Sainifirst2023",
+   "title": "A First-Principles Approach to Modeling Surface Site Stabilities on Multimetallic Catalysts",
+   "year": 2024
+  },
+  {
+   "doi": null,
+   "journal": "(under review)",
+   "pubId": "SanchezCatalyst2020",
+   "title": "A Catalyst Motif Created by Transition Metal Cations Confined within Layered Structures as Active Sites for the Oxygen Evolution Reaction in Alkaline Media",
+   "year": 2020
+  },
+  {
+   "doi": "10.1021/acscatal.8b03327",
+   "journal": "ACS Catalysis",
+   "pubId": "SandbergStrongly2018",
+   "title": "Strongly Modified Scaling of CO Hydrogenation in Metal Supported TiO Nanostripes",
+   "year": 2018
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "SarkerMechanistic2024",
+   "title": "Mechanistic insights into Cu corrosion`",
+   "year": 2024
+  },
+  {
+   "doi": "10.1002/cphc.202400060",
+   "journal": "ChemPhysChem",
+   "pubId": "SarkerPrediction2023",
+   "title": "Prediction of Feasibility of Polaronic OER on (110) Surface of Rutile TiO<sub>2</sub>",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/acscatal.9b00268",
+   "journal": "ACS Catal.",
+   "pubId": "Schlexer2019pH",
+   "title": "pH effects on hydrogen evolution and oxidation over Pt(111): Insights from first principles",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acscatal.8b00201",
+   "journal": "ACS Catalysis",
+   "pubId": "SchumannSelectivity2018",
+   "title": "Selectivity of Synthesis Gas Conversion to C2+ Oxygenates on fcc (111) Transition-Metal Surfaces",
+   "year": 2018
+  },
+  {
+   "doi": "10.1126/science.aaf5050",
+   "journal": "Science",
+   "pubId": "SeitzA2016",
+   "title": "A highly active and stable IrOx/SrIrO3catalyst for the oxygen evolution reaction",
+   "year": 2016
+  },
+  {
+   "doi": "10.1103/PhysRevB.100.035439",
+   "journal": "PRB",
+   "pubId": "SharadaAdsorption2019",
+   "title": "Adsorption on transition metal surfaces: Transferability and accuracy of DFT using the ADS41 dataset",
+   "year": 2019
+  },
+  {
+   "doi": "10.1021/acsenergylett.2c00578",
+   "journal": "ACS Energy Letters",
+   "pubId": "ShiLong-term2021",
+   "title": "Efficient and Stable Acidic Water Oxidation Enabled by Low-Concentration, High-Valence Iridium Sites",
+   "year": 2022
+  },
+  {
+   "doi": "10.1038/s41560-019-0457-4",
+   "journal": "Nature Energy",
+   "pubId": "SkafteSelective2019",
+   "title": "Selective high-temperature CO2 electrolysis enabled by oxidized carbon intermediates",
+   "year": 2019
+  },
+  {
+   "doi": null,
+   "journal": "Submitted",
+   "pubId": "SmithAtmosphere2025",
+   "title": "Atmosphere Facilitated Moderate Temperature Particle Migration in Platinum-based Emission Control Catalysts",
+   "year": 2025
+  },
+  {
+   "doi": "10.1021/acscatal.8b04848",
+   "journal": "ACS",
+   "pubId": "SniderRevealing2018",
+   "title": "Revealing the synergy between oxide and alloy phases on the performance of bimetallic In-Pd catalysts for CO2 hydrogenation to methanol",
+   "year": 2019
+  },
+  {
+   "doi": "10.1126/science.aeb3087",
+   "journal": "Science",
+   "pubId": "SongStrongly2026",
+   "title": "Dependence of catalytic properties of strongly supported platinum clusters with atom counts",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acscatal.1c03699",
+   "journal": "ACS Catalysis",
+   "pubId": "StreibelMicrokinetic2021",
+   "title": "Microkinetic Modeling of Propene Combustion on a Stepped, Metallic Palladium Surface and the Importance of Oxygen Coverage",
+   "year": 2022
+  },
+  {
+   "doi": "10.1021/acsami.9b13697",
+   "journal": "ACS Appl. Mater. Interfaces",
+   "pubId": "StricklerSystematic2019",
+   "title": "Systematic Investigation of Iridium-Based Bimetallic Thin Film Catalysts for the Oxygen Evolution Reaction in Acidic Media",
+   "year": 2019
+  },
+  {
+   "doi": null,
+   "journal": null,
+   "pubId": "Studt et al submitted",
+   "title": null,
+   "year": 2012
+  },
+  {
+   "doi": "10.1016/j.jcat.2012.06.004",
+   "journal": "Journal of catalysis",
+   "pubId": "StudtCO2012",
+   "title": "CO hydrogenation to methanol on Cu--Ni catalysts: theory and experiment",
+   "year": 2012
+  },
+  {
+   "doi": "10.1021/acselectrochem.4c00132",
+   "journal": "ACS Electrochemistry",
+   "pubId": "TangActive2025",
+   "title": "Active Sites on Titanium and Hydrogen-Covered Transition Metal Surfaces for Nitrate Reduction",
+   "year": 2025
+  },
+  {
+   "doi": null,
+   "journal": "JPCC",
+   "pubId": "TangComplementary2024",
+   "title": "Complementary Alkaline Pathways of CO2 Reduction on Cu(100) to C1 and C2 Products",
+   "year": 2024
+  },
+  {
+   "doi": "https://doi.org/10.1021/acs.jpcc.1c07553",
+   "journal": "J. Phys. Chem. C",
+   "pubId": "TangExploring2021",
+   "title": "Exploring Trends on Coupling Mechanisms Towards C3 Product Formation in CO2R",
+   "year": 2021
+  },
+  {
+   "doi": "10.1016/j.apcatb.2020.119384",
+   "journal": "Applied Catalysis B: Environmental",
+   "pubId": "TangFrom2020",
+   "title": "From Electricity to Fuels: Descriptors for C1 Selectivity in Electrochemical CO2 Reduction",
+   "year": 2020
+  },
+  {
+   "doi": "10.1021/acs.jpcc.0c08310",
+   "journal": "The Journal of Physical Chemistry C",
+   "pubId": "TangModeling2020",
+   "title": "Modeling Hydrogen Evolution Reaction Kinetics through Explicit Water\u2013Metal Interfaces",
+   "year": 2020
+  },
+  {
+   "doi": "10.1039/C4CP01385A",
+   "journal": "Physical Chemistry Chemical Physics",
+   "pubId": "TangNickel--silver2014",
+   "title": "Nickel--silver alloy electrocatalysts for hydrogen evolution and oxidation in an alkaline electrolyte",
+   "year": 2014
+  },
+  {
+   "doi": "10.1021/acscatal.4c06394",
+   "journal": "ACS Catalysis",
+   "pubId": "TangNitrate2024",
+   "title": "Nitrate Reduction Modeling under Acidic Conditions with Late Transition Metals",
+   "year": 2025
+  },
+  {
+   "doi": null,
+   "journal": "JPCC",
+   "pubId": "TangRevamped2024",
+   "title": "Revamped Electrode Model for Driving Electrochemical Reactions under Alkaline Conditions",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/acsami.2c00398",
+   "journal": "ACS Applied Materials &amp; Interfaces",
+   "pubId": "TettehCompressively2022",
+   "title": "Strained Pt(221) Facet in a PtCo@Pt-Rich Catalyst Boosts Oxygen Reduction and Hydrogen Evolution Activity",
+   "year": 2022
+  },
+  {
+   "doi": "10.1039/C4CP01237B",
+   "journal": "Physical Chemistry Chemical Physics",
+   "pubId": "TsaiActive2014",
+   "title": "Active edge sites in MoSe 2 and WSe 2 catalysts for the hydrogen evolution reaction: a density functional study",
+   "year": 2014
+  },
+  {
+   "doi": "10.1021/nl404444k",
+   "journal": "Nano letters",
+   "pubId": "TsaiTuning2014",
+   "title": "Tuning the MoS2 edge-site activity for hydrogen evolution via support interactions",
+   "year": 2014
+  },
+  {
+   "doi": null,
+   "journal": "Catalysis Science \\& Technology",
+   "pubId": "Unpublished",
+   "title": "Rational design of MoS2 catalysts: tuning the structure and activity via transition metal doping",
+   "year": 2015
+  },
+  {
+   "doi": "10.1073/pnas.2106527118",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "pubId": "WangAchieving2021",
+   "title": "Achieving industrial ammonia synthesis rates at near-ambient conditions through modified scaling relations on a confined dual site",
+   "year": 2021
+  },
+  {
+   "doi": "10.1021/acscatal.0c05711",
+   "journal": "ACS Catalysis",
+   "pubId": "WangTheory-aided2020",
+   "title": "Theory-Aided Discovery of Metallic Catalysts for Selective Propane Dehydrogenation to Propylene",
+   "year": 2021
+  },
+  {
+   "doi": "10.1007/s10562-010-0477-y",
+   "journal": "Catalysis letters",
+   "pubId": "WangUniversal2011",
+   "title": "Universal br{\\o}nsted-evans-polanyi relations for c--c, c--o, c--n, n--o, n--n, and o--o dissociation reactions",
+   "year": 2011
+  },
+  {
+   "doi": "10.1021/acscatal.2c05656",
+   "journal": "ACS Catalysis",
+   "pubId": "WeiInsights2022",
+   "title": "Insights into Active Sites and Mechanisms of Benzyl Alcohol Oxidation on Nickel\u2013Iron Oxyhydroxide Electrodes",
+   "year": 2023
+  },
+  {
+   "doi": "10.1021/jacs.4c02229",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "WeiTuning2024",
+   "title": "Tuning Two-Dimensional Phthalocyanine Dual Site Metal\u2013Organic Framework Catalysts for the Oxygen Reduction Reaction",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/jacs.4c09424",
+   "journal": "Journal of the American Chemical Society",
+   "pubId": "WerghiDynamic2024",
+   "title": "Dynamic Behavior of Pt Multimetallic Alloys for Active and Stable Propane Dehydrogenation Catalysts",
+   "year": 2024
+  },
+  {
+   "doi": "10.1021/jacs.5b12087",
+   "journal": "J. Am. Chem. Soc.",
+   "pubId": "YangIntrinsic2016",
+   "title": "Intrinsic Selectivity and Structure Sensitivity of Rhodium Catalysts for C2+ Oxygenate Production",
+   "year": 2016
+  },
+  {
+   "doi": "10.1021/acscatal.3c01249",
+   "journal": "ACS Catalysis",
+   "pubId": "YohannesCombined2023",
+   "title": "Combined High throughput DFT and ML Screening of Transition Metal Nitrides for Electrochemical CO2 Reduction",
+   "year": 2023
+  },
+  {
+   "doi": "10.1021/cs400664z",
+   "journal": "ACS Catalysis",
+   "pubId": "YooTheoretical2014",
+   "title": "Theoretical analysis of transition-metal catalysts for formic acid decomposition",
+   "year": 2014
+  },
+  {
+   "doi": "10.1021/acscatal.5c08265",
+   "journal": "ACS Catalysis",
+   "pubId": "ZhangDopant-dependent2025",
+   "title": "Dopant-Dependent Boron Arrangement and Chemistry of Metal Boride Surface",
+   "year": 2026
+  },
+  {
+   "doi": "10.1021/acscatal.5c04054",
+   "journal": "ACS Catalysis",
+   "pubId": "ZhangOff-equilibrium2025",
+   "title": "Off-Equilibrium Reactivity of Boron-Enriched Metal Diboride Surfaces in Electroreduction Conditions",
+   "year": 2025
+  },
+  {
+   "doi": "10.1021/acs.jpclett.5c03160",
+   "journal": "The Journal of Physical Chemistry Letters",
+   "pubId": "ZhangUnlocking2025",
+   "title": "Unlocking Switchable Reactivity of MBene via Asymmetric Surface Adsorption",
+   "year": 2025
+  },
+  {
+   "doi": "10.1021/acsaem.9b01527",
+   "journal": "ACS Appl. Ener. Mater.",
+   "pubId": "ZhaoImproved2019",
+   "title": "Improved Oxygen Reduction Reaction Activity of Nanostructured CoS2 through Electrochemical Tuning",
+   "year": 2019
+  },
+  {
+   "doi": "10.1002/cctc.201900846",
+   "journal": "CHEMCATCHEM",
+   "pubId": "ZhaoTrends2019",
+   "title": "Trends in Oxygen Electrocatalysis of 3d Layered (Oxy)(Hydro)Oxides",
+   "year": 2019
+  },
+  {
+   "doi": "10.1073/pnas.2101817118",
+   "journal": "Proceedings of the National Academy of Sciences",
+   "pubId": "ZhengOrigin2020",
+   "title": "Origin of enhanced water oxidation activity in an iridium single atom anchored on NiFe oxyhydroxide catalyst",
+   "year": 2021
+  },
+  {
+   "doi": "10.1021/acscatal.6b03403",
+   "journal": null,
+   "pubId": "mgfieldslanders2018",
+   "title": "Scaling Relations for Adsorption Energies on Doped Molybdenum Phosphide Surfaces",
+   "year": 2017
+  }
+ ],
+ "source": "https://api-catalysis-hub.slac.stanford.edu/graphql"
+}

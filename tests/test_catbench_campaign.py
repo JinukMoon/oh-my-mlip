@@ -18,6 +18,8 @@ for name, body in {"Good-1": "echo ok", "Bad-1": "echo 'boom' >&2; exit 1",
                    "Oom-1": "if [ -f calc1 ]; then echo fine; else echo 'torch.OutOfMemoryError: CUDA out of memory'; exit 1; fi"}.items():
     (jobs / f"run_catbench_{name}.sh").write_text(body + "\n")
     (jobs / f"catbench_{name}.meta.json").write_text(json.dumps({"mlip_name": name, "d3": False}))
+if "--versions" in args:
+    (jobs / "skipped_versions.json").write_text(json.dumps({"Off-1": "catbench false"}))
 '''
 JOBGEN = r'''
 import sys, pathlib
@@ -134,3 +136,64 @@ def test_second_campaign_on_the_same_out_is_refused(tmp_path, capsys):
         assert "another campaign" in json.loads(capsys.readouterr().out)["error"]
     finally:
         held.close()
+
+
+RANK = """import sys, json, pathlib
+a = sys.argv
+out = pathlib.Path(a[a.index('--out') + 1])
+(out / 'rank.md').write_text('models ' + a[a.index('--models') + 1] + ' table ' + pathlib.Path(a[a.index('--mae-table') + 1]).name)
+(out / 'rank.json').write_text(json.dumps({'datasets': [{'line': 'MyData: use Good-1 (stub)'}]}))
+sys.stderr.write('a warning that lands first in the shared log\\n'); sys.stderr.flush()
+print('MyData: use Good-1 (stub)')
+"""
+
+
+def test_rank_runs_after_the_report_and_prints_the_recommendation(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    (hub / "scripts" / "catbench_rank.py").write_text(RANK)
+    monkeypatch.setattr(cc, "HOME", hub)
+    data = tmp_path / "MyData_adsorption.json"
+    data.write_text("{}")
+    out = tmp_path / "camp"
+    orig = cc.Campaign.__init__
+    monkeypatch.setattr(cc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    monkeypatch.setattr(cc, "catbench_pin", lambda home=hub: "1.1.7")
+    assert cc.main(["--dataset", str(data), "--models", "all", "--rank", "--out", str(out)]) == 0
+    final = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert final["recommendation"] == "MyData: use Good-1 (stub)"
+    assert (out / "report" / "rank.md").read_text() == "models Good-1,Oom-1 table mae_table.csv"
+
+
+def test_version_roster_from_json_and_dropped_variants_are_reported(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    (hub / "models.json").write_text(json.dumps({"_meta": {}, "Fam": {"versions": {
+        "Good-1": {}, "Bad-1": {}, "Oom-1": {}, "Off-1": {"catbench": False}}}}))
+    monkeypatch.setattr(cc, "HOME", hub)
+    data = tmp_path / "MyData_adsorption.json"
+    data.write_text("{}")
+    roster = tmp_path / "roster.json"
+    roster.write_text(json.dumps({"description": "x", "variants": {"Good-1": {}, "Bad-1": {}, "Oom-1": {}, "Off-1": {}}}))
+    out = tmp_path / "camp"
+    orig = cc.Campaign.__init__
+    monkeypatch.setattr(cc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    monkeypatch.setattr(cc, "catbench_pin", lambda home=hub: "1.1.7")
+    assert cc.main(["--dataset", str(data), "--models-file", str(roster), "--out", str(out)]) == 0
+    argv = json.loads((out / "argv.json").read_text())
+    assert argv[argv.index("--versions") + 1] == "Good-1,Bad-1,Oom-1,Off-1" and "--only" not in argv
+    status = json.loads((out / ".campaign" / "status.json").read_text())
+    assert status["models"]["Off-1"]["status"] == "skipped_catbench_false"
+
+
+def test_families_and_versions_mixed_are_refused(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    monkeypatch.setattr(cc, "HOME", hub)
+    data = tmp_path / "MyData_adsorption.json"
+    data.write_text("{}")
+    out = tmp_path / "camp"
+    orig = cc.Campaign.__init__
+    monkeypatch.setattr(cc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    monkeypatch.setattr(cc, "catbench_pin", lambda home=hub: "1.1.7")
+    cc.main(["--dataset", str(data), "--models", "Oom,Oom-1", "--out", str(out)])
+    status = json.loads((out / ".campaign" / "status.json").read_text())
+    assert "not both" in status["models"]["(jobgen)"]["note"]
+    assert not (out / "argv.json").exists()

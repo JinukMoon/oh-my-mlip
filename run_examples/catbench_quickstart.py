@@ -335,8 +335,14 @@ def _parse_version_pins(pins: list) -> dict:
     return out
 
 
+def _write_skipped(skipped: dict) -> None:
+    """jobs/skipped_versions.json: every --versions entry that got no job, and why."""
+    (Path.cwd() / "jobs").mkdir(exist_ok=True)
+    (Path.cwd() / "jobs" / "skipped_versions.json").write_text(json.dumps(skipped, indent=1, sort_keys=True) + "\n")
+
+
 def _resolve_versions_for(model: str, version_pins: dict, *, arch: str | None = None,
-                          all_versions: bool = False) -> list:
+                          all_versions: bool = False, version_set: set | None = None) -> list:
     """Yield resolve() specs for a framework.
 
     - An explicit `--version MODEL=VER` pin wins (even for a "catbench": false
@@ -347,7 +353,18 @@ def _resolve_versions_for(model: str, version_pins: dict, *, arch: str | None = 
       raises; we warn LOUDLY on stderr and fan out across every declared version
       instead of silently skipping (so --only never dispatches zero subprocesses).
     `arch` selects the arch-pinned inference lines (NequIP/Allegro).
+    `version_set` (--versions): exactly these versions of the framework; the
+    "catbench": false ones were already dropped and reported by the caller.
     """
+    if version_set is not None:
+        specs = []
+        for ver in list_versions(model):
+            if ver in version_set:
+                try:
+                    specs.append(resolve(model, ver, arch=arch))
+                except RegistryError as vexc:
+                    print(f"  [warn] {model}/{ver} did not resolve: {vexc}", file=sys.stderr)
+        return specs
     pinned = version_pins.get(model)
     if pinned is not None:
         if catbench_excluded(pinned):
@@ -389,6 +406,9 @@ def main(argv: list[str] | None = None, *, submit_hook=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("tag", nargs="?", default=None, help="benchmark tag (raw_data/<tag>_adsorption.json)")
     ap.add_argument("--only", default=None, help="comma-separated framework filter (e.g. MACE,SevenNet)")
+    ap.add_argument("--versions", default=None,
+                    help='exact model versions (e.g. MACE-MH-1-OC20,SevenNet-Omni); "catbench": false ones are '
+                         "skipped and listed in jobs/skipped_versions.json")
     ap.add_argument("--calc-num", type=int, default=3,
                     help="calculator instances per model, all live at once, so GPU memory scales with it "
                          "(default 3, as the catbench skeleton uses; drop to 1 if a model OOMs)")
@@ -427,6 +447,21 @@ def main(argv: list[str] | None = None, *, submit_hook=None) -> int:
 
     only = [m.strip() for m in args.only.split(",")] if args.only else None
     version_pins = _parse_version_pins(args.version)
+    version_set = None
+    if args.versions:
+        wanted = [v.strip() for v in args.versions.split(",") if v.strip()]
+        owner = {v: m for m in list_models() for v in list_versions(m)}
+        unknown = [v for v in wanted if v not in owner]
+        if unknown:
+            print(f"[stop] --versions names no registry version: {unknown}", file=sys.stderr)
+            return 2
+        dropped = [v for v in wanted if catbench_excluded(v)]
+        for v in dropped:
+            print(f"  [skip] {owner[v]}/{v}: \"catbench\": false in models.json", file=sys.stderr)
+        version_set = {v for v in wanted if v not in dropped}
+        skipped_versions = {v: "\"catbench\": false in models.json" for v in dropped}
+        _write_skipped(skipped_versions)
+        only = sorted({owner[v] for v in version_set}, key=[m for m in list_models()].index)
     models = [m for m in list_models() if (only is None or m in only)]
     if not models:
         print("[stop] no models selected.")
@@ -471,7 +506,8 @@ def main(argv: list[str] | None = None, *, submit_hook=None) -> int:
     skipped = 0
     failed = 0
     for model in models:
-        for spec in _resolve_versions_for(model, version_pins, arch=args.arch, all_versions=args.all_versions):
+        for spec in _resolve_versions_for(model, version_pins, arch=args.arch, all_versions=args.all_versions,
+                                          version_set=version_set):
             # Check the env interpreter exists BEFORE dispatching: a fresh clone
             # has no envs built, and launching a missing interpreter would raise a
             # raw FileNotFoundError that crashes the whole roster on the first
@@ -484,6 +520,9 @@ def main(argv: list[str] | None = None, *, submit_hook=None) -> int:
                     file=sys.stderr,
                 )
                 skipped += 1
+                if version_set is not None:
+                    skipped_versions[spec.get("version") or model] = f"env {env!r} not installed (install.sh {model})"
+                    _write_skipped(skipped_versions)
                 continue
             model_rc = _run_one_model(
                 model, spec, tag, args.calc_num, args.d3,
