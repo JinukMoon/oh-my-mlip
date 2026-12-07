@@ -9,7 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **Every major MLIP in one place, run by your LLM.** oh-my-mlip gathers 23
-machine-learning interatomic-potential frameworks (38 model variants) behind
+machine-learning interatomic-potential frameworks (39 model variants) behind
 one registry: each installs into its own conda env from a pinned recipe, and
 every one is installed, used, benchmarked, fine-tuned and distilled the same
 way. Ask Claude Code or Codex, and it does the whole job for you. It drives the
@@ -64,7 +64,7 @@ Gated models (UMA, eSEN) need a Hugging Face login first — see [Gated models](
 <!-- STATUS_TABLE_START -->
 | Framework | Models | sm120 |
 |---|---|---|
-| SevenNet | SevenNet-MF-OMPA, SevenNet-Omni | validated |
+| SevenNet | SevenNet-MF-OMPA, SevenNet-Omni, SevenNet-Omni-OC20 | partly validated |
 | MACE | MACE-MPA-0, MACE-MH-1-OMAT, MACE-MH-1-OC20 | validated |
 | NequIP | NequIP-OAM-XL, NequIP-OAM-L | validated |
 | Allegro | Allegro-OAM-L | validated |
