@@ -278,3 +278,38 @@ def test_ft_args_must_name_a_model(tmp_path):
     data.write_text(_frames(10))
     assert fc.main(["--dataset", str(data), "--models", "A", "--out", str(tmp_path / "o"),
                     "--ft-args", "--lr 1"]) == 2
+
+
+FT_RUN_RATE = r'''
+import sys, pathlib
+BUILDERS = {"DeePMD": None}
+a = sys.argv[1:]
+out = pathlib.Path(a[a.index("--out") + 1])
+out.mkdir(parents=True, exist_ok=True)
+(out / "argv.txt").write_text(" ".join(a))
+print("DEEPMD INFO    average training time: 0.0100 s/batch")
+(out / "model.pt").write_text("ckpt")
+'''
+
+
+def test_deepmd_under_a_cap_gets_a_step_count_sized_from_a_probe(tmp_path, monkeypatch):
+    hub = _hub(tmp_path)
+    (hub / "scripts" / "ft_run.py").write_text(FT_RUN_RATE)
+    ok = {"finetune": {"runnable_as_installed": True}}
+    (hub / "models.json").write_text(json.dumps({"_schema": {}, "DeePMD": {"versions": {"DeePMD": ok}}}))
+    monkeypatch.setattr(fc, "HOME", hub)
+    orig = fc.Campaign.__init__
+    monkeypatch.setattr(fc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    out = tmp_path / "camp"
+    assert fc.main(["--dataset", str(data), "--models", "DeePMD", "--out", str(out),
+                    "--gpu-hours-cap", str(60 / 3600)]) == 0
+    probe = (out / "models" / "DeePMD.steps_probe" / "argv.txt").read_text()
+    assert probe.endswith(f"--max-steps {fc.PROBE_STEPS}")
+    real = (out / "models" / "DeePMD" / "argv.txt").read_text().split()
+    steps = int(real[real.index("--max-steps") + 1])
+    assert 3000 < steps < int(0.85 * 60 / 0.01) + 1          # ~85% of what is left of 60 s at 0.01 s/step
+    st = json.loads((out / ".campaign" / "status.json").read_text())
+    assert "sized to the cap" in st["models"]["DeePMD"]["train"]["length"]
+    assert not st["models"]["DeePMD"]["train"]["stopped_at_cap"]

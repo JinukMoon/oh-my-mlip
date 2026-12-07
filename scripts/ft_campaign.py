@@ -32,6 +32,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import signal
 import shlex
 import subprocess
@@ -180,10 +181,17 @@ def last_json(log: Path) -> dict | None:
 
 
 # Families whose recipe sets no training length at all (deepmd-kit requires numb_steps
-# and has no default). Under --gpu-hours-cap they get a step count no run reaches,
-# so the cap is what stops them; recorded per row as train.length.
+# and has no default). Under --gpu-hours-cap a short probe run measures seconds per
+# step (deepmd's own "average training time: X s/batch" line) and the real run gets
+# the step count that fits the rest of the cap, so its exponential lr decay runs to
+# the end inside the cap (deepmd shrinks decay_steps itself when it exceeds numb_steps,
+# dpmodel/utils/learning_rate.py). Without a measured rate the step count falls back to
+# one no run reaches and the cap stops it. Recorded per row as train.length.
 CAP_LENGTH = {"DeePMD": ["--max-steps", "1000000"], "DPA4": ["--max-steps", "1000000"],
               "DPA41": ["--max-steps", "1000000"]}
+PROBE_STEPS = 30
+CAP_FILL = 0.85    # share of the remaining cap the sized run plans to use (eval, saving)
+_RATE_RE = re.compile(r"average training time:\s*([0-9.eE+-]+)\s*s/batch")
 
 
 class Campaign:
@@ -224,15 +232,25 @@ class Campaign:
                # split (NequIP, Allegro) ft_run records that scope instead of exiting 5
                "--allow-partial-seed"]
         length_note = None
+        timeout = cap_h * 3600 if cap_h else None
         if epochs:
             cmd += ["--epochs", str(epochs)]
         elif cap_h and family in CAP_LENGTH and not {"--epochs", "--max-steps"} & set(extra):
-            cmd += CAP_LENGTH[family]
-            length_note = f"{' '.join(CAP_LENGTH[family])} (the recipe sets no training length; the cap stops it)"
+            sized = self.steps_in_cap(model, cmd, extra, out, cap_h * 3600)
+            if sized:
+                cmd += ["--max-steps", str(sized["steps"])]
+                timeout = sized["remaining_s"]
+                length_note = (f"--max-steps {sized['steps']} (sized to the cap: {sized['s_per_step']:.4g} s/step "
+                               f"measured in a {PROBE_STEPS}-step probe of {sized['probe_s']:.0f} s, "
+                               f"{CAP_FILL:.0%} of the remaining {sized['remaining_s']:.0f} s)")
+            else:
+                cmd += CAP_LENGTH[family]
+                length_note = (f"{' '.join(CAP_LENGTH[family])} (no step rate measured; "
+                               "the recipe sets no training length; the cap stops it)")
         cmd += extra
         log = self.dir / f"train_{model}.log"
         t0 = time.time()
-        rc, capped = run_logged(cmd, log, self.out, timeout=cap_h * 3600 if cap_h else None)
+        rc, capped = run_logged(cmd, log, self.out, timeout=timeout)
         seconds = round(time.time() - t0, 1)
         globs = family_checkpoint_globs(self.home)["globs"]
         ckpt = find_checkpoint(out, family, version, not_before=t0, globs=globs)
@@ -248,6 +266,30 @@ class Campaign:
             row.update(ckpt=str(ckpt) if ckpt else None,
                        exported_after_stop={"script": str(export), "returncode": erc, "log": str(elog)})
         return row
+
+    def steps_in_cap(self, model: str, base_cmd: list[str], extra: list[str], out: Path,
+                     cap_s: float) -> dict | None:
+        """A PROBE_STEPS-step run in its own folder (charged to the cap); its measured
+        s/step sizes the real run to CAP_FILL of what is left. None when no rate shows."""
+        probe_out = out.parent / f"{out.name}.steps_probe"
+        cmd = list(base_cmd)
+        cmd[cmd.index("--out") + 1] = str(probe_out)
+        cmd += ["--max-steps", str(PROBE_STEPS)] + extra
+        log = self.dir / f"steps_probe_{model}.log"
+        t0 = time.time()
+        rc, _ = run_logged(cmd, log, self.out, timeout=cap_s / 2)
+        probe_s = time.time() - t0
+        rates = _RATE_RE.findall(log.read_text(encoding="utf-8", errors="replace")) if log.is_file() else []
+        if rc != 0 or not rates or float(rates[-1]) <= 0:
+            return None
+        rate = float(rates[-1])
+        remaining = cap_s - probe_s
+        startup = max(0.0, probe_s - PROBE_STEPS * rate)
+        steps = int(CAP_FILL * (remaining - startup) / rate)
+        if steps < PROBE_STEPS:
+            return None
+        return {"steps": steps, "s_per_step": rate, "probe_s": probe_s, "remaining_s": remaining,
+                "probe_log": str(log)}
 
     def write_tables(self) -> None:
         head = ["model", "status", "E MAE zero-shot (meV/atom)", "F MAE zero-shot (meV/A)",
