@@ -228,3 +228,53 @@ def test_eval_children_get_the_env_bin_first_on_path(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     child = ft_verify._child_env({"python": str(env_bin / "python"), "env_run": {}}, "cuda")
     assert child["PATH"].split(os.pathsep)[0] == str(env_bin)
+
+
+FT_RUN_LATE = r'''
+import sys, pathlib, time
+BUILDERS = {"Late": None, "DeePMD": None}
+a = sys.argv[1:]
+model, out = a[0], pathlib.Path(a[a.index("--out") + 1])
+out.mkdir(parents=True, exist_ok=True)
+(out / "argv.txt").write_text(" ".join(a))
+if model == "Late":
+    # like gracemaker / mtt train: only a periodic checkpoint until the end, plus the
+    # export script ft_run writes next to the training script
+    (out / "periodic.ckpt-state").write_text("x")
+    (out / "export_after_stop_Late.sh").write_text("echo exported > final.pt\n")
+    time.sleep(30)
+(out / "model.pt").write_text("ckpt")
+'''
+
+
+def test_a_cap_stop_exports_the_newest_checkpoint_and_deepmd_gets_a_length(tmp_path, monkeypatch, capsys):
+    hub = _hub(tmp_path)
+    (hub / "scripts" / "ft_run.py").write_text(FT_RUN_LATE)
+    ok = {"finetune": {"runnable_as_installed": True}}
+    (hub / "models.json").write_text(json.dumps({"_schema": {}, "Late": {"versions": {"Late": ok}},
+                                                 "DeePMD": {"versions": {"DeePMD": ok}}}))
+    monkeypatch.setattr(fc, "HOME", hub)
+    orig = fc.Campaign.__init__
+    monkeypatch.setattr(fc.Campaign, "__init__", lambda self, o, **k: orig(self, o, home=hub, **k))
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    out = tmp_path / "camp"
+    rc = fc.main(["--dataset", str(data), "--models", "Late,DeePMD", "--out", str(out),
+                  "--gpu-hours-cap", str(2 / 3600), "--ft-args", "DeePMD=--lr 0.002"])
+    assert rc == 0
+    st = json.loads((out / ".campaign" / "status.json").read_text())
+    late = st["models"]["Late"]
+    assert late["status"] == "ok" and late["note"] == "stopped at the budget cap"
+    assert late["train"]["stopped_at_cap"] and late["train"]["ckpt"].endswith("final.pt")
+    assert late["train"]["exported_after_stop"]["returncode"] == 0
+    dp = (out / "models" / "DeePMD" / "argv.txt").read_text()
+    assert "--max-steps 1000000" in dp and dp.endswith("--lr 0.002")
+    assert st["models"]["DeePMD"]["train"]["length"].startswith("--max-steps 1000000")
+    assert st["ft_args"] == {"DeePMD": ["--lr", "0.002"]}
+
+
+def test_ft_args_must_name_a_model(tmp_path):
+    data = tmp_path / "d.extxyz"
+    data.write_text(_frames(10))
+    assert fc.main(["--dataset", str(data), "--models", "A", "--out", str(tmp_path / "o"),
+                    "--ft-args", "--lr 1"]) == 2
