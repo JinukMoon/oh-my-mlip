@@ -40,6 +40,11 @@ def _hub(tmp_path):
     (hub / "scripts").mkdir(parents=True)
     (hub / "scripts" / "ft_run.py").write_text(FT_RUN)
     (hub / "scripts" / "ft_verify.py").write_text(FT_VERIFY)
+    ok, blocked = {"finetune": {"runnable_as_installed": True}}, {"finetune": {"runnable_as_installed": False}}
+    (hub / "models.json").write_text(json.dumps({
+        "_schema": {}, "Alpha": {"versions": {"Alpha": ok}}, "Beta": {"versions": {"Beta": ok}},
+        "Slow": {"versions": {"Slow": ok, "Slow-blocked": blocked}},
+        "NoBuilder": {"versions": {"NB-1": ok}}}))
     return hub
 
 
@@ -73,7 +78,8 @@ def test_campaign_rows_budget_cap_and_tables(tmp_path, monkeypatch, capsys):
     alpha = st["models"]["Alpha"]
     assert alpha["zero_shot"]["energy_mae_mev_per_atom"] == 50.0 and alpha["fine_tuned"]["energy_mae_mev_per_atom"] == 5.0
     assert alpha["fine_tuned"]["eval_file"] == st["split"]["test"]
-    assert "--seed 3" in (out / "models" / "Alpha" / "argv.txt").read_text()
+    argv = (out / "models" / "Alpha" / "argv.txt").read_text()
+    assert "--seed 3" in argv and "--allow-partial-seed" in argv   # NequIP/Allegro would exit 5 without it
     assert st["models"]["Beta"]["status"] == "failed" and st["models"]["Beta"]["note"] == "no checkpoint"
     slow = st["models"]["Slow"]
     assert slow["train"]["stopped_at_cap"] is True and slow["train"]["ckpt"].endswith("early.pt")
@@ -135,3 +141,17 @@ def test_stop_group_waits_for_descendants(tmp_path):
     except ProcessLookupError:
         alive = False
     assert not alive
+
+
+def test_models_all_is_the_finetune_eligible_versions(tmp_path):
+    """`all` = versions marked runnable_as_installed whose family has a builder:
+    not the builder families (which named blocked UMA/ORB and missed SevenNet-Omni)."""
+    hub = _hub(tmp_path)
+    assert fc.finetune_eligible(hub) == ["Alpha", "Beta", "Slow"]
+    real = fc.finetune_eligible(REPO)
+    reg = json.loads((REPO / "models.json").read_text())
+    for fam, spec in reg.items():
+        for ver, vs in (spec.get("versions") or {}).items() if not fam.startswith("_") else ():
+            runnable = ((vs or {}).get("finetune") or {}).get("runnable_as_installed") is True
+            assert (ver in real) == (runnable and fam in fc.builder_families(REPO)), ver
+    assert "MACE-MH-1-OMAT" not in real and "SevenNet-Omni" in real

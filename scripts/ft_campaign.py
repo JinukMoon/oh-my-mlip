@@ -103,6 +103,18 @@ def builder_families(home: Path | None = None) -> list[str]:
     return []
 
 
+def finetune_eligible(home: Path | None = None) -> list[str]:
+    """`--models all`: every version whose family has a fine-tune builder and whose
+    `finetune` block says runnable_as_installed, in registry order. Blocked versions
+    (UMA, ORB, MACE-MH-1, ...) and families without a builder are not attempted."""
+    home = home or HOME
+    builders = set(builder_families(home))
+    reg = json.loads((home / "models.json").read_text(encoding="utf-8"))
+    return [version for family, spec in reg.items() if not family.startswith("_") and family in builders
+            for version, vspec in (spec.get("versions") or {}).items()
+            if ((vspec or {}).get("finetune") or {}).get("runnable_as_installed") is True]
+
+
 def run_logged(cmd: list[str], log: Path, cwd: Path, timeout: float | None = None) -> tuple[int, bool]:
     """(returncode, stopped_at_cap). The child runs in its own session so a
     budget stop ends the whole trainer process group."""
@@ -191,7 +203,10 @@ class Campaign:
         from ft_sweep import family_checkpoint_globs, find_checkpoint
         out = self.out / "models" / model
         cmd = [self.python, str(self.home / "scripts" / "ft_run.py"), model, "--dataset",
-               self.state["split"]["train"], "--out", str(out), "--seed", str(seed)]
+               self.state["split"]["train"], "--out", str(out), "--seed", str(seed),
+               # every model gets the split seed; where a framework seeds only its data
+               # split (NequIP, Allegro) ft_run records that scope instead of exiting 5
+               "--allow-partial-seed"]
         if epochs:
             cmd += ["--epochs", str(epochs)]
         log = self.dir / f"train_{model}.log"
@@ -301,7 +316,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("mode", nargs="?", default="run", choices=("run", "report"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--dataset", help="extxyz frames with reference energy and forces")
-    ap.add_argument("--models", help="comma-separated families or versions, or all (every family with a builder)")
+    ap.add_argument("--models", help="comma-separated families or versions, or all (every version marked "
+                    "runnable_as_installed whose family has a fine-tune builder)")
     ap.add_argument("--test-frac", type=float, default=0.1)
     ap.add_argument("--split-seed", type=int, default=0)
     budget = ap.add_mutually_exclusive_group()
@@ -319,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     if dataset.suffix not in (".xyz", ".extxyz"):
         print("--dataset must be extxyz; convert it first with scripts/ft_dataset.py", file=sys.stderr)
         return 2
-    models = builder_families() if args.models.lower() == "all" else [m.strip() for m in args.models.split(",") if m.strip()]
+    models = finetune_eligible() if args.models.lower() == "all" else [m.strip() for m in args.models.split(",") if m.strip()]
     out.mkdir(parents=True, exist_ok=True)
     try:
         lock = lockmod.acquire(out / ".campaign")
