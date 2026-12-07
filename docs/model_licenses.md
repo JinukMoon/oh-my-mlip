@@ -23,7 +23,7 @@ Two licenses matter separately:
 |---|---|---|
 | 🚫 **Non-commercial only** | **GRACE** (`GRACE-2L-OAM`, `GRACE-2L-OAM-L`, `GRACE-3L-OAM-L`), **MACE-MH** weights (`MACE-MH-1-OMAT`, `MACE-MH-1-OC20`) | Academic / research use only. Commercial use needs a separate license from the owner. |
 | ⚖️ **Upstream declarations conflict** | **EquFlash** (`EquFlashV2`, `EquFlash-v1`), **AlphaNet** (`AlphaNet-v1-OMA`) | The record hosting the weights says one license and the project says another (details in the table below). Nothing upstream resolves it; ask the authors before relying on either. EquFlash's code is non-commercial (CC BY-NC-SA 4.0); AlphaNet's code is GPL-3.0. |
-| ❔ **Weights license not stated** | **SevenNet** (`SevenNet-MF-OMPA`, `SevenNet-Omni`) | The checkpoint files oh-my-mlip downloads carry no license statement (details below). |
+| ❔ **Weights license not stated** | **SevenNet** (`SevenNet-MF-OMPA`, `SevenNet-Omni`, `SevenNet-Omni-OC20`) | The checkpoint files oh-my-mlip downloads carry no license statement (details below). |
 | 🔗 **Weak copyleft (LGPL-3.0)** | **DeePMD** (`DPA-3.1-3M-FT`), **DPA4** (`DPA-4.0.1-pro-MPtrj`) | Using the library is fine; modifications *to the library* must stay LGPL. |
 | 🔒 **Gated weights** | **UMA** (all `UMA-*` variants), **eSEN** (`eSEN-30M-OAM`) | Code is MIT, but the weights are under Meta licenses on Hugging Face (FAIR Chemistry License for UMA, OMat24 License for eSEN): accept the license, get access approved, log in with your token. Commercial use is permitted, subject to Meta's Acceptable Use Policy; the FAIR Chemistry License (UMA) also requires compliance with applicable laws, including trade control laws. |
 | 📎 **Attribution (CC-BY-4.0) weights** | **NequIP** (`NequIP-OAM-*`), **Allegro** (`Allegro-OAM-L`), **TACE** (`TACE-OAM-L`, `TECE-OAM-RRA-1.0`), **Prophet** (`Prophet-OAME-MBD`), **DPA** weights (`DPA-3.1-3M-FT`, `DPA-4.0.1-pro-MPtrj`, `DPA-4.1-Air-OAM`), **MatRIS** (`MatRIS-10M-OAM`, see below) | Free incl. commercial, but you must credit the authors. |
@@ -31,11 +31,11 @@ Two licenses matter separately:
 Everything else below is permissive (MIT / Apache-2.0 / BSD-3-Clause), commercial
 use allowed.
 
-## Full table — 23 frameworks / 38 model variants
+## Full table — 23 frameworks / 39 model variants
 
 | Framework | Our variant(s) | GitHub | Code license | Weights license | Gated |
 |---|---|---|---|---|---|
-| **SevenNet** | SevenNet-MF-OMPA, SevenNet-Omni | [MDIL-SNU/SevenNet](https://github.com/MDIL-SNU/SevenNet) | MIT (since 2025-06-20; GPL-3.0 before) | **Not stated** on the GitHub release assets that are downloaded. The authors' figshare deposit of MF-ompa ([28590722](https://figshare.com/articles/28590722), a different file) says GPL 3.0+. | no |
+| **SevenNet** | SevenNet-MF-OMPA, SevenNet-Omni, SevenNet-Omni-OC20 | [MDIL-SNU/SevenNet](https://github.com/MDIL-SNU/SevenNet) | MIT (since 2025-06-20; GPL-3.0 before) | **Not stated** on the GitHub release assets that are downloaded. The authors' figshare deposit of MF-ompa ([28590722](https://figshare.com/articles/28590722), a different file) says GPL 3.0+. | no |
 | **MACE** | MACE-MPA-0, MACE-MH-1-OMAT, MACE-MH-1-OC20 | [ACEsuit/mace](https://github.com/ACEsuit/mace) | MIT | **Mixed**: MPA-0 = MIT; **MH-1 = ASL (non-commercial)** | no |
 | **NequIP** | NequIP-OAM-XL, NequIP-OAM-L | [mir-group/nequip](https://github.com/mir-group/nequip) | MIT | CC-BY-4.0 | no |
 | **Allegro** | Allegro-OAM-L | [mir-group/allegro](https://github.com/mir-group/allegro) | MIT | CC-BY-4.0 | no |

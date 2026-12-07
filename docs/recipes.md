@@ -51,7 +51,7 @@ name its family shadows.
 
 ## SevenNet — env `sevennet`
 
-pin: python 3.11.13 · torch==2.7.1+cu126 · variants: `SevenNet-MF-OMPA`, `SevenNet-Omni`
+pin: python 3.11.13 · torch==2.7.1+cu126 · variants: `SevenNet-MF-OMPA`, `SevenNet-Omni`, `SevenNet-Omni-OC20`
 
 ### A. install
 
@@ -108,6 +108,15 @@ atoms.calc = calc
 from sevenn.calculator import SevenNetCalculator
 calc = SevenNetCalculator('7net-omni', modal='mpa', enable_oeq=True)
 if getattr(calc, 'modal', None) != 'mpa': raise RuntimeError(f"SevenNet-Omni: the calculator selected modal {getattr(calc, 'modal', None)!r}, not 'mpa'")
+atoms.calc = calc
+```
+
+`SevenNet-Omni-OC20`
+
+```python
+from sevenn.calculator import SevenNetCalculator
+calc = SevenNetCalculator('7net-omni', modal='oc20', enable_oeq=True)
+if getattr(calc, 'modal', None) != 'oc20': raise RuntimeError(f"SevenNet-Omni-OC20: the calculator selected modal {getattr(calc, 'modal', None)!r}, not 'oc20'")
 atoms.calc = calc
 ```
 

@@ -57,12 +57,19 @@ python3 $OMM/scripts/ft_run.py SevenNet-MF-OMPA --dataset <your-dataset> --out f
 python3 $OMM/scripts/ft_run.py SevenNet-Omni --dataset <your-dataset> --out ft_sevennet-omni
 ```
 
+`SevenNet-Omni-OC20`:
+
+```bash
+python3 $OMM/scripts/ft_run.py SevenNet-Omni-OC20 --dataset <your-dataset> --out ft_sevennet-omni-oc20
+```
+
 ### D. Per-variant support matrix
 
 | variant | status | runnable_as_installed | licence |
 |---|---|---|---|
 | `SevenNet-MF-OMPA` | documented | True | — |
 | `SevenNet-Omni` | documented | True | — |
+| `SevenNet-Omni-OC20` | documented | True | — |
 
 ---
 
