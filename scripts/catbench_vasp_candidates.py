@@ -4,7 +4,7 @@ with every candidate calculation and its settings; never pick one silently.
 
 A published group's tree (an uploader's own folders: repeats, re-runs, tests, other
 settings) is read WITHOUT following symlinks and without writing anything to it. For
-every directory with CONTCAR + OSZICAR it records the composition and cell (CONTCAR),
+every directory with CONTCAR + OSZICAR (or OUTCAR) it records the composition and cell (CONTCAR),
 the last E0 and magnetisation (OSZICAR) and the settings that decide whether two
 energies can be subtracted (INCAR: ENCUT, ISPIN, GGA, METAGGA, LDAU/LDAUU, IVDW, LSOL,
 plus KPOINTS when present).
@@ -97,6 +97,23 @@ def read_oszicar(path: Path) -> tuple[float | None, float | None]:
     return e0, mag
 
 
+def read_outcar(path: Path) -> tuple[float | None, float | None]:
+    """The same numbers from OUTCAR, for uploads without OSZICAR: the last
+    `energy(sigma->0) =` (what OSZICAR prints as E0) and the last total magnetisation."""
+    e0 = mag = None
+    with path.open(errors="replace") as fh:
+        for line in fh:
+            if "energy(sigma->0)" in line:
+                m = re.search(r"energy\(sigma->0\)\s*=\s*([-+0-9.Ee]+)", line)
+                if m:
+                    e0 = float(m.group(1))
+            elif "number of electron" in line and "magnetization" in line:
+                m = re.search(r"magnetization\s+([-+0-9.Ee]+)", line)
+                if m:
+                    mag = float(m.group(1))
+    return e0, mag
+
+
 def read_incar(path: Path) -> dict:
     out = {}
     if not path.is_file():
@@ -138,25 +155,29 @@ def scan(source: Path, within: list[str] | None = None) -> tuple[list[dict], lis
     calcs, skipped = [], []
     for root, dirs, files in os.walk(source, followlinks=False):
         dirs[:] = sorted(d for d in dirs if not (Path(root) / d).is_symlink())
-        if "CONTCAR" not in files or "OSZICAR" not in files:
+        if "CONTCAR" not in files:
             continue
         d = Path(root)
         rel = str(d.relative_to(source))
         if within and not any(rel.startswith(w.rstrip("/")) for w in within):
             continue
+        source_file = "OSZICAR" if "OSZICAR" in files else "OUTCAR" if "OUTCAR" in files else None
+        if source_file is None:
+            skipped.append({"path": rel, "reason": "no OSZICAR or OUTCAR (no energy)"})
+            continue
         try:
             comp, cell, order = read_contcar(d / "CONTCAR")
-            e0, mag = read_oszicar(d / "OSZICAR")
+            e0, mag = (read_oszicar if source_file == "OSZICAR" else read_outcar)(d / source_file)
         except (ValueError, IndexError) as exc:
             skipped.append({"path": rel, "reason": f"{type(exc).__name__}: {exc}"})
             continue
         if e0 is None:
-            skipped.append({"path": rel, "reason": "OSZICAR has no E0"})
+            skipped.append({"path": rel, "reason": f"{source_file} has no final energy"})
             continue
         s = normalise_u(read_incar(d / "INCAR"), order)
         kp = (d / "KPOINTS").read_text(errors="replace").split("\n")[:4] if (d / "KPOINTS").is_file() else None
         calcs.append({"path": rel, "formula": hill(comp), "comp": dict(comp), "natoms": sum(comp.values()),
-                      "cell": cell_key(cell), "E0": e0, "mag": mag, "settings": s,
+                      "cell": cell_key(cell), "E0": e0, "mag": mag, "energy_from": source_file, "settings": s,
                       "incar": (d / "INCAR").is_file(), "kpoints": [k.strip() for k in kp] if kp else None})
     calcs.sort(key=lambda c: c["path"])
     return calcs, skipped

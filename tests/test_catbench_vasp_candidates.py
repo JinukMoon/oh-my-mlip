@@ -98,3 +98,20 @@ def test_symlinks_are_not_followed_and_out_is_not_overwritten(tmp_path):
     out = tmp_path / "taken.json"
     out.write_text("{}")
     assert vc.main(["--source", str(src), "--out", str(out)]) == 2
+
+
+def test_energy_from_outcar_and_calcs_without_energy_are_listed(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "a/bare", {"Pt": 16}, -100.0)
+    calc(src, "a/H", {"Pt": 16, "H": 1}, -104.0)
+    (src / "a/H/OSZICAR").unlink()
+    (src / "a/H/OUTCAR").write_text(
+        "  energy  without entropy=     -103.9  energy(sigma->0) =     -103.95\n"
+        " number of electron     177.0 magnetization       0.5\n"
+        "  energy  without entropy=     -104.1  energy(sigma->0) =     -104.05\n")
+    calc(src, "a/OH", {"Pt": 16, "O": 1, "H": 1}, -110.0)
+    (src / "a/OH/OSZICAR").unlink()
+    _, r = run(tmp_path, "--slab", "/bare$")
+    g = next(g for g in r["groups"] if g["adsorbate"] == "H")
+    assert g["adslab_candidates"][0]["E0"] == -104.05
+    assert {"path": "a/OH", "reason": "no OSZICAR or OUTCAR (no energy)"} in r["skipped"]
