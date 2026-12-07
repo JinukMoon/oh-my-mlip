@@ -268,7 +268,7 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
 
 def _brief(c: dict) -> dict:
     return {"path": c["path"], "formula": c["formula"], "E0": c["E0"], "mag": c["mag"],
-            "kpoints": c["kpoints"], "incar": c["incar"]}
+            "kpoints": c["kpoints"], "incar": c["incar"], "settings": c["settings"]}
 
 
 def gas_groups(gases: list[dict]) -> list[dict]:

@@ -75,3 +75,25 @@ def test_builds_a_loadable_json_and_refuses_unresolved(tmp_path):
     assert prov["reactions"]["Pt4_OH"]["adslab"] == "s/OH" and len(prov["skipped_unresolved"]) == 1
     # never overwrites
     assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 2
+
+
+def test_a_reference_with_other_settings_is_refused(tmp_path):
+    pytest.importorskip("ase")
+    pytest.importorskip("catbench")
+    cand = tree(tmp_path)
+    r = json.loads(cand.read_text())
+    for gg in r["gas_groups"]:
+        if gg["id"] == "gas:H2O":
+            gg["candidates"][0]["settings"] = {**gg["candidates"][0]["settings"], "IVDW": "11"}   # a D3 run
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(r))
+    args = ["--candidates", str(bad), "--basis", "gas:H2", "--basis", "gas:H2O", "--name", "t", "--skip-unresolved"]
+    assert vb.main(args + ["--out", str(tmp_path / "x" / "t.json")]) == 1
+    assert not (tmp_path / "x").exists()
+
+
+def test_reference_settings_rule():
+    rxn = {"ENCUT": "400", "GGA": "PE", "ISPIN": "2", "IVDW": "12", "U": "Mn:3.9"}
+    assert vb.ref_mismatch(rxn, {**rxn, "ISPIN": "1", "U": "-"}, {"H": 2}) == {}          # H2: no spin, no U
+    assert "IVDW" in vb.ref_mismatch(rxn, {**rxn, "IVDW": "0"}, {"H": 2})
+    assert "U[Mn]" in vb.ref_mismatch(rxn, {**rxn, "U": "-"}, {"Mn": 1, "O": 2})       # a Mn reference needs the same U

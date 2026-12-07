@@ -12,7 +12,9 @@ original tree, and writes the same JSON with upstream's own helpers
 `load_catbench_json` like any upstream conversion.
 
 Every group used must be resolved: a single slab and adslab candidate, or a pick.
-Unresolved groups are refused, never chosen here (`--skip-unresolved` leaves them
+A reference whose functional, ENCUT, IVDW, LSOL or U on its own elements differs from the
+reaction's is
+refused for that reaction. Unresolved groups are refused, never chosen here (`--skip-unresolved` leaves them
 out and lists them). Gas coefficients follow the upstream sign convention
 (adslab - slab - sum of gas terms): for each adsorbate the coefficients of the
 `--basis` gases are solved so the atoms balance exactly; an adsorbate the basis
@@ -29,6 +31,8 @@ import sys
 from pathlib import Path
 
 TOL = 1e-8
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import catbench_vasp_candidates as vc  # noqa: E402
 
 
 def resolved_pair(g: dict) -> dict | None:
@@ -43,6 +47,26 @@ def gas_choice(gg: dict) -> dict | None:
     if gg.get("picked"):
         return next(c for c in gg["candidates"] if c["path"] == gg["picked"])
     return gg["candidates"][0] if len(gg["candidates"]) == 1 else None
+
+
+REF_KEYS = ("ENCUT", "GGA", "METAGGA", "IVDW", "LSOL")   # must match between a reaction and its references
+
+
+def _u(s: dict) -> dict:
+    u = s.get("U", "-")
+    return {} if u in ("-", "", None) else dict(x.split(":", 1) for x in u.split(","))
+
+
+def ref_mismatch(rxn: dict, ref: dict, ref_comp: dict) -> dict:
+    """Settings that make a reference energy unusable for a reaction: the functional, cutoff,
+    dispersion and solvation keys, and U on elements the reference itself contains. ISPIN is
+    not compared (a closed-shell molecule run without spin is the same energy)."""
+    bad = {k: [rxn.get(k), ref.get(k)] for k in REF_KEYS if rxn.get(k) != ref.get(k)}
+    ur, uf = _u(rxn), _u(ref)
+    for el in ref_comp:
+        if ur.get(el) != uf.get(el):
+            bad[f"U[{el}]"] = [ur.get(el), uf.get(el)]
+    return bad
 
 
 def solve_coeffs(ads: dict, basis: dict[str, dict]) -> tuple[dict | None, str | None]:
@@ -122,6 +146,12 @@ def main(argv: list[str] | None = None) -> int:
         s_comp, a_comp = _comp(src / pair["slab"]), _comp(src / pair["adslab"])
         ads = {k: a_comp.get(k, 0) - s_comp.get(k, 0) for k in set(s_comp) | set(a_comp)
                if a_comp.get(k, 0) != s_comp.get(k, 0)}
+        off = [gid for gid in basis if ref_mismatch(g["settings"], basis[gid].get("settings", {}), comp_of[gid])]
+        if off:
+            unbalanced.append({"group": g["id"], "adsorbate": g["adsorbate"],
+                               "why": "reference settings differ from the reaction's: " + "; ".join(
+                                   f"{gid} {ref_mismatch(g['settings'], basis[gid].get('settings', {}), comp_of[gid])}" for gid in off)})
+            continue
         coeff, why = solve_coeffs(ads, {k: comp_of[k] for k in basis})
         if coeff is None:
             unbalanced.append({"group": g["id"], "adsorbate": g["adsorbate"], "why": why})
