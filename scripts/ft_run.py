@@ -806,6 +806,17 @@ print(f"[dpa4_prestage] type_map={{len(type_map)}} types from {{CKPT}} -> {{CONF
 '''
 
 
+# The head a multi-task foundation checkpoint is fine-tuned from: the same head its
+# inference model was frozen from (scripts/prepare_deepmd_weights.py DEFAULT_HEAD ->
+# models/deepmd/frozen-omat24.pth). Without --model-branch, deepmd-kit 3.1.2
+# re-initialises the fitting net of a multi-task checkpoint and sets the energy bias
+# by statistic (deepmd/pt/utils/finetune.py get_finetune_rule_single), so the run
+# starts from a random energy head (rmse_e ~0.9 eV/atom at step 1 on a 4-element
+# set) and the energy ends far worse than zero-shot. Single-task checkpoints
+# (DPA-4.0.1, DPA-4.1) keep their own fitting net and take no branch.
+_DEEPMD_BRANCH = {"DPA-3.1-3M-FT": "Omat24"}
+
+
 def build_deepmd(ctx: Context) -> CommandSpec:
     foundation = resolve_foundation_checkpoint(ctx.version, ctx.resolved)
     foundation_path = Path(os.path.expandvars(foundation))
@@ -878,6 +889,8 @@ def build_deepmd(ctx: Context) -> CommandSpec:
         entrypoint_bin(ctx.resolved, "dp"), "--pt", "train", str(config_path),
         "--finetune", str(ckpt_for_cli), "--use-pretrain-script",
     ]
+    if ctx.version in _DEEPMD_BRANCH:
+        argv += ["--model-branch", _DEEPMD_BRANCH[ctx.version]]
     if dpa4:
         prestage_path = ctx.out / "dpa4_prestage.py"
         return CommandSpec(
