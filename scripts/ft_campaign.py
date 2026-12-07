@@ -258,14 +258,25 @@ def _alive(pid) -> bool:
         return True
 
 
+def _last_line(log) -> str:
+    """The last non-empty line of a log, which for a crash is the exception."""
+    try:
+        lines = [ln.strip() for ln in Path(log).read_text(encoding="utf-8", errors="replace").splitlines()]
+    except (OSError, TypeError):
+        return ""
+    return next((ln for ln in reversed(lines) if ln), "")[-300:]
+
+
 def row_status(row: dict) -> tuple[str, str]:
     """ok only when every stage did its part: zero-shot scored, training ended
     normally or at the budget cap, a checkpoint found, and that checkpoint scored."""
     train, z, f = row.get("train") or {}, row.get("zero_shot") or {}, row.get("fine_tuned") or {}
-    if not train.get("ckpt"):
-        return "failed", "no checkpoint"
     if train.get("returncode") not in (0, None) and not train.get("stopped_at_cap"):
-        return "failed", f"ft_run exited {train['returncode']}; see {train.get('log')}"
+        tail = _last_line(train.get("log"))
+        return "failed", f"ft_run exited {train['returncode']}" + (f": {tail}" if tail else "") + \
+            f"; see {train.get('log')}"
+    if not train.get("ckpt"):
+        return "failed", "no checkpoint" + (f"; see {train['log']}" if train.get("log") else "")
     if not f.get("ok"):
         return "failed", "fine-tuned evaluation: " + str(f.get("reason", ""))[-300:]
     if not z.get("ok"):

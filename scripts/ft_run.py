@@ -87,12 +87,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 _SCRIPTS_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _SCRIPTS_DIR.parent
 sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(_SCRIPTS_DIR))
+
+try:
+    import yaml
+except ImportError as _exc:
+    # ft_campaign.py and the fine-tune skill start this with plain `python3`, which on
+    # a fresh machine has no PyYAML: run again under a hub env that has it.
+    if __name__ == "__main__":
+        from _hub_python import reexec_or_stop
+        reexec_or_stop(__file__, ("yaml",), _exc, "OMM_FT_RUN_REEXEC")
+    raise
 
 from oh_my_mlip import registry as reg  # noqa: E402
 import ft_settings  # noqa: E402

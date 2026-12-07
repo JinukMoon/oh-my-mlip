@@ -1,8 +1,11 @@
 """scripts/ft_campaign.py: shared split, per-model zero-shot / train / fine-tuned
 eval, equal budget, results table. GPU-free: fake ft_run / ft_verify in a temp hub."""
 import json
+import os
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -80,7 +83,7 @@ def test_campaign_rows_budget_cap_and_tables(tmp_path, monkeypatch, capsys):
     assert alpha["fine_tuned"]["eval_file"] == st["split"]["test"]
     argv = (out / "models" / "Alpha" / "argv.txt").read_text()
     assert "--seed 3" in argv and "--allow-partial-seed" in argv   # NequIP/Allegro would exit 5 without it
-    assert st["models"]["Beta"]["status"] == "failed" and st["models"]["Beta"]["note"] == "no checkpoint"
+    assert st["models"]["Beta"]["status"] == "failed" and st["models"]["Beta"]["note"].startswith("ft_run exited 1: trainer crashed; see ")
     slow = st["models"]["Slow"]
     assert slow["train"]["stopped_at_cap"] is True and slow["train"]["ckpt"].endswith("early.pt")
     md = (out / "results.md").read_text()
@@ -177,3 +180,51 @@ def test_hub_python_with_ase_without_a_hub(tmp_path):
     sys.path.insert(0, str(REPO / "scripts"))
     import ft_dataset
     assert ft_dataset.hub_python_with_ase(tmp_path) is None
+
+
+REEXEC_WRAPPER = r'''
+import runpy, sys
+scripts, full_python, script = sys.argv[1:4]
+sys.path.insert(0, scripts)
+import _hub_python
+_hub_python.hub_python_with = lambda modules, home=None: full_python   # the "hub env"
+sys.argv = [script, *sys.argv[4:]]
+runpy.run_path(script, run_name="__main__")
+'''
+
+
+@pytest.mark.parametrize("script", ["ft_run.py", "ft_dataset.py"])
+def test_campaign_children_run_from_a_stdlib_only_python3(tmp_path, script):
+    """A fresh pod's `python3` has only the standard library (no PyYAML, numpy, ase):
+    the scripts ft_campaign starts with it re-run themselves under a hub env."""
+    import subprocess
+    wrapper = tmp_path / "wrap.py"
+    wrapper.write_text(REEXEC_WRAPPER)
+    env = {"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(REPO)}
+    bare = subprocess.run([sys.executable, "-S", "-c", "import yaml"], capture_output=True)
+    assert bare.returncode != 0   # -S really is a python without site-packages
+    proc = subprocess.run([sys.executable, "-S", str(wrapper), str(REPO / "scripts"), sys.executable,
+                           str(REPO / "scripts" / script), "--help"], capture_output=True, text=True, env=env)
+    assert proc.returncode == 0, proc.stderr
+    assert "usage" in proc.stdout.lower()
+
+
+def test_ft_run_without_yaml_and_no_hub_env_stops_with_one_line(tmp_path):
+    import subprocess
+    proc = subprocess.run([sys.executable, "-S", str(REPO / "scripts" / "ft_run.py"), "--help"], capture_output=True,
+                          text=True, env={"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(tmp_path)})
+    assert proc.returncode != 0 and "ft_run.py needs yaml" in proc.stderr
+
+
+def test_eval_children_get_the_env_bin_first_on_path(tmp_path, monkeypatch):
+    """NequIP/SevenNet zero-shot eval JIT-loads OpenEquivariance, which runs `ninja`
+    from PATH; the env has its own ninja and the host none."""
+    sys.path.insert(0, str(REPO / "scripts"))
+    import ft_verify
+    env_bin = tmp_path / "envs" / "nequip" / "bin"
+    env_bin.mkdir(parents=True)
+    (env_bin / "python").write_text("")
+    (env_bin / "ninja").write_text("")
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    child = ft_verify._child_env({"python": str(env_bin / "python"), "env_run": {}}, "cuda")
+    assert child["PATH"].split(os.pathsep)[0] == str(env_bin)

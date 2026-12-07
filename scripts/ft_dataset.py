@@ -65,32 +65,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _hub_python import hub_python_with, reexec_or_stop  # noqa: E402
+
 _REEXEC_MARKER = "OMM_FT_DATASET_REEXEC"
 
 
 def hub_python_with_ase(home: Path | None = None) -> str | None:
     """The first installed hub env (registry order) whose interpreter imports
     numpy and ase. Any model env qualifies: the conversion needs nothing else."""
-    home = home or Path(os.environ.get("OH_MY_MLIP_HOME") or Path(__file__).resolve().parent.parent)
-    try:
-        sys.path.insert(0, str(home))
-        from oh_my_mlip import resolve
-        reg = json.loads((home / "models.json").read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001 - no hub to search
-        return None
-    seen: set[str] = set()
-    for family, spec in reg.items():
-        for version in (spec.get("versions") or {}) if not family.startswith("_") else ():
-            try:
-                py = resolve(version)["python"]
-            except Exception:  # noqa: BLE001 - not installed / not resolvable here
-                continue
-            if not py or py in seen or not os.access(py, os.X_OK):
-                continue
-            seen.add(py)
-            if subprocess.run([py, "-c", "import numpy, ase"], capture_output=True).returncode == 0:
-                return py
-    return None
+    return hub_python_with(("numpy", "ase"), home)
 
 
 try:
@@ -101,12 +85,9 @@ try:
 except ImportError as _exc:
     # `python3 scripts/ft_dataset.py ...` (AGENTS.md) from an interpreter without
     # numpy/ase: run again under a hub env that has them, as catbench_report does.
-    if __name__ == "__main__" and os.environ.get(_REEXEC_MARKER) != "1":
-        _py = hub_python_with_ase()
-        if _py:
-            os.execve(_py, [_py, str(Path(__file__).resolve()), *sys.argv[1:]], {**os.environ, _REEXEC_MARKER: "1"})
-    raise SystemExit(f"[stop] ft_dataset.py needs numpy and ase ({_exc}) and found no installed hub env that has "
-                     "them; install any model (./install.sh <model>) or run it with an env's python")
+    if __name__ == "__main__":
+        reexec_or_stop(__file__, ("numpy", "ase"), _exc, _REEXEC_MARKER)
+    raise SystemExit(f"[stop] ft_dataset.py needs numpy and ase ({_exc}); run it with an env's python")
 
 # ── target aliasing ──────────────────────────────────────────────────────────
 # Family/framework names the fine-tuning skill and ft_run.py speak, mapped to
