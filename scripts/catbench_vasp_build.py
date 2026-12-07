@@ -60,20 +60,20 @@ def gas_choice(gg: dict) -> dict | None:
 
 
 def _num(x: float) -> str:
-    return "" if abs(x - 1) < 1e-9 else (f"{x:.1f}" if abs(x * 2 - round(x * 2)) < 1e-9 else f"{x:g}")
+    return "" if abs(x - 1) < 1e-9 else f"{round(x, 6):g}"
 
 
 def reaction_name(slab_formula: str, ads_name: str, coeff: dict) -> str:
-    """CatHub-style key, `<slab>_<gases> + * -> <ads>*` (e.g. `Pt16_H2O(g) - 0.5H2(g) + * -> OH*`):
-    a gas consumed is written with +, one released with - (catbench stoi > 0), so the index and
-    rank tools read the adsorbate from after `->` exactly as for CatHub data."""
-    terms = []
-    for gid, x in sorted(coeff.items(), key=lambda kv: (kv[1] > 0, kv[0])):
-        name = gid.split(":", 1)[1] + "(g)"
-        terms.append(("- " if x > 0 else "+ ") + _num(abs(x)) + name)
-    lhs = " ".join(terms).lstrip("+ ").strip()
-    lhs = (lhs + " + *") if lhs else "*"
-    return f"{slab_formula}_{lhs} -> {ads_name}*"
+    """CatHub-style key, `<slab>_<consumed gases> + * -> <ads>* [+ <released gases>]`, e.g.
+    `Pt16_H2O(g) + * -> OH* + 0.5H2(g)` or `Ru16O32_H2(g) + * -> vac_O* + H2O(g)`: a gas
+    consumed (catbench stoi < 0) goes left, a released one (stoi > 0) right, so the index and
+    rank tools read the adsorbate from the * term after `->` exactly as for CatHub data."""
+    def terms(sign):
+        return [_num(abs(x)) + gid.split(":", 1)[1] + "(g)" for gid, x in sorted(coeff.items())
+                if (x > 0) == (sign > 0) and abs(x) > 1e-12]
+    lhs = " + ".join(terms(-1) + ["*"])
+    rhs = " + ".join([f"{ads_name}*"] + terms(+1))
+    return f"{slab_formula}_{lhs} -> {rhs}"
 
 
 REF_KEYS = ("ENCUT", "GGA", "METAGGA", "IVDW", "LSOL")   # must match between a reaction and its references
@@ -168,10 +168,11 @@ def main(argv: list[str] | None = None) -> int:
             atoms_cache[path] = read(str(src / path / "CONTCAR"), format="vasp")
         return atoms_cache[path]
 
-    energy = {}
+    energy, run_of = {}, {}
     for g in groups:
         for c in g["slab_candidates"] + g["adslab_candidates"]:
             energy[c["path"]] = c["E0"]
+            run_of[c["path"]] = {"mag": c.get("mag"), "run": c.get("run")}
     for gid, c in basis.items():
         energy[c["path"]] = c["E0"]
     for g in groups:
@@ -212,7 +213,11 @@ def main(argv: list[str] | None = None) -> int:
                                                                    raw[f"{ads_name}star"]["atoms"])}
         prov[tag] = {"group": g["id"], "slab": pair["slab"], "adslab": pair["adslab"],
                      "gas": {gid.split(":", 1)[1] + "gas": basis[gid]["path"] for gid in coeff},
-                     "coeff": coeff, "picked_by": g.get("picked_by") or ("pick" if g.get("picked") else "only candidate")}
+                     "coeff": coeff,
+                     # magnetisation and how each run ended, so a large slab/adslab moment change is visible
+                     "slab_mag": run_of[pair["slab"]]["mag"], "adslab_mag": run_of[pair["adslab"]]["mag"],
+                     "slab_run": run_of[pair["slab"]]["run"], "adslab_run": run_of[pair["adslab"]]["run"],
+                     "picked_by": g.get("picked_by") or ("pick" if g.get("picked") else "only candidate")}
     if unresolved and not args.skip_unresolved:
         problems.append(f"{len(unresolved)} groups unresolved (pick them, or --skip-unresolved): {unresolved}")
     if problems or unbalanced:

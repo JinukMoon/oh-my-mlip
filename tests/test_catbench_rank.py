@@ -99,7 +99,7 @@ def test_when_no_two_models_finish_everything_they_compare_on_shared_reactions(t
         f.write_text(json.dumps(d))
     cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
     v = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["verdict"]
-    assert v["best"] == "A" and v["basis"] == "the 28 reactions every model has" and v["n_shared"] == 28
+    assert v["best"] == "A" and v["basis"] == "the 28 reactions every compared model has" and v["n_shared"] == 28
 
 
 def keyed_model(result, name, errs):
@@ -175,3 +175,65 @@ def test_category_blind_spots_need_enough_categories(tmp_path):
     assert fam["table"]["N"]["A"]["n"] == 6
     mat = json.loads((tmp_path / "o" / "rank.json").read_text())["categories"]["fields"]["material"]
     assert mat["blind_spots"] == []          # one material class: no quartile, no call
+
+
+def custom_model(result, name, errs: dict):
+    d = {"calculation_settings": {}}
+    for key, e in errs.items():
+        d[key] = {"reference": {"ads_eng": 0.0}, "final": {"median_num": 0}, "0": {"ads_eng": e}}
+    (result / name).mkdir(parents=True)
+    (result / name / f"{name}_result.json").write_text(json.dumps(d))
+    (result / name / f"{name}_anomaly_detection.json").write_text(
+        json.dumps({"thresholds": {}, "normal": list(errs), "energy_anomaly": []}))
+
+
+def test_fallback_compares_every_model_on_the_same_reactions(tmp_path):
+    """No model has all 100 reactions; A and C have 99 (each misses a different one), B 25.
+    C beats A on the 98 they share, so A must not be recommended off B's 25."""
+    res = tmp_path / "ds" / "result"
+    custom_model(res, "A", {f"r{i}": 0.10 * (-1) ** i for i in range(99)})
+    custom_model(res, "B", {f"r{i}": 0.105 * (-1) ** i for i in range(25)})
+    custom_model(res, "C", {f"r{i}": (0.11 if i < 25 else 0.02) * (-1) ** i for i in range(1, 100)})
+    cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
+    v = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["verdict"]
+    assert v["best"] == "C" and v["runner_up"] == "A" and v["n_shared"] == 98 and v["incomplete"] == ["B"]
+    assert v["clear_winner"] is True
+
+
+def test_a_tiny_model_neither_wins_nor_shrinks_the_comparison(tmp_path):
+    res = tmp_path / "ds" / "result"
+    custom_model(res, "Tiny", {f"r{i}": 0.001 for i in range(3)})
+    custom_model(res, "A", {f"r{i}": 0.10 for i in range(99)})
+    custom_model(res, "B", {f"r{i}": 0.30 for i in range(1, 100)})
+    cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
+    v = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["verdict"]
+    assert (v["best"], v["runner_up"], v["n_shared"]) == ("A", "B", 98) and "Tiny" in v["incomplete"]
+
+
+def test_the_best_must_beat_every_other_model(tmp_path):
+    res = tmp_path / "ds" / "result"
+    write_model(res, "A", [0.10, -0.10] * 20)
+    write_model(res, "B", [0.30, -0.30] * 20)
+    write_model(res, "C", [0.05, -0.1502] * 20)       # MAE a hair above A, but wins half the reactions
+    cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
+    v = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["verdict"]
+    assert v["best"] == "A" and v["clear_winner"] is False
+
+
+def test_too_few_common_reactions_gives_no_recommendation(tmp_path):
+    res = tmp_path / "ds" / "result"
+    custom_model(res, "A", {f"r{i}": 0.1 for i in range(10)})
+    custom_model(res, "B", {f"r{i}": 0.3 for i in range(5, 15)})
+    cr.main(["--result", str(res), "--out", str(tmp_path / "o")])
+    v = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["verdict"]
+    assert v["clear_winner"] is False and v["n_shared"] == 5
+
+
+def test_models_matches_the_exact_name_before_its_d3_twin(tmp_path):
+    res = tmp_path / "ds" / "result"
+    write_model(res, "A", [0.1] * 25)
+    write_model(res, "A_D3", [0.2] * 25)
+    write_model(res, "B", [0.3] * 25)
+    cr.main(["--result", str(res), "--models", "A,B", "--out", str(tmp_path / "o")])
+    rows = json.loads((tmp_path / "o" / "rank.json").read_text())["datasets"][0]["models"]
+    assert [(r["model"], r["d3"]) for r in rows] == [("A", False), ("B", False)]

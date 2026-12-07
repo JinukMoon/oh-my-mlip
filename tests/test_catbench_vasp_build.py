@@ -66,12 +66,13 @@ def test_builds_a_loadable_json_and_refuses_unresolved(tmp_path):
     assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 0
     data = load_catbench_json(str(out))
     (tag, rxn), = [(k, v) for k, v in data.items() if not k.startswith("_")]
-    assert tag == "Pt4_H2O(g) - 0.5H2(g) + * -> OH*"
+    assert tag == "Pt4_H2O(g) + * -> OH* + 0.5H2(g)"
     assert {k: v["stoi"] for k, v in rxn["raw"].items()} == {"star": -1, "OHstar": 1, "H2gas": 0.5, "H2Ogas": -1.0}
     # the OH energy came from OUTCAR.summary.json (no OSZICAR in that folder)
     assert rxn["ref_ads_eng"] == pytest.approx(-30.0 + 20.0 + 0.5 * -6.8 + 14.2)
     assert sorted(rxn["adsorbate_indices"]) == [4, 5]
     prov = json.loads((tmp_path / "b" / "t.provenance.json").read_text())
+    assert prov["reactions"][tag]["adslab"] == "s/OH" and "slab_mag" in prov["reactions"][tag]
     assert prov["reactions"][tag]["adslab"] == "s/OH" and len(prov["skipped_unresolved"]) == 1
     # never overwrites
     assert vb.main(args + ["--out", str(out), "--skip-unresolved"]) == 2
@@ -138,6 +139,17 @@ def test_reaction_names_carry_the_adsorbate_for_the_category_tables(tmp_path):
     assert vb.main(["--candidates", str(good), "--basis", "gas:H2", "--basis", "gas:H2O", "--name", "t",
                     "--out", str(out)]) == 0
     keys = sorted(k for k in json.loads(out.read_text()) if not k.startswith("_"))
-    assert keys == ["Pt4_0.5H2(g) + * -> H*", "Pt4_H2O(g) - 0.5H2(g) + * -> OH*"]
+    assert keys == ["Pt4_0.5H2(g) + * -> H*", "Pt4_H2O(g) + * -> OH* + 0.5H2(g)"]
     assert [ci.fields_from_key(k)["family"] for k in keys] == ["H", "O"]
-    assert vb.reaction_name("Ru16O32", "vac_O", {"gas:H2": -1.0, "gas:H2O": 1.0}) == "Ru16O32_H2(g) - H2O(g) + * -> vac_O*"
+    assert vb.reaction_name("Ru16O32", "vac_O", {"gas:H2": -1.0, "gas:H2O": 1.0}) == "Ru16O32_H2(g) + * -> vac_O* + H2O(g)"
+
+
+def test_reaction_names_put_released_gases_on_the_product_side():
+    import catbench_index as ci
+    cases = {("Pt16", "OH", (("gas:H2", 0.5), ("gas:H2O", -1.0))): ("Pt16_H2O(g) + * -> OH* + 0.5H2(g)", "O"),
+             ("Ru16O32", "vac_O", (("gas:H2", -1.0), ("gas:H2O", 1.0))): ("Ru16O32_H2(g) + * -> vac_O* + H2O(g)", "vacancy"),
+             ("Pt60", "C2H4", (("gas:CH4", -2.0), ("gas:H2", 2.0))): ("Pt60_2CH4(g) + * -> C2H4* + 2H2(g)", "C2+")}
+    for (slab, ads, coeff), (name, fam) in cases.items():
+        assert vb.reaction_name(slab, ads, dict(coeff)) == name
+        assert ci.fields_from_key(name)["adsorbate"] == ads and ci.fields_from_key(name)["family"] == fam
+        assert ci.fields_from_key(name + "_1")["family"] == fam

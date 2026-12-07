@@ -38,7 +38,7 @@ import random
 import sys
 from pathlib import Path
 
-RULE_VERSION = "2"
+RULE_VERSION = "3"
 CATEGORY_FIELDS = ("material", "family")
 MIN_CELL = 5          # reactions; a category with fewer is shown but never called a blind spot
 MIN_CATEGORIES = 4    # a quartile over fewer qualifying categories says nothing: no blind spots then
@@ -95,7 +95,8 @@ def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None)
     names = sorted(p.name for p in result_dir.iterdir()
                    if p.is_dir() and (p / f"{p.name}_result.json").is_file())
     if models:
-        names = [m for m in names if m in models or base_name(m)[0] in models]
+        # an exact name first; `A` also picks `A_D3` only when there is no plain `A` run
+        names = [m for m in names if m in models or (base_name(m)[0] in models and base_name(m)[0] not in names)]
     bases = [base_name(m)[0] for m in names]
     clash = sorted({b for b in bases if bases.count(b) > 1})
     if clash:
@@ -129,31 +130,41 @@ def rank_dataset(result_dir: Path, models: list[str] | None, table: dict | None)
 def verdict(rows: list[dict], errors: dict) -> dict:
     if len(rows) < 2:
         return {"clear_winner": False, "why": "fewer than two models finished"}
+    # the pool: complete models; failing two of those, the models with the most reactions;
+    # failing that, every model. All pool models are compared on the same reactions (those
+    # every pool model has) and the best must beat each of the others there.
     complete = [r for r in rows if r.get("complete", True)]
-    left = [r["model"] for r in rows if not r.get("complete", True)]
-    basis = "all reactions"
+    most = max(r["n_reactions"] for r in rows)
     if len(complete) >= 2:
-        order = [(r["mae_total"], r["model"]) for r in complete]
+        pool = complete
+    elif sum(r["n_reactions"] == most for r in rows) >= 2:
+        pool = [r for r in rows if r["n_reactions"] == most]
     else:
-        # no two models finished everything: compare every model on the reactions all of them have
-        common = set.intersection(*[set(errors[r["model"]]) for r in rows])
-        if not common:
-            return {"clear_winner": False, "incomplete": left, "why": "no reaction is shared by every model"}
-        order = sorted((sum(abs(errors[r["model"]][x]) for x in common) / len(common), r["model"]) for r in rows)
-        basis, left = f"the {len(common)} reactions every model has", []
-    order.sort()
+        pool = rows
+    names = [r["model"] for r in pool]
+    left = [r["model"] for r in rows if r["model"] not in names]
+    common = sorted(set.intersection(*[set(errors[m]) for m in names]))
+    basis = "all reactions" if pool is complete else f"the {len(common)} reactions every compared model has"
+    if not common:
+        return {"clear_winner": False, "incomplete": left, "why": "no reaction is shared by the compared models"}
+    order = sorted((sum(abs(errors[m][x]) for x in common) / len(common), m) for m in names)
     (mae1, best), (mae2, second) = order[0], order[1]
-    shared = sorted(set(errors[best]) & set(errors[second]))
-    out = {"best": best, "runner_up": second, "n_shared": len(shared), "basis": basis, "gap_ev": mae2 - mae1}
+    out = {"best": best, "runner_up": second, "n_shared": len(common), "basis": basis, "gap_ev": mae2 - mae1}
     if left:
         out["incomplete"] = left
-    if len(shared) < MIN_REACTIONS:
-        return {**out, "clear_winner": False, "why": f"only {len(shared)} shared reactions (< {MIN_REACTIONS})"}
-    p = paired_bootstrap([errors[best][r] for r in shared], [errors[second][r] for r in shared])
+    if len(common) < MIN_REACTIONS:
+        return {**out, "clear_winner": False, "why": f"only {len(common)} shared reactions (< {MIN_REACTIONS})"}
+    # P(best lower) against every other compared model; the weakest one decides
+    probs = {m: paired_bootstrap([errors[best][r] for r in common], [errors[m][r] for r in common])
+             for _, m in order[1:]}
+    weakest = min(probs, key=probs.get)
+    p = probs[weakest]
     out["p_best_lower"] = p
+    if weakest != second:
+        out["closest_by_p"] = weakest
     if p < MIN_PROB:
-        return {**out, "clear_winner": False, "why": f"P(best lower) = {p:.2f} < {MIN_PROB}"}
-    return {**out, "clear_winner": True, "why": f"P(best lower) = {p:.3f} on {len(shared)} shared reactions"}
+        return {**out, "clear_winner": False, "why": f"P(best lower than {weakest}) = {p:.2f} < {MIN_PROB}"}
+    return {**out, "clear_winner": True, "why": f"P(best lower) >= {p:.3f} against every model on {len(common)} shared reactions"}
 
 
 def line(v: dict, label: str) -> str:

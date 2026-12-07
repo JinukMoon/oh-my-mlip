@@ -141,7 +141,7 @@ def reaction_fields(key: str, entry: dict) -> dict:
         "metals": sorted(e for e in slab if e not in NOT_METAL),
         "material": material_class(slab) if slab else "unknown",
         "adsorbate": adsorbate_name(ads) if ads else (ads_keys[0] if ads_keys else "unknown"),
-        "family": family(ads) if ads else "other",
+        "family": "vacancy" if ads_keys and ads_keys[0].startswith("vac_") else (family(ads) if ads else "other"),
         "gases": gases,
     }
 
@@ -158,7 +158,7 @@ def fields_from_key(key: str) -> dict:
     ads = parse_formula(prod)
     return {"material": material_class(slab) if slab else "unknown",
             "adsorbate": adsorbate_name(ads) if ads else prod or "unknown",
-            "family": family(ads) if ads else "other"}
+            "family": "vacancy" if prod.startswith("vac_") else (family(ads) if ads else "other")}
 
 
 # ── sources ───────────────────────────────────────────────────────────────────
@@ -482,7 +482,9 @@ def select(index: dict, functional: list[str], exclude_flags: list[str], materia
     return {"query": {"functional": functional, "exclude_flags": exclude_flags, "material": material,
                       "include": include, "exclude": exclude},
             "rule_version": index.get("rule_version"), "n_selected": len(rows),
-            "n_reactions_kept": sum(r["n_kept"] for r in rows), "selected": rows, "rejected": rejected}
+            "n_reactions_kept": sum(r["n_kept"] for r in rows), "selected": rows, "rejected": rejected,
+            "note": "a dataset's functional is what CatHub records for its first few reactions (or the saved "
+                    "survey); a dataset that mixes functionals beyond those can pass unnoticed"}
 
 
 # ── filter ────────────────────────────────────────────────────────────────────

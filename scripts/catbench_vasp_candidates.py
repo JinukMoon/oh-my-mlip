@@ -43,12 +43,12 @@ from pathlib import Path
 RULE_VERSION = "1"
 CELL_TOL = 1e-3          # Angstrom, per lattice-vector component
 SETTING_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "LDAU", "LDAUU", "IVDW", "LSOL", "PREC", "LASPH",
-                "ISMEAR", "SIGMA", "NSW", "IBRION")   # read from INCAR
+                "ISMEAR", "SIGMA", "KSPACING", "KGAMMA", "NSW", "IBRION")   # read from INCAR
 # compared between a slab and an adslab (U per element; KPOINTS = scheme + mesh; POTCAR = the
 # species labels a CONTCAR carries, e.g. Pt_pv, on the slab's elements only -- uploads without
 # POTCAR files cannot show more)
 SIG_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "U", "IVDW", "LSOL", "PREC", "LASPH", "ISMEAR", "SIGMA",
-            "KPOINTS", "POTCAR")
+            "KSPACING", "KGAMMA", "KPOINTS", "POTCAR")
 # adsorbate compositions (element counts); the name is what catbench calls the adsorbate
 ADSORBATES = {
     "H": {"H": 1}, "O": {"O": 1}, "OH": {"O": 1, "H": 1}, "OOH": {"O": 2, "H": 1}, "O2": {"O": 2},
