@@ -1193,3 +1193,13 @@ def test_grace_finetune_names_the_upstream_foundation_model(tmp_path):
         spec = ft_run.build_grace(ctx)
         cfg = yaml.safe_load(spec.config_text)
         assert cfg["potential"]["finetune_foundation_model"] == upstream
+
+
+def test_deepmd_multitask_checkpoint_is_finetuned_from_its_inference_head(tmp_path):
+    """DPA-3.1-3M-FT is a 31-head checkpoint: without --model-branch, deepmd-kit
+    re-initialises the fitting net, so the run must name the head inference uses."""
+    spec = ft_run.build_deepmd(_ctx("DPA-3.1-3M-FT", tmp_path))
+    i = spec.argv.index("--model-branch")
+    assert spec.argv[i + 1] == "Omat24"
+    for single in ("DPA-4.0.1-pro-MPtrj", "DPA-4.1-Air-OAM"):
+        assert "--model-branch" not in ft_run.build_deepmd(_ctx(single, tmp_path)).argv
