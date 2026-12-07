@@ -155,3 +155,25 @@ def test_models_all_is_the_finetune_eligible_versions(tmp_path):
             runnable = ((vs or {}).get("finetune") or {}).get("runnable_as_installed") is True
             assert (ver in real) == (runnable and fam in fc.builder_families(REPO)), ver
     assert "MACE-MH-1-OMAT" not in real and "SevenNet-Omni" in real
+
+
+def test_ft_dataset_runs_from_an_interpreter_without_ase(tmp_path):
+    """`python3 scripts/ft_dataset.py` (AGENTS.md) from a python without numpy/ase
+    re-runs itself in a hub env that has them, or stops with one clear line."""
+    import subprocess
+    xyz = tmp_path / "f.extxyz"
+    xyz.write_text("".join(f"1\nProperties=species:S:1:pos:R:3:forces:R:3 energy={-i}.0 pbc=\"F F F\"\n"
+                           f"Cu 0 0 {i}.0 0 0 0\n" for i in range(3)))
+    proc = subprocess.run([sys.executable, "-S", str(REPO / "scripts" / "ft_dataset.py"), "--input", str(xyz),
+                           "--split", "1.0", "--to", "extxyz-canonical", "--out", str(tmp_path / "o")],
+                          capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "OH_MY_MLIP_HOME": str(REPO)})
+    if proc.returncode == 0:   # a hub env was found and the conversion ran there
+        assert json.loads(proc.stdout.strip().splitlines()[-1])["n_frames_total"] == 3
+    else:                      # CI: no env installed
+        assert "needs numpy and ase" in proc.stderr + proc.stdout
+
+
+def test_hub_python_with_ase_without_a_hub(tmp_path):
+    sys.path.insert(0, str(REPO / "scripts"))
+    import ft_dataset
+    assert ft_dataset.hub_python_with_ase(tmp_path) is None
