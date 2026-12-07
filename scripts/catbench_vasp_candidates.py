@@ -16,7 +16,8 @@ A reaction candidate is a (slab, adslab) pair that
   * differs in composition by added atoms that are non-metals or foreign to the slab (an
     adsorbate, named from ADSORBATES when it is a common species, else by formula), or by
     one removed lattice O (an O vacancy, `vac_O`).
-Gas candidates are molecules of non-metal elements only (H2, H2O, a C12 organic).
+Gas / reference candidates: with --slab, every calc holding none of the clean slabs' elements
+(H2, a C12 organic, S8, Li2S4); without it, molecules of non-metal elements only.
 
 Each reaction group (slab formula, cell, adsorbate, settings) lists ALL slab and ALL
 adslab candidates. A group with more than one of either is `needs_pick`; `--pick F`
@@ -193,8 +194,14 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
     path). Without it every composition difference in a cell is a candidate, including
     sequential steps (OOH from OH) -- formulas alone cannot say which structure is clean."""
     slab_ok = re.compile(slab_re).search if slab_re else (lambda p: True)
-    # a gas-phase reference: only non-metal elements (H2 and H2O as much as a C12 organic)
-    gases = [c for c in calcs if set(c["comp"]) <= NONMETAL]
+    # a reference (gas-phase molecule or other reference): with a slab rule, any calc that
+    # holds none of the clean slabs' metals (H2, H2O on an oxide, a C12 organic, S8, Li2S4);
+    # without one, any calc of non-metal elements only
+    slab_elements = {el for c in calcs if slab_re and slab_ok(c["path"]) for el in c["comp"]} - NONMETAL
+    if slab_elements:
+        gases = [c for c in calcs if not set(c["comp"]) & slab_elements]
+    else:
+        gases = [c for c in calcs if set(c["comp"]) <= NONMETAL]
     surf = [c for c in calcs if c not in gases]
     by_cell = defaultdict(list)
     for c in surf:

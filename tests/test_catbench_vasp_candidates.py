@@ -127,3 +127,14 @@ def test_any_nonmetal_or_foreign_adsorbate_pairs_and_large_molecules_are_gases(t
     _, r = run(tmp_path, "--slab", "/bare$")
     assert {g["adsorbate"] for g in r["groups"]} == {"C3H7", "Li2S4"}
     assert [g["formula"] for g in r["gas_groups"]] == ["C3H8"]
+
+
+def test_references_with_a_slab_rule_include_molecules_with_metals_foreign_to_the_slab(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "s/bare", {"Pt": 16}, -100.0)
+    calc(src, "s/Li2S4", {"Pt": 16, "Li": 2, "S": 4}, -130.0)
+    calc(src, "ref/Li2S4", {"Li": 2, "S": 4}, -25.0, cell=20.0)
+    calc(src, "ref/S8", {"S": 8}, -33.0, cell=20.0)
+    _, r = run(tmp_path, "--slab", "/bare$")
+    assert sorted(g["formula"] for g in r["gas_groups"]) == ["Li2S4", "S8"]
+    assert [g["adsorbate"] for g in r["groups"]] == ["Li2S4"]
