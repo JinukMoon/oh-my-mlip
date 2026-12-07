@@ -195,3 +195,12 @@ def test_every_candidate_says_how_its_run_ended(tmp_path):
     calcs, _ = vc.scan(src)
     assert {c["path"]: c["run"] for c in calcs} == {"s/bare": "stopped_before_NSW", "s/H": "single_point",
                                                      "s/O": "single_point", "s/OH": "hit_NSW", "s/CO": "converged"}
+
+
+def test_kspacing_splits_pairs_only_when_set(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "s/bare", {"Pt": 16}, -100.0, incar="ENCUT = 400\nKSPACING = 0.3\n")
+    calc(src, "s/H", {"Pt": 16, "H": 1}, -104.0, incar="ENCUT = 400\nKSPACING = 0.5\n")
+    _, r = run(tmp_path, "--slab", "/bare$")
+    assert not r["groups"] and r["settings_differ"][0]["differ"] == {"KSPACING": ["0.3", "0.5"]}
+    assert "KSPACING" not in vc.settings_sig({"ENCUT": "400"})   # absent: ids unchanged

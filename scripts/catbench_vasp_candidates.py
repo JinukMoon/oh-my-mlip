@@ -48,7 +48,10 @@ SETTING_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "LDAU", "LDAUU", "IVDW", "LS
 # species labels a CONTCAR carries, e.g. Pt_pv, on the slab's elements only -- uploads without
 # POTCAR files cannot show more)
 SIG_KEYS = ("ENCUT", "ISPIN", "GGA", "METAGGA", "U", "IVDW", "LSOL", "PREC", "LASPH", "ISMEAR", "SIGMA",
-            "KSPACING", "KGAMMA", "KPOINTS", "POTCAR")
+            "KPOINTS", "POTCAR")
+# compared too, but written into the signature only when set, so group ids of data that
+# never sets them stay what they were before these keys were added (picks keep matching)
+SIG_KEYS_IF_SET = ("KSPACING", "KGAMMA")
 # adsorbate compositions (element counts); the name is what catbench calls the adsorbate
 ADSORBATES = {
     "H": {"H": 1}, "O": {"O": 1}, "OH": {"O": 1, "H": 1}, "OOH": {"O": 2, "H": 1}, "O2": {"O": 2},
@@ -216,7 +219,7 @@ def settings_sig(s: dict, elements=None) -> str:
         if k == "POTCAR" and elements is not None:
             return ",".join(x for x in s.get(k, "-").split(",") if x.split(":")[0] in elements) or "-"
         return s.get(k, "-")
-    return ";".join(f"{k}={val(k)}" for k in SIG_KEYS)
+    return ";".join([f"{k}={val(k)}" for k in SIG_KEYS] + [f"{k}={s[k]}" for k in SIG_KEYS_IF_SET if s.get(k) is not None])
 
 
 def kpoints_key(kp: list[str] | None) -> str:
@@ -326,7 +329,7 @@ def group_reactions(calcs: list[dict], slab_re: str | None = None) -> tuple[list
                         if settings_sig(s["settings"], els) != settings_sig(a["settings"], els):
                             mismatch.append({"slab": s["path"], "adslab": a["path"], "adsorbate": ads,
                                              "differ": {k: [s["settings"].get(k), a["settings"].get(k)]
-                                                        for k in SIG_KEYS
+                                                        for k in SIG_KEYS + SIG_KEYS_IF_SET
                                                         if s["settings"].get(k) != a["settings"].get(k)}})
                             continue
                         key = (fs, cell, ads, settings_sig(s["settings"], els))
@@ -453,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     gas = gas_groups(gases)
     errors = apply_picks(groups, json.loads(Path(args.pick).read_text()), gas) if args.pick else []
     apply_prefer(groups, args.prefer)
-    res = {"rule_version": RULE_VERSION, "source": str(src), "cell_tol": CELL_TOL, "setting_keys": SIG_KEYS,
+    res = {"rule_version": RULE_VERSION, "source": str(src), "cell_tol": CELL_TOL, "setting_keys": SIG_KEYS + SIG_KEYS_IF_SET,
            "counts": {"calcs": len(calcs), "skipped": len(skipped), "groups": len(groups),
                       "unique": sum(not g["needs_pick"] for g in groups),
                       "needs_pick": sum(g["needs_pick"] for g in groups),
