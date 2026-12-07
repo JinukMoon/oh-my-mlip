@@ -1,0 +1,9223 @@
+{
+ "datasets": [
+  {
+   "adsorbates": {
+    "H": 927,
+    "O": 893,
+    "OH": 808
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "Quantum Espresso"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 927,
+    "O": 1701
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "O2"
+   ],
+   "materials": {
+    "alloy": 2026,
+    "metal": 570,
+    "silicide": 32
+   },
+   "metals": [
+    "Ag",
+    "Al",
+    "Au",
+    "Ca",
+    "Cd",
+    "Ce",
+    "Co",
+    "Cu",
+    "Dy",
+    "Fe",
+    "Ga",
+    "Hf",
+    "In",
+    "Ir",
+    "Li",
+    "Mg",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Nd",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pr",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Sm",
+    "Sn",
+    "Ta",
+    "Tb",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 2628,
+   "pubId": "AlonsoStrain2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1039/D4CY00491D",
+    "journal": " Catalysis Science & Technology",
+    "title": "Application of machine learning to discover new intermetallic catalysts for the hydrogen evolution and the oxygen reduction reactions",
+    "year": 2024
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Al",
+    "Au",
+    "Ca",
+    "Cd",
+    "Ce",
+    "Co",
+    "Cu",
+    "Dy",
+    "Fe",
+    "Ga",
+    "Hf",
+    "In",
+    "Ir",
+    "Li",
+    "Mg",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Nd",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pr",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Si",
+    "Sm",
+    "Sn",
+    "Ta",
+    "Tb",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "9b71dd1799062e3a39e38f072ba89b5dff9ef66860093afdedff75b5aedfc857",
+    "url": "https://catbench.org/benchmark/AlonsoStrain2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 64,
+    "OH": 64,
+    "OOH": 64
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.3.5"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE-D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 192
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 192
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Hf",
+    "Mn",
+    "Nb",
+    "Ni",
+    "Pt",
+    "Sc",
+    "Ti",
+    "V",
+    "Y",
+    "Zn"
+   ],
+   "n_reactions": 192,
+   "pubId": "AraComputational2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.3389/fchem.2022.873609",
+    "journal": "Frontiers in Chemistry",
+    "title": "Computational Screening of Single-Metal-Atom Embedded Graphene-Based Electrocatalysts Stabilized by Heteroatoms",
+    "year": 2022
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "B",
+    "C",
+    "Co",
+    "Cr",
+    "Fe",
+    "Hf",
+    "Mn",
+    "N",
+    "Nb",
+    "Ni",
+    "O",
+    "P",
+    "Pt",
+    "S",
+    "Sc",
+    "Ti",
+    "V",
+    "Y",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "c8a1561cb7dd4f2cbe3f221874ac47a8f7f3f58b1ced4afe0d52fc2c9908ce19",
+    "url": "https://catbench.org/benchmark/AraComputational2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 23,
+    "OH": 23,
+    "OOH": 21
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP 5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 67
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 67
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Fe",
+    "Mn",
+    "Ni",
+    "Pt"
+   ],
+   "n_reactions": 67,
+   "pubId": "BackPrediction2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsami.8b15428",
+    "journal": "ACS Appl. Mater. Interfaces",
+    "title": "Prediction of Stable and Active (Oxy-Hydro) Oxide Nanoislands on Noble-Metal Supports for Electrochemical Oxygen Reduction Reaction",
+    "year": 2018
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Fe",
+    "H",
+    "Mn",
+    "Ni",
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "e8f4199de9a420ac478f5e69163cc53109eddd4ea82dbed9bf13dc872d7335bd",
+    "url": "https://catbench.org/benchmark/BackPrediction2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 47,
+    "OH": 47,
+    "OOH": 47
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 141
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "carbide": 27,
+    "mixed-anion": 84,
+    "silicide": 30
+   },
+   "metals": [
+    "Ag",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 141,
+   "pubId": "BackSingle2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/cctc.201800447",
+    "journal": "ChemCatChem",
+    "title": "Single Metal Atoms Anchored in Two-Dimensional Materials:Bifunctional Catalysts for Fuel Cell Applications",
+    "year": 2018
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "B",
+    "C",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "N",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru",
+    "Si"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "3df6b79d0c765667d125c01ef52d1c064c069384b9cc78bcec23f0fb42c2d927",
+    "url": "https://catbench.org/benchmark/BackSingle2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 16,
+    "OH": 18,
+    "OOH": 17
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U_2eV",
+     "PBE+U_5.5eV"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 51
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 51
+   },
+   "metals": [
+    "La",
+    "Ni"
+   ],
+   "n_reactions": 51,
+   "pubId": "BaeumerTuning2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41563-020-00877-1",
+    "journal": "Nature Materials",
+    "title": "Tuning electrochemically driven surface transformation in atomically flat LaNiO3 thin films for enhanced water electrolysis",
+    "year": 2021
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "La",
+    "Ni",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "fe999c262eda94a4e6033ed9c4ca5d7488b2fe655c97dcb15fdf6943a281f579",
+    "url": "https://catbench.org/benchmark/BaeumerTuning2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 84,
+    "OH": 84,
+    "OOH": 82
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP 5.4.1"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 250
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 250
+   },
+   "metals": [
+    "Ce",
+    "Co",
+    "Cr",
+    "Fe",
+    "Hf",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Ta",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "n_reactions": 250,
+   "pubId": "BajdichWO32018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Unpublished",
+    "title": "WO3 surface doping for OER to be published",
+    "year": 2018
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ce",
+    "Co",
+    "Cr",
+    "Fe",
+    "H",
+    "Hf",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "O",
+    "Ta",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "54e9db27524b788f3e35d0b8f1d160a360eb472591dbacf9bd16d9f9eb2ccce1",
+    "url": "https://catbench.org/benchmark/BajdichWO32018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 23,
+    "N": 23,
+    "O": 23
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "GGA-RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 23,
+    "N": 23,
+    "O": 23
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "N2"
+   ],
+   "materials": {
+    "metal": 69
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "Lu",
+    "Mo",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "n_reactions": 69,
+   "pubId": "BalzarettiDensity2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jctc.4c00345",
+    "journal": "Journal of Chemical Theory and Computation",
+    "title": "Density Functional Tight-Binding Models for Band Structures of Transition-Metal Alloys and Surfaces across the <i>d</i>-Block",
+    "year": 2024
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "Lu",
+    "Mo",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "d13be60b6aa22553277dc6dfead1f87029601bfaae35e5ea8e8d35e5abe3b8cf",
+    "url": "https://catbench.org/benchmark/BalzarettiDensity2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C3H6O": 3,
+    "O": 92,
+    "OH": 52,
+    "OOH": 3
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.4.2"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 3,
+    "O": 147
+   },
+   "gases": [
+    "C3H6",
+    "H2",
+    "H2O",
+    "O2"
+   ],
+   "materials": {
+    "oxide": 150
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Hf",
+    "In",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "n_reactions": 150,
+   "pubId": "BaseraImplications2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/advs.202517229",
+    "journal": "Advanced Science",
+    "title": "Crossing the Oxo\u2010Peroxo Wall for Selective Electrochemical Epoxidation",
+    "year": 2025
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "H",
+    "Hf",
+    "In",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "O",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "1d428d545a61e2e9fd4f820d5be036734941cf6e50552e7e9872f2984e4b19d1",
+    "url": "https://catbench.org/benchmark/BaseraImplications2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 20,
+    "OH": 20,
+    "OOH": 14
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.3.2"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 54
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 54
+   },
+   "metals": [
+    "Cu",
+    "Fe"
+   ],
+   "n_reactions": 54,
+   "pubId": "Baserarole2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.4c18147",
+    "journal": "Journal of the American Chemical Society",
+    "title": "The Role of Cu<sup>3+</sup> in the Oxygen Evolution Activity of Copper Oxides",
+    "year": 2025
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu",
+    "Fe",
+    "H",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "c9d2847da33519400516af2eea759202304c35ae9fbad355d985d210e660b8be",
+    "url": "https://catbench.org/benchmark/Baserarole2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 91,
+    "OH": 94
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 185
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 185
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Hg",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 185,
+   "pubId": "BothraExtendedICOHP2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.6c03326",
+    "journal": "The Journal of Physical\nChemistry C",
+    "title": "Descriptor of Nonlocal\nEffects in Oxidative Adsorption\non Metal Oxides",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Hg",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "O",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "00f6b95da082cf23742dd4f2dd347d121408574bea1f63167a90303fd54b3820",
+    "url": "https://catbench.org/benchmark/BothraExtendedICOHP2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O2": 10
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 10
+   },
+   "gases": [
+    "O2"
+   ],
+   "materials": {
+    "mixed-anion": 5,
+    "oxide": 5
+   },
+   "metals": [
+    "Li",
+    "Mn",
+    "Na"
+   ],
+   "n_reactions": 10,
+   "pubId": "BothraSodium2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/adfm.202417758",
+    "journal": "Advanced Functional Materials",
+    "title": "Coupling Anionic Oxygen Redox with Selenium for Stable High\u2010Voltage Sodium Layered Oxide Cathodes",
+    "year": 2024
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Li",
+    "Mn",
+    "Na",
+    "O",
+    "Se"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "f8818e224d9b93b9423fecda3159789bcb37b2d8157f62ab2457d5a876b8645b",
+    "url": "https://catbench.org/benchmark/BothraSodium2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 1,
+    "O2": 1,
+    "OH": 1,
+    "OOH": 1
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 1,
+    "O": 3
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 4
+   },
+   "metals": [],
+   "n_reactions": 4,
+   "pubId": "BukasORR2017",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.8b02813",
+    "journal": "ACS Catalysis",
+    "title": "Combining Experiment and Theory to Unravel the Mechanism of Two-Electron Oxygen Reduction at a Selective and Active Co-Catalyst",
+    "year": 2018
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "fbbae073f397df52d35760cc61b9f0ce575f35c9e631c612b75d9e4aa988fadd",
+    "url": "https://catbench.org/benchmark/BukasORR2017.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C3H6O3": 36,
+    "C3H7O3": 24,
+    "C3H8O3": 6
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP_5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdw"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 66
+   },
+   "gases": [
+    "CH4",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 66
+   },
+   "metals": [
+    "Ag",
+    "Cu",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh"
+   ],
+   "n_reactions": 66,
+   "pubId": "CamposEfficient2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1016/j.electacta.2021.139283",
+    "journal": "Electrochimica Acta",
+    "title": "Efficient Screening of Bi-Metallic Electrocatalysts for Glycerol Valorization",
+    "year": 2021
+   },
+   "reactions": [
+    "C2+ chemistry"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Cu",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "8143bd79eba9dfe5230d42655f25ae289191f5d7cbeb762f08938a44a3723201",
+    "url": "https://catbench.org/benchmark/CamposEfficient2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C16H25O2": 1,
+    "C16H26O2": 3,
+    "H": 1,
+    "H2O": 3,
+    "O": 3,
+    "OH": 2
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 4,
+    "H": 1,
+    "O": 8
+   },
+   "gases": [
+    "C16H26O2",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 6,
+    "oxide": 7
+   },
+   "metals": [
+    "Mn",
+    "Zn"
+   ],
+   "n_reactions": 13,
+   "pubId": "CarlsonLiquidcrystal2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41560-024-01638-z",
+    "journal": "Submitted",
+    "title": "Liquidcrystal interphase in electrolytes with soft templating effects for aqueous dual-electrode-free batteries",
+    "year": 2024
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Mn",
+    "O",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "ebceec93470515c104282fc8f619f9e3f155c80b596d7ee60ae2a72ae76b340c",
+    "url": "https://catbench.org/benchmark/CarlsonLiquidcrystal2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 37,
+    "OH": 43,
+    "OOH": 44
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASPsol-5.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 124
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 124
+   },
+   "metals": [
+    "K",
+    "Mn"
+   ],
+   "n_reactions": 124,
+   "pubId": "CarlsonpH-dependent2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "pH-dependent Scaling Relations and Ion Insertion Promote Bifunctional Oxygen Electrocatalysis on MnO2",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "K",
+    "Mn",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "1ca7ee7ba8c9b487c24b250c9ad21b685d7adc271689e4191d2bcc861566ab09",
+    "url": "https://catbench.org/benchmark/CarlsonpH-dependent2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 2
+   },
+   "dft": {
+    "base": [
+     "EXX100",
+     "HSE06",
+     "PBE"
+    ],
+    "code": [
+     "VASP 5.4.1"
+    ],
+    "flags": [],
+    "functional": [
+     "EXX100",
+     "HSE06",
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 2
+   },
+   "gases": [
+    "H2"
+   ],
+   "materials": {
+    "oxide": 2
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 2,
+   "pubId": "ChenUnderstanding2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41467-018-05511-y",
+    "journal": "Nature Communications",
+    "title": "Understanding the apparent fractional charge of protons in the aqueous electrochemical double layer",
+    "year": 2018
+   },
+   "reactions": [
+    "HER"
+   ],
+   "slab_elements": [
+    "H",
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "47cfdb51b96ecc92ffd88419c8f78a4cb42703e90fcaa8753d35dab51a18b495",
+    "url": "https://catbench.org/benchmark/ChenUnderstanding2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO": 4
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 4
+   },
+   "gases": [
+    "CO"
+   ],
+   "materials": {
+    "metal": 1,
+    "oxide": 3
+   },
+   "metals": [
+    "Co",
+    "Pt"
+   ],
+   "n_reactions": 4,
+   "pubId": "ChungEnhancing2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.6c10886",
+    "journal": "Journal of the American\nChemical Society",
+    "title": "Enhancing\nCO Oxidation Rate via Electronic Tuning\nof CO Binding on Bimetallic Nanoparticle Catalysts",
+    "year": 2026
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "Co",
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "06a785efdc6f7be083cbd677974e82fc134a1f916cb3531a65bace329a165227",
+    "url": "https://catbench.org/benchmark/ChungEnhancing2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "COOH/OCHO": 21,
+    "H": 15
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 21,
+    "H": 15
+   },
+   "gases": [
+    "CO2",
+    "H2"
+   ],
+   "materials": {
+    "metal": 36
+   },
+   "metals": [
+    "Ag"
+   ],
+   "n_reactions": 36,
+   "pubId": "ClarkInfluence2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.9b00260",
+    "journal": "ACS Catalysis",
+    "title": "Influence of Atomic Surface Structure on the Activity of Ag for the Electrochemical Reduction of CO2 to CO",
+    "year": 2019
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER"
+   ],
+   "slab_elements": [
+    "Ag"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "c39af979cb0ec7951e74fad9aa743aec550ed82d35e0c76e2395663df76fdc09",
+    "url": "https://catbench.org/benchmark/ClarkInfluence2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 162,
+    "OH": 163
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 325
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 325
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sb",
+    "Sc",
+    "Sn",
+    "Ta",
+    "Tc",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 325,
+   "pubId": "ComerGeneralized2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.4c00111",
+    "journal": "ACS Catalysis",
+    "title": "Prediction of O and OH Adsorption on Transition Metal Oxide Surfaces from Bulk Descriptors",
+    "year": 2024
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "O",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sb",
+    "Sc",
+    "Sn",
+    "Ta",
+    "Tc",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "b5d64e67f6683e9549d969ce766525da7395f4ddb563c7bff5992325a3ec8b70",
+    "url": "https://catbench.org/benchmark/ComerGeneralized2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 66,
+    "OH": 66
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 132
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 132
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sn",
+    "Ta",
+    "Tc",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 132,
+   "pubId": "ComerUnraveling2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.2c02381",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Unraveling Electronic Trends in O* and OH* Surface Adsorption in the MO<sub>2</sub> Transition-Metal Oxide Series",
+    "year": 2022
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "O",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sn",
+    "Ta",
+    "Tc",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "40500f66505553c0702829963de2a365b3299d59705ebdb95716c066e4cf08d3",
+    "url": "https://catbench.org/benchmark/ComerUnraveling2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 65,
+    "OH": 169,
+    "OOH": 169
+   },
+   "dft": {
+    "base": [
+     "TPSSh-smd-ts+zpe+d3"
+    ],
+    "code": [
+     "Gaussian16"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "TPSSh-smd-ts+zpe+d3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 403
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 403
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Mn",
+    "Ni",
+    "Ru"
+   ],
+   "n_reactions": 403,
+   "pubId": "CraigHigh-throughput2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1016/j.xcrp.2021.100492",
+    "journal": "Cell. Rep. Phys. Sci.",
+    "title": "High-throughput screening and rational design to drive discovery in molecular water oxidation catalysis",
+    "year": 2021
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Co",
+    "Cr",
+    "Fe",
+    "H",
+    "Mn",
+    "N",
+    "Ni",
+    "O",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "41d7f4603b9b9c38ca3da3883b1d6b8ef205da4b4d11f0f4a9a90c3b69ffdfea",
+    "url": "https://catbench.org/benchmark/CraigHigh-throughput2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C6H6O4": 2,
+    "C6H8O4": 2,
+    "H": 2
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE+D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 4,
+    "H": 2
+   },
+   "gases": [
+    "C6H6O4",
+    "C6H8O4",
+    "H2"
+   ],
+   "materials": {
+    "metal": 6
+   },
+   "metals": [
+    "Pd"
+   ],
+   "n_reactions": 6,
+   "pubId": "DStructure2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1039/D3GC03021K",
+    "journal": "Green Chemistry",
+    "title": "Structure sensitivity of the electrochemical hydrogenation of <i>cis</i>,<i>cis</i>-muconic acid to hexenedioic acid and adipic acid",
+    "year": 2024
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "HER"
+   ],
+   "slab_elements": [
+    "Pd"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "598ca37fe72f69de719cfe67a33bd127bcc1dbb28d1f843765d3f73167c4a24a",
+    "url": "https://catbench.org/benchmark/DStructure2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 20,
+    "H2N2": 5,
+    "H2NS": 3,
+    "H3NS": 3,
+    "HS": 13,
+    "N": 3,
+    "N2": 10,
+    "N2H": 13,
+    "NH": 2,
+    "NH2": 8
+   },
+   "dft": {
+    "base": [
+     "FNDMC-RPBE+U-2"
+    ],
+    "code": [
+     "QMCPACK-3.17.9"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "FNDMC-RPBE+U-2"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 20,
+    "N": 47,
+    "S": 13
+   },
+   "gases": [
+    "H2",
+    "H2S",
+    "N2"
+   ],
+   "materials": {
+    "mixed-anion": 80
+   },
+   "metals": [
+    "Fe",
+    "Mo",
+    "V"
+   ],
+   "n_reactions": 80,
+   "pubId": "DheerNitrogenase2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Nitrogenase New Perspective on the Limitations of Nitrogen Reduction in the Nitrogenase System",
+    "year": 2025
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "S chemistry"
+   ],
+   "slab_elements": [
+    "C",
+    "Fe",
+    "H",
+    "Mo",
+    "N",
+    "O",
+    "S",
+    "V"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "b55e5fbb6d6aaafbd588bc3cd34f772456d549c6c8d7d673470330d8504c4f72",
+    "url": "https://catbench.org/benchmark/DheerNitrogenase2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 28,
+    "H2N2": 5,
+    "H2NS": 4,
+    "H3NS": 4,
+    "HS": 10,
+    "N": 4,
+    "N2": 11,
+    "N2H": 9,
+    "NH": 3,
+    "NH2": 8,
+    "NH3": 5
+   },
+   "dft": {
+    "base": [
+     "FNDMC-RPBE+U-2",
+     "FNDMC-RPBE+U-4.3"
+    ],
+    "code": [
+     "QMCPACK-4.2.9"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "FNDMC-RPBE+U-2",
+     "FNDMC-RPBE+U-4.3"
+    ],
+    "source": "cathub reactions first:3"
+   },
+   "families": {
+    "H": 28,
+    "N": 53,
+    "S": 10
+   },
+   "gases": [
+    "H2",
+    "H2S",
+    "N2",
+    "NH3"
+   ],
+   "materials": {
+    "mixed-anion": 91
+   },
+   "metals": [
+    "Fe",
+    "Mo",
+    "V"
+   ],
+   "n_reactions": 91,
+   "pubId": "DheerRefinement2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Refinement of the Electrochemical Description of the Nitrogenase Cofactor: Ground States, Activation and N2 Selectivity from Quantum Monte Carlo",
+    "year": 2026
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "S chemistry"
+   ],
+   "slab_elements": [
+    "C",
+    "Fe",
+    "H",
+    "Mo",
+    "N",
+    "O",
+    "S",
+    "V"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "74386c4234779dfb9cb17c36d4a2da2106a0992c3bdf625b4dba21cf62ab796b",
+    "url": "https://catbench.org/benchmark/DheerRefinement2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 334,
+    "O": 378,
+    "OH": 189
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE_400eV"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 334,
+    "O": 567
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "O2"
+   ],
+   "materials": {
+    "metal": 291,
+    "mixed-anion": 16,
+    "oxide": 594
+   },
+   "metals": [
+    "Ag",
+    "Al",
+    "Au",
+    "Ba",
+    "Bi",
+    "Ca",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "K",
+    "La",
+    "Mg",
+    "Mn",
+    "Mo",
+    "Na",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sb",
+    "Sc",
+    "Sn",
+    "Sr",
+    "Ta",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 901,
+   "pubId": "DickensElectronic2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1016/j.susc.2018.11.019",
+    "journal": "Surface Science",
+    "title": "An Electronic Structure Descriptor for Oxygen Reactivity at Metal and Metal-Oxide Surfaces",
+    "year": 2018
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Al",
+    "As",
+    "Au",
+    "B",
+    "Ba",
+    "Bi",
+    "Ca",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "K",
+    "La",
+    "Mg",
+    "Mn",
+    "Mo",
+    "Na",
+    "Nb",
+    "Ni",
+    "O",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sb",
+    "Sc",
+    "Si",
+    "Sn",
+    "Sr",
+    "Ta",
+    "Te",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "150f66349da600de6ad8b93a98f09da96a1bcba2722a4260bf90aaa63d436e96",
+    "url": "https://catbench.org/benchmark/DickensElectronic2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CHO": 1,
+    "CO": 2,
+    "H": 1
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.4.2"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 3,
+    "H": 1
+   },
+   "gases": [
+    "CO",
+    "H2"
+   ],
+   "materials": {
+    "mixed-anion": 4
+   },
+   "metals": [
+    "Co",
+    "K"
+   ],
+   "n_reactions": 4,
+   "pubId": "E.Molecular2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.NNN/...",
+    "journal": "TBD",
+    "title": "Molecular Approaches to the Mechanism of CO2 Reduction to Methanol by Cobalt Phthalocyanine",
+    "year": 2026
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER"
+   ],
+   "slab_elements": [
+    "C",
+    "Co",
+    "H",
+    "K",
+    "N"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "4f4b00302c1970703a69e7489fc55ccd9bb2baacac182cd3c61ebe0dbf9de788",
+    "url": "https://catbench.org/benchmark/E.Molecular2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO2": 21
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 21
+   },
+   "gases": [
+    "CO2"
+   ],
+   "materials": {
+    "oxide": 21
+   },
+   "metals": [
+    "In",
+    "K"
+   ],
+   "n_reactions": 21,
+   "pubId": "ErdemEnhancing2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Enhancing Low Temperature Reverse Water-Gas Shift Activity of Cu-In catalyst with Potassium",
+    "year": 2026
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "In",
+    "K",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "18dfd45a6aafdbc671bec6560576a46adb059a93b6b0f714823447a9257bd341",
+    "url": "https://catbench.org/benchmark/ErdemEnhancing2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 18,
+    "OH": 12,
+    "OOH": 6
+   },
+   "dft": {
+    "base": [
+     "SD-FNDMC-2x2"
+    ],
+    "code": [
+     "QMCPACK"
+    ],
+    "flags": [],
+    "functional": [
+     "SD-FNDMC-2x2"
+    ],
+    "source": "cathub reactions first:3"
+   },
+   "families": {
+    "O": 36
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "O",
+    "O2",
+    "OH",
+    "OOH"
+   ],
+   "materials": {
+    "metal": 36
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 36,
+   "pubId": "FantaQMCRefCorrection2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1103/cgmx-p5n9",
+    "journal": "Physical Review B",
+    "title": "Molecular reference corrections for quantum Monte Carlo adsorption energies",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "7e7ccae44cc13550dec8d1a0e4f57c471088b9b1c8bd1564a765b31d7d95b36f",
+    "url": "https://catbench.org/benchmark/FantaQMCRefCorrection2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CH3O2": 4,
+    "CHO": 56,
+    "CO": 40,
+    "H": 56
+   },
+   "dft": {
+    "base": [
+     "FNDMC"
+    ],
+    "code": [
+     "QMCPACK-3.17.9"
+    ],
+    "flags": [],
+    "functional": [
+     "FNDMC"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 100,
+    "H": 56
+   },
+   "gases": [
+    "CO",
+    "H",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 156
+   },
+   "metals": [
+    "Cu"
+   ],
+   "n_reactions": 156,
+   "pubId": "FantaQMCcopperCO2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpclett.4c03409",
+    "journal": "The Journal of Physical Chemistry Letters",
+    "title": "Resolution of Selectivity Steps of CO Reduction Reaction on Copper by Quantum Monte Carlo",
+    "year": 2025
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER"
+   ],
+   "slab_elements": [
+    "Cu"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "63c748222405c1107a56686d704999af0f6eda8441b29ddf6c58d1dc43b5ecda",
+    "url": "https://catbench.org/benchmark/FantaQMCcopperCO2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 6,
+    "OH": 6,
+    "OOH": 4
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP 5.3.5"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U=1"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 16
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 16
+   },
+   "metals": [
+    "Au",
+    "Co"
+   ],
+   "n_reactions": 16,
+   "pubId": "FesterEdge2017",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/ncomms14169",
+    "journal": "Nature Communications",
+    "title": "Edge reactivity and water-assisted dissociation on cobalt oxide nanoislands",
+    "year": 2017
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Au",
+    "Co",
+    "H",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "20de6d0d2112b2be647c4aa1bdf8d4d14b372c3b96916d2f5128b7f45d18884c",
+    "url": "https://catbench.org/benchmark/FesterEdge2017.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 32,
+    "OH": 32,
+    "OOH": 32
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 96
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 96
+   },
+   "metals": [
+    "Ir"
+   ],
+   "n_reactions": 96,
+   "pubId": "FloresActive2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.chemmater.0c01894",
+    "journal": "Chemistry of Materials",
+    "title": "Active Learning Accelerated Discovery of Stable IrOx Polymorphs for the Oxygen Evolution Reaction",
+    "year": 2020
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "Ir",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "75e738d3da28ba212270ecda51bca4076a53818a0d9db52a23e29e8498c963da",
+    "url": "https://catbench.org/benchmark/FloresActive2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO2": 1
+   },
+   "dft": {
+    "base": [
+     "HSE06",
+     "RPBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "HSE06",
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 1
+   },
+   "gases": [
+    "CO2"
+   ],
+   "materials": {
+    "oxide": 1
+   },
+   "metals": [
+    "Au",
+    "Na"
+   ],
+   "n_reactions": 1,
+   "pubId": "GauthierFacile2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.9b10205",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Facile Electron Transfer to CO2 during Adsorption at the Metal | Solution Interface",
+    "year": 2019
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "Au",
+    "H",
+    "Na",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "07f9c7c9f89c04fdee9ffd8c1d250b649cacf39fb2a9dd154d6891ef3f7d4b93",
+    "url": "https://catbench.org/benchmark/GauthierFacile2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 1,
+    "O2": 1,
+    "OH": 1,
+    "OOH": 1
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 4
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 4
+   },
+   "metals": [
+    "Ir"
+   ],
+   "n_reactions": 4,
+   "pubId": "GauthierSolvation2017",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.7b02383",
+    "journal": "JPCC",
+    "title": "Solvation Effects for Oxygen Evolution Reaction Catalysis on IrO2(110)",
+    "year": 2017
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "Ir",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "f85003595cca9f9ae6abacb08e7b68a972a2b43533b253ba38a73a499c075feb",
+    "url": "https://catbench.org/benchmark/GauthierSolvation2017.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 27,
+    "C2HO2": 25,
+    "C2O": 23,
+    "C2O2": 7,
+    "CH": 6,
+    "CH2": 12,
+    "CHO": 12,
+    "CO": 37,
+    "COOH/OCHO": 24,
+    "Cu": 139,
+    "H": 12,
+    "OH": 27
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE_-0.413VSHE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 118,
+    "C2+": 55,
+    "H": 12,
+    "O": 27,
+    "adatom": 139
+   },
+   "gases": [
+    "CO",
+    "CO2",
+    "Cu",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 351
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ni",
+    "Pd",
+    "Pt"
+   ],
+   "n_reactions": 351,
+   "pubId": "Gauthierrole2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "https://doi.org/10.1021/acsenergylett.1c01485",
+    "journal": "ACS Energy Lett",
+    "title": "The role of roughening in enhancing selectivity to C2+ products during CO2 electroreduction on copper",
+    "year": 2021
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ni",
+    "Pd",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "de53274614ca6de4ce51bb9fad392659961172c60df0ea8cfb37c5f065449b39",
+    "url": "https://catbench.org/benchmark/Gauthierrole2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 48,
+    "CO": 48,
+    "N": 48,
+    "NO": 48,
+    "O": 48
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "cathub reactions first:3"
+   },
+   "families": {
+    "C1": 96,
+    "N": 96,
+    "O": 48
+   },
+   "gases": [
+    "CO",
+    "N2",
+    "NO",
+    "O2"
+   ],
+   "materials": {
+    "metal": 240
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 240,
+   "pubId": "GoswamiHigh-throughput2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41524-026-02220-9",
+    "journal": "NPJ Computational Materials",
+    "title": "High-throughput design of catalytic materials for NOx reduction from aircrafts emissions",
+    "year": 2026
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "72ce2771604bce3b6896d7b12d304c3a08f74a81d7c5b9646351fc2633b06171",
+    "url": "https://catbench.org/benchmark/GoswamiHigh-throughput2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Ag": 36,
+    "Cu": 36
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "cathub reactions first:3"
+   },
+   "families": {
+    "adatom": 72
+   },
+   "gases": [
+    "Ag",
+    "Cu"
+   ],
+   "materials": {
+    "metal": 72
+   },
+   "metals": [
+    "Ag",
+    "Cu"
+   ],
+   "n_reactions": 72,
+   "pubId": "GoswamiInverse2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.6c01296",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Inverse Design of Ag\u2013Cu Bimetallic Alloys: Tuning C\n                    <sub>1+</sub>\n                    Selectivity during CO\n                    <sub>2</sub>\n                    Electroreduction",
+    "year": 2026
+   },
+   "reactions": [
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Cu"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "87810d2f3c0cbc7d21a89a328e477715b7f2351657c1f51fc3deb5fa498f6f56",
+    "url": "https://catbench.org/benchmark/GoswamiInverse2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 13,
+    "OH": 13,
+    "OOH": 11
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 37
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "carbide": 3,
+    "mixed-anion": 27,
+    "oxide": 7
+   },
+   "metals": [
+    "Ce"
+   ],
+   "n_reactions": 37,
+   "pubId": "GrewalHighly2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/adsu.202000048",
+    "journal": "Advanced Sustainable Systems",
+    "title": "Highly Active Bifunctional Oxygen Electrocatalytic Sites Realized in Ceria\u2013Functionalized Graphene",
+    "year": 2020
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Ce",
+    "H",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "ab6ad1970820d8ef21123e42761bcb7e4f21101527d35dae6db195fca0c944fd",
+    "url": "https://catbench.org/benchmark/GrewalHighly2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Pd": 70,
+    "Pt": 69
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "adatom": 139
+   },
+   "gases": [
+    "Pd",
+    "Pt"
+   ],
+   "materials": {
+    "alloy": 18,
+    "metal": 121
+   },
+   "metals": [
+    "Pd",
+    "Pt"
+   ],
+   "n_reactions": 139,
+   "pubId": "GrugerAb2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Ab initio simulation of alloy-based nanoparticles using Kinetic Monte Carlo",
+    "year": 2026
+   },
+   "reactions": [
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Pd",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "87f772c5168985a3d4ac91be0f8731e4be49825914e9fd05945e0d485437d259",
+    "url": "https://catbench.org/benchmark/GrugerAb2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "N": 21,
+    "NO": 21,
+    "NOPt2": 14,
+    "NOPt3": 7,
+    "NPt2": 14,
+    "NPt3": 7,
+    "O": 21,
+    "OPt2": 14,
+    "OPt3": 7,
+    "Pt2": 14,
+    "Pt3": 7
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum-Espresso"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "N": 84,
+    "O": 21,
+    "adatom": 21,
+    "other": 21
+   },
+   "gases": [
+    "N2",
+    "NO",
+    "O2",
+    "Pt"
+   ],
+   "materials": {
+    "alloy": 54,
+    "metal": 93
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 147,
+   "pubId": "HalldinAssessing2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1016/j.checat.2023.100636",
+    "journal": "Chem Catalysis",
+    "title": "Assessing catalytic rates of bimetallic nanoparticles\u00a0with active-site specificity: A case study using NO decomposition",
+    "year": 2023
+   },
+   "reactions": [
+    "NRR",
+    "OER/ORR",
+    "metal adatom",
+    "other"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "ca51077a4d9d03903422191d8bed5958acd63bfa440a4c6cccc66a3ef2c071de",
+    "url": "https://catbench.org/benchmark/HalldinAssessing2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 36,
+    "OH": 36,
+    "OOH": 12
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 84
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 84
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Mn",
+    "Ni",
+    "Zn"
+   ],
+   "n_reactions": 84,
+   "pubId": "HamkinsCoordination2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41467-026-70982-3",
+    "journal": "Nature Communications",
+    "title": "Modulating coordinate site occupancy in high-entropy spinel electrocatalysts",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Mn",
+    "Ni",
+    "O",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "13e2e78deff999860e49927beeab7a7d38a6cd68e4ce5fb5ddffd55ae207f687",
+    "url": "https://catbench.org/benchmark/HamkinsCoordination2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H2O3": 3,
+    "HO3": 2,
+    "O": 11,
+    "OH": 20,
+    "OOH": 1
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.4.1"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 37
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 37
+   },
+   "metals": [
+    "Ag",
+    "Pt",
+    "Ti"
+   ],
+   "n_reactions": 37,
+   "pubId": "HamkinsPtSupport2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.6c00559",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Electronic Role of a Buried Platinum Layer in TiO\n                    <sub>2</sub>\n                    for Selective Two-Electron Water Oxidation to H\n                    <sub>2</sub>\n                    O\n                    <sub>2</sub>",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "O",
+    "Pt",
+    "Ti"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "de9be2cea07460707f52109684e8439ca0de2ed93dd9a45e78db27feb5b5e63a",
+    "url": "https://catbench.org/benchmark/HamkinsPtSupport2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 17,
+    "C2H": 13,
+    "C2H2": 56,
+    "C2H3": 34,
+    "C2H4": 73,
+    "C2H5": 22,
+    "CH": 19,
+    "CH2": 17,
+    "CH2CH2": 13,
+    "CH3": 114,
+    "CH3CH": 7,
+    "H": 40
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 167,
+    "C2+": 198,
+    "H": 40,
+    "other": 20
+   },
+   "gases": [
+    "C2H2",
+    "C2H4",
+    "C2H6",
+    "CH4",
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "alloy": 155,
+    "metal": 270
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hg",
+    "In",
+    "Ir",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sn",
+    "Ta",
+    "Ti",
+    "W",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 425,
+   "pubId": "HansenFirst2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.26434/chemrxiv.7438889.v1",
+    "journal": "ChemRxiv",
+    "title": "First Principles Micro-kinetic Model of Catalytic Non-oxidative Dehydrogenation of Ethane over Close-packed Metallic Facets",
+    "year": 2018
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "other"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hg",
+    "In",
+    "Ir",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sn",
+    "Ta",
+    "Ti",
+    "W",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "a8200590559ad48197dbcef1042172448a9c29862002a47721b1680bf859b3e3",
+    "url": "https://catbench.org/benchmark/HansenFirst2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C18H37N": 1,
+    "C18H38N": 1,
+    "C28H28P2": 1,
+    "C28H30P2": 1
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.2.1"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 4
+   },
+   "gases": [
+    "C18H37N",
+    "C18H38N",
+    "C28H28P2",
+    "C28H30P2"
+   ],
+   "materials": {
+    "bromide": 4
+   },
+   "metals": [
+    "Cs",
+    "Pb"
+   ],
+   "n_reactions": 4,
+   "pubId": "HassanBidentate2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.4c13724",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Bidentate Lewis Base Ligand-Mediated Surface Stabilization and Modulation of the Electronic Structure of CsPbBr<sub>3</sub> Perovskite Nanocrystals",
+    "year": 2024
+   },
+   "reactions": [
+    "C2+ chemistry"
+   ],
+   "slab_elements": [
+    "Br",
+    "Cs",
+    "Pb"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "100a307b93b7313134a816b4536c9d37b1377f6a4d38b3954790179310d67f52",
+    "url": "https://catbench.org/benchmark/HassanBidentate2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 6,
+    "CH": 6,
+    "CO": 6,
+    "H": 6,
+    "N": 6,
+    "NO": 6,
+    "O": 6,
+    "S": 6
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 18,
+    "H": 6,
+    "N": 12,
+    "O": 6,
+    "S": 6
+   },
+   "gases": [
+    "C",
+    "CH",
+    "CO",
+    "H",
+    "N",
+    "NO",
+    "O",
+    "S"
+   ],
+   "materials": {
+    "metal": 48
+   },
+   "metals": [
+    "Ag",
+    "Cu",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 48,
+   "pubId": "HoffmannFramework2016",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.6b03375",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Framework for Scalable Adsorbate-Adsorbate Interaction Models",
+    "year": 2016
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR",
+    "S chemistry"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Cu",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "25dbae2fa9473db2c6262d6e33f58607164c47d1c35d013e294e058a766e03dc",
+    "url": "https://catbench.org/benchmark/HoffmannFramework2016.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 365,
+    "OH": 365,
+    "OOH": 5
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 735
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 735
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Mn",
+    "Ni"
+   ],
+   "n_reactions": 735,
+   "pubId": "HossainInvestigation2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41467-023-41359-7",
+    "journal": "Nature Communications",
+    "title": "Synergistic effects of mixing and strain in high entropy spinel oxides for oxygen evolution reaction",
+    "year": 2023
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Mn",
+    "Ni",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "4dfc507ed9250039e65307f37a039e33847ee6cd96c4ce6dc5715a6e51085810",
+    "url": "https://catbench.org/benchmark/HossainInvestigation2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 1,
+    "H2": 2,
+    "H2NO": 2,
+    "H2NO2": 1,
+    "H2O": 1,
+    "H2O2": 2,
+    "H3NO": 2,
+    "H4NO": 1,
+    "HNO": 3,
+    "HNO2": 4,
+    "HNO3": 4,
+    "N": 1,
+    "NH": 1,
+    "NH2": 1,
+    "NH3": 1,
+    "NO": 2,
+    "NO2": 2,
+    "NO3": 2,
+    "O": 1,
+    "OH": 1
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 3,
+    "N": 27,
+    "O": 5
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "N2"
+   ],
+   "materials": {
+    "mixed-anion": 35
+   },
+   "metals": [
+    "Ti"
+   ],
+   "n_reactions": 35,
+   "pubId": "HossainTitanium2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.5c07334",
+    "journal": "Jouranl of the American Chemical Society",
+    "title": "Titanium Nitrogen-Doped Carbon Flowers Catalyze Electrochemical Nitrate Reduction Reaction to Ammonia",
+    "year": 2025
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "N",
+    "Ti"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "fa0ba8552d49c46f8715fb751d3a0eeb84e875c433a337b667e27055c00a10da",
+    "url": "https://catbench.org/benchmark/HossainTitanium2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 13,
+    "OH": 13,
+    "OOH": 13
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 39
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 39
+   },
+   "metals": [
+    "Bi",
+    "Gd",
+    "Nd",
+    "Ru",
+    "Y"
+   ],
+   "n_reactions": 39,
+   "pubId": "HubertAcidic2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.0c02252",
+    "journal": "ACS Catalysis",
+    "title": "Acidic oxygen evolution reaction activity-stability relationships in Ru-based pyrochlores",
+    "year": 2020
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Bi",
+    "Gd",
+    "Nd",
+    "O",
+    "Ru",
+    "Y"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "856e7706807a02d4d47871deb46ea59a05f7d6e957dd31b72e3a353a776ac1d3",
+    "url": "https://catbench.org/benchmark/HubertAcidic2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO2": 1
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE_D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 1
+   },
+   "gases": [
+    "CO2"
+   ],
+   "materials": {
+    "oxide": 1
+   },
+   "metals": [
+    "Ru"
+   ],
+   "n_reactions": 1,
+   "pubId": "Jia-ChengAtomistic2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.1c03574",
+    "journal": "ACS Catalysis",
+    "title": "Atomistic Insights into Cl--Triggered Highly Selective Ethylene Electrochemical Oxidation to Epoxide on RuO2 Unexpected Role of the In Situ Generated Intermediate to Achieve Active Site Isolation",
+    "year": 2021
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "O",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "036bca722c9404773ccdaad8f110be3025538292eec5ad8a75bb6a2651ac48a3",
+    "url": "https://catbench.org/benchmark/Jia-ChengAtomistic2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO": 9,
+    "COPd": 3,
+    "O": 101,
+    "Pd": 20
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 12,
+    "O": 101,
+    "adatom": 20
+   },
+   "gases": [
+    "CO",
+    "CO2",
+    "O2",
+    "Pd"
+   ],
+   "materials": {
+    "oxide": 133
+   },
+   "metals": [
+    "Ce",
+    "Pd"
+   ],
+   "n_reactions": 133,
+   "pubId": "JiangDynamic2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41929-023-00983-8",
+    "journal": "Nature Catalysis",
+    "title": "Dynamic and reversible transformations of subnanometre-sized palladium on ceria for efficient methane removal",
+    "year": 2023
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "OER/ORR",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ce",
+    "O",
+    "Pd"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "31c9944e4d879cb227b23f67c246c795e4be20dd018d1aecef0a6c055d86c2ad",
+    "url": "https://catbench.org/benchmark/JiangDynamic2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 25
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "RPBE-D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 25
+   },
+   "gases": [
+    "H2"
+   ],
+   "materials": {
+    "metal": 20,
+    "oxide": 5
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 25,
+   "pubId": "JiangModelling2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.1c07276",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Modeling Potential-Dependent Electrochemical Activation Barriers: Revisiting the Alkaline Hydrogen Evolution Reaction",
+    "year": 2021
+   },
+   "reactions": [
+    "HER"
+   ],
+   "slab_elements": [
+    "H",
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "e898dfbf9df57a797b87228281d694fefa0c903f85f496f45a8b85677ddd0995",
+    "url": "https://catbench.org/benchmark/JiangModelling2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CH2": 1,
+    "CH2O": 1,
+    "CH3": 1,
+    "CH3O": 2,
+    "CHO": 8,
+    "CO": 4,
+    "COOH/OCHO": 2,
+    "O": 1,
+    "OH": 1
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "GPAW"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 19,
+    "O": 2
+   },
+   "gases": [
+    "CH4",
+    "CO",
+    "CO2",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 6,
+    "mixed-anion": 15
+   },
+   "metals": [
+    "Cu",
+    "Fe"
+   ],
+   "n_reactions": 21,
+   "pubId": "JuUnraveling2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsenergylett.9b01049",
+    "journal": "ACS Energy Lett.",
+    "title": "Unraveling Mechanistic Reaction Pathways of the Electrochemical CO2 Reduction on Fe\u2013N\u2013C Single-Site Catalysts",
+    "year": 2019
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Cu",
+    "Fe",
+    "N"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "b351211638ed120a07dec86ec6b41ce62d4be4bf3f3a93ea4e4090a6dd49d709",
+    "url": "https://catbench.org/benchmark/JuUnraveling2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H2O2": 21,
+    "O": 21,
+    "O2": 14,
+    "OH": 21,
+    "OOH": 14
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.4.2"
+    ],
+    "flags": [
+     "U",
+     "solvation"
+    ],
+    "functional": [
+     "PBE+U+VASPsol"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 91
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 91
+   },
+   "metals": [
+    "Fe"
+   ],
+   "n_reactions": 91,
+   "pubId": "JungHybrid2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.6c04369",
+    "journal": "The Journal of Physical\nChemistry C",
+    "title": "Bridging Bulk and\nSurface Thermodynamics: A Hybrid\nPourbaix Framework for Electrocatalyst Stability",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Fe",
+    "N"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "caed800cda9f72adfc175f5b544d2c09e8639f52429a9d024165562a6b4fcdf1",
+    "url": "https://catbench.org/benchmark/JungHybrid2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 5,
+    "O": 10,
+    "O2": 5,
+    "O2Re": 1,
+    "O2Ru": 2,
+    "OH": 10,
+    "OOH": 15,
+    "ORe": 1,
+    "ORu": 2,
+    "Re": 1,
+    "Ru": 2
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.4.2"
+    ],
+    "flags": [
+     "U",
+     "solvation"
+    ],
+    "functional": [
+     "PBE+U+VASPsol"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 5,
+    "O": 40,
+    "adatom": 3,
+    "other": 6
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "Re2",
+    "Ru2"
+   ],
+   "materials": {
+    "oxide": 54
+   },
+   "metals": [
+    "Re",
+    "Ru"
+   ],
+   "n_reactions": 54,
+   "pubId": "JungRuO2-doping2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "RuO2-doping stabilization OER dataset",
+    "year": 2026
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR",
+    "metal adatom",
+    "other"
+   ],
+   "slab_elements": [
+    "O",
+    "Re",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "90b82172b1022e6909564001d3a34b44ba1c70b684eea1f15ee149c1aa959c92",
+    "url": "https://catbench.org/benchmark/JungRuO2-doping2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 6,
+    "H2O2": 6,
+    "H2O3": 4,
+    "H2O4": 4,
+    "HO3": 5,
+    "O": 64,
+    "O2": 6,
+    "OH": 64,
+    "OOH": 49
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.3.2"
+    ],
+    "flags": [
+     "U",
+     "dispersion",
+     "solvation"
+    ],
+    "functional": [
+     "PBE+U+D3+VASPsol"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 6,
+    "O": 202
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 208
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "n_reactions": 208,
+   "pubId": "JungSpin2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.5c04591",
+    "journal": "ACS Catalysis",
+    "title": "Spin State Modulation in M\u2013N\u2013C Single-Atom Catalysts for Oxygen Electrocatalysis",
+    "year": 2025
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "Mn",
+    "Mo",
+    "N",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "f26385aa0ebdd90ad1a713a418e1376ce67d8787878723f4e12d9ff2fe097623",
+    "url": "https://catbench.org/benchmark/JungSpin2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C10H8": 9,
+    "C2H6": 9,
+    "C3H8": 9,
+    "C4H10": 9,
+    "C6H10": 9,
+    "C6H6": 36,
+    "CH3I": 9,
+    "CH4": 9,
+    "CH4O": 9,
+    "CO": 81,
+    "H": 45,
+    "H2O": 9,
+    "I": 9,
+    "NH3": 10,
+    "NO": 27,
+    "O": 36
+   },
+   "dft": {
+    "base": [
+     "MS2"
+    ],
+    "code": [
+     "VASP_5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "MS2"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 108,
+    "C2+": 81,
+    "H": 45,
+    "N": 37,
+    "O": 45,
+    "other": 9
+   },
+   "gases": [
+    "C10H8",
+    "C2H6",
+    "C3H8",
+    "C4H10",
+    "C6H10",
+    "C6H6",
+    "CH3I",
+    "CH3OH",
+    "CH4",
+    "CO",
+    "H2",
+    "H2O",
+    "I2",
+    "NH3",
+    "NO",
+    "O2"
+   ],
+   "materials": {
+    "metal": 325
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 325,
+   "pubId": "KaiData-driven2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/jcc.26872",
+    "journal": "Journal of Computational Chemistry",
+    "title": "Data\u2010driven and constrained optimization of semi\u2010local exchange and nonlocal correlation functionals for materials and surface chemistry",
+    "year": 2022
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR",
+    "other"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "7e6dd3dcab569a193df6177d3725306ecb06546cbd6bff87de0e2df38b88b780",
+    "url": "https://catbench.org/benchmark/KaiData-driven2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 5,
+    "O": 10,
+    "O2": 5,
+    "O2Re": 1,
+    "O2Ru": 2,
+    "OH": 10,
+    "OOH": 15,
+    "ORe": 1,
+    "ORu": 2,
+    "Re": 1,
+    "Ru": 2
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-6.4.2"
+    ],
+    "flags": [
+     "U",
+     "solvation"
+    ],
+    "functional": [
+     "PBE+U+VASPsol"
+    ],
+    "source": "cathub reactions first:3"
+   },
+   "families": {
+    "H": 5,
+    "O": 40,
+    "adatom": 3,
+    "other": 6
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "Re2",
+    "Ru2"
+   ],
+   "materials": {
+    "oxide": 54
+   },
+   "metals": [
+    "Re",
+    "Ru"
+   ],
+   "n_reactions": 54,
+   "pubId": "KimStabilizing2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Stabilizing lattice oxygen in RuO2 with high-valent 5d Re dopants for durable acidic water electrolysis",
+    "year": 2026
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR",
+    "metal adatom",
+    "other"
+   ],
+   "slab_elements": [
+    "O",
+    "Re",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "a267f7f50b770f70302390ed5adecb2f748fb77a0db47009edbba0ff12a4c6ff",
+    "url": "https://catbench.org/benchmark/KimStabilizing2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO": 2,
+    "H": 2,
+    "N": 2,
+    "NH": 2,
+    "NO": 2,
+    "O": 2,
+    "OH": 2
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 2,
+    "H": 2,
+    "N": 6,
+    "O": 4
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "NO",
+    "O2"
+   ],
+   "materials": {
+    "mixed-anion": 14
+   },
+   "metals": [
+    "Ni"
+   ],
+   "n_reactions": 14,
+   "pubId": "KoshyInvestigation2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.2c09825",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Investigation of the Structure of Atomically Dispersed NiN<sub><i>x</i></sub> Sites in Ni and N-Doped Carbon Electrocatalysts by <sup>61</sup>Ni M\u00f6ssbauer Spectroscopy and Simulations",
+    "year": 2022
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "H",
+    "N",
+    "Ni"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "be5b166073fba8fd9cab0d10f514acec1161aebfcd0809d3f37f599d26cd1f1e",
+    "url": "https://catbench.org/benchmark/KoshyInvestigation2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 32,
+    "OH": 32,
+    "OOH": 32
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP=6.4.2"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 96
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 96
+   },
+   "metals": [
+    "Ir",
+    "Os",
+    "Pd",
+    "Pt"
+   ],
+   "n_reactions": 96,
+   "pubId": "KothakondaPlatinum-Group-Metal2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Platinum-Group-Metal Doping of IrOx OER Datasets",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ir",
+    "O",
+    "Os",
+    "Pd",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "72965a072b2549d34d8d3901e6df7494bdf93076a9023c5a3737db6c8d63427b",
+    "url": "https://catbench.org/benchmark/KothakondaPlatinum-Group-Metal2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 91,
+    "H2": 1,
+    "H3": 1,
+    "H4": 1
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 94
+   },
+   "gases": [
+    "H2"
+   ],
+   "materials": {
+    "metal": 94
+   },
+   "metals": [
+    "Pd"
+   ],
+   "n_reactions": 94,
+   "pubId": "LandersUnderstanding2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.chemmater.1c00291",
+    "journal": "Chemistry of Materials",
+    "title": "Dynamics and Hysteresis of Hydrogen Intercalation and Deintercalation in Palladium Electrodes: A Multimodal <i>In Situ</i> X-ray Diffraction, Coulometry, and Computational Study",
+    "year": 2021
+   },
+   "reactions": [
+    "HER"
+   ],
+   "slab_elements": [
+    "H",
+    "Pd"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "bb4fbc4bed48626292d15523f242582f0ce68f4fc335e0c78821c3e49a2e8b08",
+    "url": "https://catbench.org/benchmark/LandersUnderstanding2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 7,
+    "OH": 8,
+    "OOH": 8
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 23
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 23
+   },
+   "metals": [
+    "Ir"
+   ],
+   "n_reactions": 23,
+   "pubId": "LeeEpitaxial2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsaem.0c02788",
+    "journal": "ACS Applied Energy Materials",
+    "title": "Epitaxial Stabilization and Oxygen Evolution Reaction Activity of Metastable Columbite Iridium Oxide",
+    "year": 2021
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ir",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "a9bc3612df33e28dfbc84830d83e7e11cd0ee3aad48a00b3a7036d016f87e6a9",
+    "url": "https://catbench.org/benchmark/LeeEpitaxial2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 169,
+    "CO": 168
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 337
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "alloy": 247,
+    "arsenide": 20,
+    "metal": 48,
+    "silicide": 22
+   },
+   "metals": [
+    "Ag",
+    "Al",
+    "Au",
+    "Bi",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "In",
+    "Ir",
+    "Mo",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sb",
+    "Sn",
+    "W",
+    "Zn"
+   ],
+   "n_reactions": 337,
+   "pubId": "LiScreening2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1039/D2TA02749F",
+    "journal": "Journal of Materials Chemistry A",
+    "title": "Screening binary alloys for electrochemical CO<sub>2</sub> reduction towards multi-carbon products",
+    "year": 2022
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Al",
+    "As",
+    "Au",
+    "Bi",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Ge",
+    "In",
+    "Ir",
+    "Mo",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sb",
+    "Si",
+    "Sn",
+    "W",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "7b939b819294ac25d39cb1e36e7dab645b74fb37b6f7a4c787788d55ccad28ed",
+    "url": "https://catbench.org/benchmark/LiScreening2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 18
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 18
+   },
+   "gases": [
+    "O2"
+   ],
+   "materials": {
+    "metal": 2,
+    "oxide": 16
+   },
+   "metals": [
+    "Rh"
+   ],
+   "n_reactions": 18,
+   "pubId": "LiccardoTailored2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.chemmater.6c00505",
+    "journal": "Chemistry of Materials",
+    "title": "Tailored Rh\u2013Al\n                    <sub>2</sub>\n                    O\n                    <sub>3</sub>\n                    \u2013ZrO\n                    <sub>2</sub>\n                    Interfaces: Insights into Rh Aluminate Formation and Enhanced Stability",
+    "year": 2026
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "O",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "8484bd164c24e85b8be15c4f527e57dcd67f0367bea22cbed5051b71fb497766",
+    "url": "https://catbench.org/benchmark/LiccardoTailored2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Al2H2O4": 2,
+    "Al2H3O5": 2,
+    "Al2H4O5": 2,
+    "Al2H6O6": 2,
+    "Al2O3": 2,
+    "AlH3O3": 2,
+    "C3H9Al": 2
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 2,
+    "other": 12
+   },
+   "gases": [
+    "Al2H2O4",
+    "Al2H3O5",
+    "Al2H4O5",
+    "Al2H6O6",
+    "Al2O3",
+    "AlC3H9",
+    "AlH3O3"
+   ],
+   "materials": {
+    "metal": 14
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 14,
+   "pubId": "LiccardoUnveiling2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.4c06423",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Unveiling the Stability of Encapsulated Pt Catalysts Using Nanocrystals and Atomic Layer Deposition",
+    "year": 2024
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "other"
+   ],
+   "slab_elements": [
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "1c8be5805d4e002f53e8f6d5b16ab87436912411bdd490fa0e7a89af8ed70db8",
+    "url": "https://catbench.org/benchmark/LiccardoUnveiling2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 17,
+    "HNO3": 3,
+    "NO2": 3,
+    "NO3": 4,
+    "O": 4,
+    "OH": 1
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 17,
+    "N": 10,
+    "O": 5
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "N2"
+   ],
+   "materials": {
+    "metal": 32
+   },
+   "metals": [
+    "Ti"
+   ],
+   "n_reactions": 32,
+   "pubId": "LiuCatalytic2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.2c01274",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Catalytic Performance and Near-Surface X-ray Characterization of Titanium Hydride Electrodes for the Electrochemical Nitrate Reduction Reaction",
+    "year": 2022
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "Ti"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "421a7c8e51b607f0f99993c9f0debb3842fa611320e389c9d87410995c88f2b9",
+    "url": "https://catbench.org/benchmark/LiuCatalytic2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "K2O2": 3,
+    "KO": 3,
+    "KO2": 3,
+    "Li2O2": 9,
+    "LiO": 9,
+    "LiO2": 9,
+    "Na2O2": 3,
+    "NaO": 3,
+    "NaO2": 3
+   },
+   "dft": {
+    "base": [
+     "XC-FUNCTIONAL"
+    ],
+    "code": [
+     "DFT-CODE"
+    ],
+    "flags": [],
+    "functional": [
+     "XC-FUNCTIONAL"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "other": 45
+   },
+   "gases": [
+    "K",
+    "K2O",
+    "Li",
+    "Li2O",
+    "Na",
+    "Na2O"
+   ],
+   "materials": {
+    "oxide": 45
+   },
+   "metals": [
+    "K",
+    "Li",
+    "Na",
+    "Ni"
+   ],
+   "n_reactions": 45,
+   "pubId": "LungerCation-dependent2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.chemmater.2c00602",
+    "journal": "Chemistry of Materials",
+    "title": "Cation-Dependent Multielectron Kinetics of Metal Oxide Splitting",
+    "year": 2022
+   },
+   "reactions": [
+    "other"
+   ],
+   "slab_elements": [
+    "K",
+    "Li",
+    "Na",
+    "Ni",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "e513af722fbceddda017c8f9a6caf608c655a71c3103d8d6b4eb2d37a9c1455e",
+    "url": "https://catbench.org/benchmark/LungerCation-dependent2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 5291,
+    "CH": 1508,
+    "CH2": 1458,
+    "CH3": 1284,
+    "H": 8854,
+    "H2O": 1534,
+    "HS": 1770,
+    "N": 7457,
+    "NH": 1558,
+    "O": 7369,
+    "OH": 1235,
+    "S": 5812
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 9541,
+    "H": 8854,
+    "N": 9015,
+    "O": 10138,
+    "S": 7582
+   },
+   "gases": [
+    "CH4",
+    "H2",
+    "H2O",
+    "H2S",
+    "N2",
+    "O2"
+   ],
+   "materials": {
+    "alloy": 44101,
+    "metal": 1029
+   },
+   "metals": [
+    "Ag",
+    "Al",
+    "Au",
+    "Bi",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Sn",
+    "Ta",
+    "Tc",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "n_reactions": 45130,
+   "pubId": "MamunHighT2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41597-019-0080-z",
+    "journal": "Scientific Data",
+    "title": "High-Throughput Calculations of Catalytic Properties of Bimetallic Alloy Surfaces",
+    "year": 2019
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR",
+    "S chemistry"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Al",
+    "Au",
+    "Bi",
+    "Cd",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Ga",
+    "Hf",
+    "Hg",
+    "In",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Sn",
+    "Ta",
+    "Tc",
+    "Ti",
+    "Tl",
+    "V",
+    "W",
+    "Y",
+    "Zn",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "9ef512ac83875d1dff07a6a89e883b194a9797d8e47ddec9e024d708803ee806",
+    "url": "https://catbench.org/benchmark/MamunHighT2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 14,
+    "C2H3": 35,
+    "C2H3Pt": 35,
+    "C2H4Pt": 14,
+    "C2H5": 21,
+    "C2H5Pt": 21,
+    "C2H6": 14,
+    "C2H6Pt": 14,
+    "C3H5": 35,
+    "C3H5Pt": 35,
+    "C3H6": 14,
+    "C3H6Pt": 14,
+    "C3H7": 21,
+    "C3H7Pt": 21,
+    "C3H8": 14,
+    "C3H8Pt": 14,
+    "C5H11": 1,
+    "C6H12": 1,
+    "CH": 21,
+    "CH2": 28,
+    "CH2Pt": 14,
+    "CH3": 21,
+    "CH3Pt": 21,
+    "CH4": 14,
+    "CH4Pt": 14,
+    "CHPt": 21,
+    "CPt": 14,
+    "Pt": 32
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 182,
+    "C2+": 324,
+    "adatom": 32
+   },
+   "gases": [
+    "C",
+    "C2H3",
+    "C2H4",
+    "C5H11",
+    "C6H12",
+    "CCH2CH3",
+    "CCH3",
+    "CH",
+    "CH2",
+    "CH2CH2CH3",
+    "CH2CH3",
+    "CH3",
+    "CH3CH2CH3",
+    "CH3CH3",
+    "CH4",
+    "CHCH2CH3",
+    "CHCHCH3",
+    "Pt",
+    "PtC",
+    "PtC2H3",
+    "PtC2H4",
+    "PtCCH2CH3",
+    "PtCH",
+    "PtCH2",
+    "PtCH2CH2CH3",
+    "PtCH2CH3",
+    "PtCH3",
+    "PtCH3CH2CH3",
+    "PtCH3CH3",
+    "PtCH4",
+    "PtCHCH2",
+    "PtCHCH2CH3",
+    "PtCHCHCH3"
+   ],
+   "materials": {
+    "alloy": 98,
+    "metal": 440
+   },
+   "metals": [
+    "Cu",
+    "Pt",
+    "Sn"
+   ],
+   "n_reactions": 538,
+   "pubId": "MandalClassification2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.3c03239",
+    "journal": "ACS Catalysis",
+    "title": "Classification of Adsorbed Hydrocarbons Based on Bonding Configurations of the Adsorbates and Surface Site Stabilities",
+    "year": 2023
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Cu",
+    "Pt",
+    "Sn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "4c639f5cbbc60279d1eb31c8f87931d620d05eedf5cd0a021cf66ce9d055ce77",
+    "url": "https://catbench.org/benchmark/MandalClassification2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Ag": 19,
+    "Au": 18,
+    "CH": 75,
+    "Cd": 1,
+    "Co": 18,
+    "Cu": 18,
+    "Ir": 18,
+    "Mo": 1,
+    "Nb": 1,
+    "Ni": 18,
+    "O": 63,
+    "Os": 18,
+    "Pd": 19,
+    "Pt": 26,
+    "Rb": 1,
+    "Rh": 19,
+    "Ru": 19,
+    "Sr": 1,
+    "Tc": 1,
+    "Y": 1,
+    "Zr": 1
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 75,
+    "O": 63,
+    "adatom": 218
+   },
+   "gases": [
+    "Ag",
+    "Au",
+    "CH",
+    "Cd",
+    "Co",
+    "Cu",
+    "Ir",
+    "Mo",
+    "Nb",
+    "Ni",
+    "O",
+    "Os",
+    "Pd",
+    "Pt",
+    "Rb",
+    "Rh",
+    "Ru",
+    "Sr",
+    "Tc",
+    "Y",
+    "Zr"
+   ],
+   "materials": {
+    "alloy": 24,
+    "metal": 332
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cu",
+    "Ir",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Rb",
+    "Rh",
+    "Ru",
+    "Sr",
+    "Tc",
+    "Y",
+    "Zr"
+   ],
+   "n_reactions": 356,
+   "pubId": "MandalMetal2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacsau.4c00759",
+    "journal": "JACS Au",
+    "title": "Metal-Independent Correlations for Site-Specific Binding Energies of Relevant Catalytic Intermediates",
+    "year": 2024
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "OER/ORR",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cd",
+    "Co",
+    "Cu",
+    "Ir",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Rb",
+    "Rh",
+    "Ru",
+    "Sr",
+    "Tc",
+    "Y",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "96178f0c6e03f458d66222f72c3251cf6c9067790a15f84151e944f2569db4b2",
+    "url": "https://catbench.org/benchmark/MandalMetal2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Ag": 53,
+    "Au": 53,
+    "Cu": 52,
+    "Ir": 67,
+    "Ni": 51,
+    "Pd": 53,
+    "Pt": 51,
+    "Rh": 37
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "adatom": 417
+   },
+   "gases": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "materials": {
+    "metal": 417
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 417,
+   "pubId": "MandalTowards2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.5c07376",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Toward Instant Prediction of Metal Adatom Diffusion Barriers for Understanding of Sintering and Catalyst Durability",
+    "year": 2025
+   },
+   "reactions": [
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "64a027d848a1e023e1b40f458db3d0c77bea892340b879e03c233d871a1ffb12",
+    "url": "https://catbench.org/benchmark/MandalTowards2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 9,
+    "OH": 10,
+    "OOH": 9
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U-500eV"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 28
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 28
+   },
+   "metals": [
+    "Co"
+   ],
+   "n_reactions": 28,
+   "pubId": "MeffordInterpreting2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1039/C9EE02697E",
+    "journal": "Energy &amp; Environmental Science",
+    "title": "Interpreting Tafel behavior of consecutive electrochemical reactions through combined thermodynamic and steady state microkinetic approaches",
+    "year": 2020
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Co",
+    "H",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "f12280f840a207f56538eeafc7246491de0c6f375b0f6251b0c5e65b8f125ce7",
+    "url": "https://catbench.org/benchmark/MeffordInterpreting2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 5,
+    "OH": 5,
+    "OOH": 5
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP 5.4.1"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U=3.32"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 15
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 15
+   },
+   "metals": [
+    "Co",
+    "Li"
+   ],
+   "n_reactions": 15,
+   "pubId": "MichalLixCoO22017",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.7b02622",
+    "journal": "JACS",
+    "title": "Identifying the Active Surfaces of Electrochemically Tuned LiCoO2 for Oxygen Evolution Reaction",
+    "year": 2017
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Co",
+    "H",
+    "Li",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "6dd629baac5f77636e79af79a2d021eb9dbbc16db41a884c0b235a119cb2bb78",
+    "url": "https://catbench.org/benchmark/MichalLixCoO22017.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 47,
+    "H2N2": 17,
+    "N": 47,
+    "N2H": 44,
+    "NH": 48,
+    "NH2": 45
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 47,
+    "N": 201
+   },
+   "gases": [
+    "H2",
+    "N2"
+   ],
+   "materials": {
+    "metal": 248
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 248,
+   "pubId": "MontoyaThe2015",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/cssc.201500322",
+    "journal": "ChemSusChem",
+    "title": "The Challenge of Electrochemical Ammonia Synthesis: A New Perspective on the Role of Nitrogen Scaling Relations",
+    "year": 2015
+   },
+   "reactions": [
+    "HER",
+    "NRR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "384363a85b93f6565ce3a1bb060f732f9d82b48e6cde370c4d8154f688308d36",
+    "url": "https://catbench.org/benchmark/MontoyaThe2015.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CH": 6,
+    "CH3": 6,
+    "O": 3
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 12,
+    "O": 3
+   },
+   "gases": [
+    "CH",
+    "CH3",
+    "O"
+   ],
+   "materials": {
+    "alloy": 3,
+    "metal": 2,
+    "oxide": 10
+   },
+   "metals": [
+    "Cu",
+    "Mn",
+    "Pt"
+   ],
+   "n_reactions": 15,
+   "pubId": "NhanALD-derived2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "ALD-derived MnOx overlayers stabilize PtCu alloy under oxidative conditions",
+    "year": 2026
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu",
+    "Mn",
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "14bc500dc7468c58d1658d795352859fd31432f1f9d96aad71ce0eca81db330b",
+    "url": "https://catbench.org/benchmark/NhanALD-derived2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Al2H2O4": 2,
+    "Al2H3O5": 2,
+    "Al2H4O5": 4,
+    "Al2H6O6": 2,
+    "Al2O3": 2,
+    "AlH3O3": 2,
+    "C2H7AlO": 2,
+    "C2H7NO2Ti": 2,
+    "C2H7NO2Zr": 2,
+    "C2H9NO3Ti": 2,
+    "C2H9NO3Zr": 2,
+    "C3H9Al": 2,
+    "C4H12N2OTi": 2,
+    "C4H12N2OZr": 2,
+    "C4H14N2O2Ti": 2,
+    "C4H14N2O2Zr": 2,
+    "C6H19N3OTi": 2,
+    "C6H19N3OZr": 2,
+    "C8H24N4Ti": 2,
+    "C8H24N4Zr": 2,
+    "H2O3Ti": 2,
+    "H2O3Zr": 2,
+    "H4O4Ti": 2,
+    "H4O4Zr": 2,
+    "O2Ti": 2,
+    "O2Zr": 2,
+    "Pt": 6
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 28,
+    "adatom": 6,
+    "other": 26
+   },
+   "gases": [
+    "Al2H2O4",
+    "Al2H3O5",
+    "Al2H4O5",
+    "Al2H6O6",
+    "Al2O3",
+    "AlC2H7O",
+    "AlC3H9",
+    "AlH3O3",
+    "Pt",
+    "TiN4C8H24",
+    "TiO2",
+    "TiO2N2C4H14",
+    "TiO2NC2H7",
+    "TiO3H2",
+    "TiO3NC2H9",
+    "TiO4H4",
+    "TiON2C4H12",
+    "TiON3C6H19",
+    "ZrN4C8H24",
+    "ZrO2",
+    "ZrO2N2C4H14",
+    "ZrO2NC2H7",
+    "ZrO3H2",
+    "ZrO3NC2H9",
+    "ZrO4H4",
+    "ZrON2C4H12",
+    "ZrON3C6H19"
+   ],
+   "materials": {
+    "metal": 54,
+    "oxide": 6
+   },
+   "metals": [
+    "Al",
+    "Pt",
+    "Ti",
+    "Zr"
+   ],
+   "n_reactions": 60,
+   "pubId": "NhanSinter-resistant2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.5c08342",
+    "journal": "ACS Catalysis",
+    "title": "Effect of Oxide Chemistry on Pt Redistribution and Site Exposure in ALD-Coated Catalysts",
+    "year": 2026
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "metal adatom",
+    "other"
+   ],
+   "slab_elements": [
+    "Al",
+    "O",
+    "Pt",
+    "Ti",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "a43e335796f644b92a0466c8ea6884dfaa66862807e1f7316fa5a254827e7de8",
+    "url": "https://catbench.org/benchmark/NhanSinter-resistant2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 3,
+    "OH": 3,
+    "OOH": 3
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 9
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 9
+   },
+   "metals": [
+    "Cu",
+    "Ni"
+   ],
+   "n_reactions": 9,
+   "pubId": "Park2D2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsami.0c09323",
+    "journal": "To be submitted",
+    "title": "2D Conductive Ni-HAB for the Electrocatalytic Oxygen Reduction Reaction",
+    "year": 2019
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Cu",
+    "H",
+    "N",
+    "Ni"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "5c5f68efca644d729d2b6aa85c0783f6ad7afc04d24ac8f071a8fa2ca74227db",
+    "url": "https://catbench.org/benchmark/Park2D2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 4,
+    "C2HO": 1,
+    "C2HO2": 3,
+    "C2O": 3,
+    "C2O2": 1,
+    "CH": 1,
+    "CH2": 2,
+    "CH2O": 2,
+    "CH3": 2,
+    "CHO": 7,
+    "CO": 6,
+    "H": 3,
+    "OH": 3
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 24,
+    "C2+": 8,
+    "H": 3,
+    "O": 3
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 33,
+    "oxide": 5
+   },
+   "metals": [
+    "Cu"
+   ],
+   "n_reactions": 38,
+   "pubId": "PasumarthiDoubleLayer2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.3c02953",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "A Comparative Study of Electrical Double Layer Effects for CO Reduction Reaction Kinetics",
+    "year": 2023
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu",
+    "H",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "463d9c1dd0506a3cbf754a40bc6215bb5700a2192ffdfe6553d4deadcb1dcb23",
+    "url": "https://catbench.org/benchmark/PasumarthiDoubleLayer2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 71,
+    "C2HO": 43,
+    "C2HO2": 108,
+    "C2O": 103,
+    "C2O2": 45,
+    "CH": 66,
+    "CH2": 72,
+    "CH2O": 85,
+    "CH3": 115,
+    "CHO": 199,
+    "CO": 140,
+    "H": 137,
+    "OH": 91
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW_-0.26VSHE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 748,
+    "C2+": 299,
+    "H": 137,
+    "O": 91
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 1275
+   },
+   "metals": [
+    "Cu"
+   ],
+   "n_reactions": 1275,
+   "pubId": "PasumarthiFacetDependence2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.4c07279",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Facet-Dependent Catalytic Selectivity for Electrochemical Reduction of CO on Copper",
+    "year": 2025
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "5a5f1b0194bccaeddba0fac21c67de4dae6abf8c3f8a32ede1750fe1f6b3d9c5",
+    "url": "https://catbench.org/benchmark/PasumarthiFacetDependence2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 1,
+    "CH": 4,
+    "N": 3,
+    "NH": 2,
+    "O": 3,
+    "OH": 2
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "other": 15
+   },
+   "gases": [
+    "H2"
+   ],
+   "materials": {
+    "metal": 15
+   },
+   "metals": [
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 15,
+   "pubId": "PatelGeneralizable2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpclett.1c00800",
+    "journal": "The Journal of Physical Chemistry Letters",
+    "title": "Generalizable Trends in Electrochemical Protonation Barriers",
+    "year": 2021
+   },
+   "reactions": [
+    "other"
+   ],
+   "slab_elements": [
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "a300ab13c2f4b89ae004d55c2f0d8b743960d05c68e379e03a9a3e6774dd3a75",
+    "url": "https://catbench.org/benchmark/PatelGeneralizable2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H2O": 4,
+    "H2O2": 4,
+    "H2O3": 4,
+    "O": 4,
+    "OH": 4,
+    "OOH": 8
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 28
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 28
+   },
+   "metals": [
+    "Cu"
+   ],
+   "n_reactions": 28,
+   "pubId": "PatelTheoretical2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.8b09430",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Theoretical Approaches to Describing the Oxygen Reduction Reaction Activity of Single Atom Catalysts",
+    "year": 2018
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Cu",
+    "H",
+    "N"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "b954ad57afbe991489215a6db8fd3aa2ac5416fc9f3342cfcd8d88ecc9c57307",
+    "url": "https://catbench.org/benchmark/PatelTheoretical2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 43,
+    "C2HO": 1,
+    "C2HO2": 1,
+    "C2O": 12,
+    "C2O2": 1,
+    "CH": 12,
+    "CH2": 8,
+    "CH2O": 1,
+    "CH3": 1,
+    "CHO": 5,
+    "CO": 69,
+    "H": 15,
+    "OH": 1
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 139,
+    "C2+": 15,
+    "H": 15,
+    "O": 1
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "alloy": 22,
+    "metal": 148
+   },
+   "metals": [
+    "Ag",
+    "Al",
+    "Au",
+    "Cu",
+    "Ga",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Zn"
+   ],
+   "n_reactions": 170,
+   "pubId": "PengRole2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1039/D0EE02826F",
+    "journal": "Energy Environ. Sci",
+    "title": "The Role of Atomic Carbon in Directing Electrochemical CO(2) Reduction to Multicarbon Products",
+    "year": 2020
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Al",
+    "Au",
+    "Cu",
+    "Ga",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "002c9e9ab017f9acee65c67c7f07b46d23b65e34e84fa5189e8ee2f6024630a7",
+    "url": "https://catbench.org/benchmark/PengRole2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 18,
+    "C2H": 1,
+    "C2H2": 2,
+    "C2H2O": 28,
+    "C2H3": 2,
+    "C2H3O": 5,
+    "C2H4": 1,
+    "C2H4O": 4,
+    "C2H5": 1,
+    "C2H5O": 1,
+    "C2HO": 11,
+    "C2HO2": 1,
+    "C2O": 1,
+    "C2O2": 1,
+    "CH": 1,
+    "CH2": 1,
+    "CH3": 1,
+    "CHO": 1,
+    "CO": 1,
+    "H": 1,
+    "OH": 18
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 23,
+    "C2+": 59,
+    "H": 1,
+    "O": 18
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "alloy": 10,
+    "metal": 91
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ga",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Zn"
+   ],
+   "n_reactions": 101,
+   "pubId": "PengTrends2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41467-022-29140-8",
+    "journal": "Nature Communications",
+    "title": "Trends in oxygenate/hydrocarbon selectivity for electrochemical CO(2) reduction to C2 products",
+    "year": 2022
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ga",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "bc89e8d98662db115dc034ef1a0bfec3c20e0544990cf5326eea96aca83cb8e4",
+    "url": "https://catbench.org/benchmark/PengTrends2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 26,
+    "OH": 26,
+    "OOH": 26
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 78
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 78
+   },
+   "metals": [
+    "Ni",
+    "Sb"
+   ],
+   "n_reactions": 78,
+   "pubId": "RaoResolving2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1039/D2TA08854A",
+    "journal": "Journal of Materials Chemistry A",
+    "title": "Resolving atomistic structure and oxygen evolution activity in nickel antimonates",
+    "year": 2023
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "Ni",
+    "O",
+    "Sb"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "3c4070389d65ea86bd6e24de956d14f4958a6e0e0c81e598c9f1ada2d8b68275",
+    "url": "https://catbench.org/benchmark/RaoResolving2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Ag": 414,
+    "Au": 414,
+    "Cu": 414,
+    "Ir": 414,
+    "Os": 238,
+    "Pd": 414,
+    "Pt": 414,
+    "Re": 238,
+    "Rh": 414,
+    "Ru": 238,
+    "Zn": 238
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "adatom": 3850
+   },
+   "gases": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Zn"
+   ],
+   "materials": {
+    "alloy": 2940,
+    "metal": 910
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Zn"
+   ],
+   "n_reactions": 3850,
+   "pubId": "RolingBimetallic2017",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": null,
+    "title": "Bimetallic Nanoparticle Energies from Coordination Numbers",
+    "year": 2017
+   },
+   "reactions": [
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "8638e527740f4ad1e4a51a28402e8656a688dc17eb1fbb790d43fcb6887f09ed",
+    "url": "https://catbench.org/benchmark/RolingBimetallic2017.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "Ag": 13,
+    "Au": 13,
+    "Cu": 13,
+    "Ir": 13,
+    "Ni": 13,
+    "Pd": 13,
+    "Pt": 13,
+    "Rh": 13
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "adatom": 104
+   },
+   "gases": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "materials": {
+    "metal": 104
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 104,
+   "pubId": "RolingConfigurational2017",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.7b08438",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Configurational Energies of Nanoparticles Based on Metal-Metal Coordination",
+    "year": 2017
+   },
+   "reactions": [
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "51ec119e4db3b74fc95075e4d0532a6aaaf79a762338b4b6bf4bdc4d1c7ca8db",
+    "url": "https://catbench.org/benchmark/RolingConfigurational2017.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CH": 133,
+    "Li": 8,
+    "N": 133,
+    "O": 167
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "VASP_5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 133,
+    "N": 133,
+    "O": 167,
+    "adatom": 8
+   },
+   "gases": [
+    "CH4",
+    "H2",
+    "Li",
+    "N2",
+    "O2"
+   ],
+   "materials": {
+    "alloy": 426,
+    "metal": 15
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "n_reactions": 441,
+   "pubId": "SainiElectronic2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41524-022-00846-z",
+    "journal": "npj Comput Mater",
+    "title": "Electronic structure factors and the importance of adsorbate effects in chemisorption on surface alloys",
+    "year": 2022
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "NRR",
+    "OER/ORR",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "La",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "Sc",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "d86085467070440cdfa6efe6d34efc0d156ea60f3d8e1a0da1527c12857604bd",
+    "url": "https://catbench.org/benchmark/SainiElectronic2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO": 23,
+    "H": 19,
+    "Ir": 373,
+    "NO": 19,
+    "O": 34,
+    "Pd": 387,
+    "Pt": 358,
+    "Rh": 366,
+    "Ru": 768
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "DFT-CODE"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 23,
+    "H": 19,
+    "N": 19,
+    "O": 34,
+    "adatom": 2252
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "Ir",
+    "NO",
+    "O2",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "materials": {
+    "alloy": 2041,
+    "metal": 306
+   },
+   "metals": [
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 2347,
+   "pubId": "Sainifirst2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.3c04337",
+    "journal": "ACS Catalysis",
+    "title": "A First-Principles Approach to Modeling Surface Site Stabilities on Multimetallic Catalysts",
+    "year": 2024
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "054fb496b9687f7de66200365ba19c43bd18d3f4d73c50f036090510fac75993",
+    "url": "https://catbench.org/benchmark/Sainifirst2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 13,
+    "OH": 13,
+    "OOH": 7
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U_600eV_bulk"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 33
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 33
+   },
+   "metals": [
+    "Fe",
+    "K",
+    "Ni",
+    "Zr"
+   ],
+   "n_reactions": 33,
+   "pubId": "SanchezCatalyst2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "(under review)",
+    "title": "A Catalyst Motif Created by Transition Metal Cations Confined within Layered Structures as Active Sites for the Oxygen Evolution Reaction in Alkaline Media",
+    "year": 2020
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Fe",
+    "H",
+    "K",
+    "Ni",
+    "O",
+    "P",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "e51f97a3b184ea7e4c490bfb2e6a31676dd9d31606c88e23d083474fc7f8a752",
+    "url": "https://catbench.org/benchmark/SanchezCatalyst2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CHO": 28,
+    "CO": 28
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 56
+   },
+   "gases": [
+    "CO",
+    "H2"
+   ],
+   "materials": {
+    "metal": 28,
+    "oxide": 28
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ti"
+   ],
+   "n_reactions": 56,
+   "pubId": "SandbergStrongly2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.8b03327",
+    "journal": "ACS Catalysis",
+    "title": "Strongly Modified Scaling of CO Hydrogenation in Metal Supported TiO Nanostripes",
+    "year": 2018
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "H",
+    "Ir",
+    "O",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Ti"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "68ab515b84d04c0d3f43b61a8f90e3fd8b2b746c341f1202024f324248605d99",
+    "url": "https://catbench.org/benchmark/SandbergStrongly2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "OH": 64
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 64
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 4,
+    "oxide": 60
+   },
+   "metals": [
+    "Cu"
+   ],
+   "n_reactions": 64,
+   "pubId": "SarkerMechanistic2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Mechanistic insights into Cu corrosion`",
+    "year": 2024
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu",
+    "H",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "50bf0605897755cffb4901048e62e41da63fffea2970cef95298250e998ad90f",
+    "url": "https://catbench.org/benchmark/SarkerMechanistic2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 15,
+    "OH": 10,
+    "OOH": 9
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 34
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 25,
+    "oxide": 9
+   },
+   "metals": [
+    "Ti"
+   ],
+   "n_reactions": 34,
+   "pubId": "SarkerPrediction2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/cphc.202400060",
+    "journal": "ChemPhysChem",
+    "title": "Prediction of Feasibility of Polaronic OER on (110) Surface of Rutile TiO<sub>2</sub>",
+    "year": 2024
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "N",
+    "O",
+    "Ti"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "37ad49a2019f5fa5d5106ec379345da80095d09c043b99ae296f082282d31aa6",
+    "url": "https://catbench.org/benchmark/SarkerPrediction2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 1
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 1
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 1
+   },
+   "metals": [
+    "Na",
+    "Pt"
+   ],
+   "n_reactions": 1,
+   "pubId": "Schlexer2019pH",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.9b00268",
+    "journal": "ACS Catal.",
+    "title": "pH effects on hydrogen evolution and oxidation over Pt(111): Insights from first principles",
+    "year": 2019
+   },
+   "reactions": [
+    "HER"
+   ],
+   "slab_elements": [
+    "H",
+    "Na",
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "d35edba59031381e1ebc6e073043eda402692286ee4d673bcc0b1ad30132387b",
+    "url": "https://catbench.org/benchmark/Schlexer2019pH.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C2H6O": 6,
+    "CO": 16
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 16,
+    "C2+": 6
+   },
+   "gases": [
+    "CH3CH2OH",
+    "CO"
+   ],
+   "materials": {
+    "alloy": 8,
+    "metal": 14
+   },
+   "metals": [
+    "Ag",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 22,
+   "pubId": "SchumannSelectivity2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.8b00201",
+    "journal": "ACS Catalysis",
+    "title": "Selectivity of Synthesis Gas Conversion to C2+ Oxygenates on fcc (111) Transition-Metal Surfaces",
+    "year": 2018
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "86a3b83da5f063d7ec6b6d7840eec2f13da005283ae87d1a9e787a1411feedb6",
+    "url": "https://catbench.org/benchmark/SchumannSelectivity2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 8,
+    "OH": 8,
+    "OOH": 8
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 24
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 24
+   },
+   "metals": [
+    "Ir",
+    "Sr"
+   ],
+   "n_reactions": 24,
+   "pubId": "SeitzA2016",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1126/science.aaf5050",
+    "journal": "Science",
+    "title": "A highly active and stable IrOx/SrIrO3catalyst for the oxygen evolution reaction",
+    "year": 2016
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "Ir",
+    "O",
+    "Sr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "d6ee80e3348e3e6f267fae267167b55cee8f41ebe9479d5c17a266f714aea06d",
+    "url": "https://catbench.org/benchmark/SeitzA2016.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C2H6": 1,
+    "C3H8": 1,
+    "C6H6": 4,
+    "CH4": 1,
+    "CO": 6,
+    "H": 1,
+    "H2O": 1,
+    "I": 1,
+    "NH3": 1,
+    "NO": 1
+   },
+   "dft": {
+    "base": [
+     "SCAN"
+    ],
+    "code": [
+     "VASP.5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "SCAN"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 7,
+    "C2+": 6,
+    "H": 1,
+    "N": 2,
+    "O": 1,
+    "other": 1
+   },
+   "gases": [
+    "C2H6",
+    "C3H8",
+    "C6H6",
+    "CH4",
+    "CO",
+    "H2",
+    "H2O",
+    "I2",
+    "NH3",
+    "NO"
+   ],
+   "materials": {
+    "metal": 18
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 18,
+   "pubId": "SharadaAdsorption2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1103/PhysRevB.100.035439",
+    "journal": "PRB",
+    "title": "Adsorption on transition metal surfaces: Transferability and accuracy of DFT using the ADS41 dataset",
+    "year": 2019
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR",
+    "other"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ir",
+    "Ni",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "000ed3ec318731af1d7cdc4db20b5200dec4467c012c03f44ba3e8f979522392",
+    "url": "https://catbench.org/benchmark/SharadaAdsorption2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 26,
+    "OH": 26,
+    "OOH": 26
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP_5.4.4"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 78
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 78
+   },
+   "metals": [
+    "Ir",
+    "W"
+   ],
+   "n_reactions": 78,
+   "pubId": "ShiLong-term2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsenergylett.2c00578",
+    "journal": "ACS Energy Letters",
+    "title": "Efficient and Stable Acidic Water Oxidation Enabled by Low-Concentration, High-Valence Iridium Sites",
+    "year": 2022
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "H",
+    "Ir",
+    "O",
+    "W"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "abf0b63b9b3a74a948a3324b1c8c19d62a91df5cbb53a48b22e3f391bbd14107",
+    "url": "https://catbench.org/benchmark/ShiLong-term2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 16,
+    "CO": 16,
+    "CO2": 9
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 41
+   },
+   "gases": [
+    "C",
+    "CO",
+    "CO2",
+    "O2"
+   ],
+   "materials": {
+    "metal": 10,
+    "oxide": 31
+   },
+   "metals": [
+    "Ce",
+    "Ni",
+    "Sm"
+   ],
+   "n_reactions": 41,
+   "pubId": "SkafteSelective2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1038/s41560-019-0457-4",
+    "journal": "Nature Energy",
+    "title": "Selective high-temperature CO2 electrolysis enabled by oxidized carbon intermediates",
+    "year": 2019
+   },
+   "reactions": [
+    "CO2RR/C1"
+   ],
+   "slab_elements": [
+    "Ce",
+    "Ni",
+    "O",
+    "Sm"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "27684f3ecd86069b3cfd2786f6c36fe914678ef101027f07194eeccc33483d10",
+    "url": "https://catbench.org/benchmark/SkafteSelective2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 5,
+    "O2Pt": 1
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 5,
+    "other": 1
+   },
+   "gases": [
+    "O2",
+    "PtO2"
+   ],
+   "materials": {
+    "metal": 2,
+    "oxide": 4
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 6,
+   "pubId": "SmithAtmosphere2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "Submitted",
+    "title": "Atmosphere Facilitated Moderate Temperature Particle Migration in Platinum-based Emission Control Catalysts",
+    "year": 2025
+   },
+   "reactions": [
+    "OER/ORR",
+    "other"
+   ],
+   "slab_elements": [
+    "O",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "62786f42f96f1c730b91b9eb164f6324f35ae70986869820cf551b2e5960b013",
+    "url": "https://catbench.org/benchmark/SmithAtmosphere2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CH2": 2,
+    "CH3O": 2,
+    "CO": 20,
+    "OH": 20
+   },
+   "dft": {
+    "base": [
+     "RPBE"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "RPBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 24,
+    "O": 20
+   },
+   "gases": [
+    "CH4",
+    "CO",
+    "H2",
+    "H2O",
+    "HO"
+   ],
+   "materials": {
+    "alloy": 36,
+    "metal": 8
+   },
+   "metals": [
+    "Cu",
+    "In",
+    "Pd",
+    "Zn"
+   ],
+   "n_reactions": 44,
+   "pubId": "SniderRevealing2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.8b04848",
+    "journal": "ACS",
+    "title": "Revealing the synergy between oxide and alloy phases on the performance of bimetallic In-Pd catalysts for CO2 hydrogenation to methanol",
+    "year": 2019
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu",
+    "In",
+    "Pd",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "ab779a9ec8fb93a83c063a1c55a71fb8fc7ebb1e608abce4b5d0abdeccac052d",
+    "url": "https://catbench.org/benchmark/SniderRevealing2018.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 5
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "beef-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 5
+   },
+   "gases": [
+    "H2"
+   ],
+   "materials": {
+    "metal": 5
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 5,
+   "pubId": "SongStrongly2026",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1126/science.aeb3087",
+    "journal": "Science",
+    "title": "Dependence of catalytic properties of strongly supported platinum clusters with atom counts",
+    "year": 2026
+   },
+   "reactions": [
+    "HER"
+   ],
+   "slab_elements": [
+    "H",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "b7226d7aa196fc95a7739e318ce62b4606b6bb00cc2e9e5c3dcfbb03784c3399",
+    "url": "https://catbench.org/benchmark/SongStrongly2026.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C3H6": 2,
+    "O": 2
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum Espresso"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 2,
+    "O": 2
+   },
+   "gases": [
+    "C3H6",
+    "O2"
+   ],
+   "materials": {
+    "metal": 2,
+    "oxide": 2
+   },
+   "metals": [
+    "Pd"
+   ],
+   "n_reactions": 4,
+   "pubId": "StreibelMicrokinetic2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.1c03699",
+    "journal": "ACS Catalysis",
+    "title": "Microkinetic Modeling of Propene Combustion on a Stepped, Metallic Palladium Surface and the Importance of Oxygen Coverage",
+    "year": 2022
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "O",
+    "Pd"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "edd4bc80b1bf04837b37f394669d5d51ed9baee141a7fa0aa6e42261913fa5da",
+    "url": "https://catbench.org/benchmark/StreibelMicrokinetic2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 9,
+    "OH": 9,
+    "OOH": 9
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 27
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 27
+   },
+   "metals": [
+    "Cr",
+    "Ir"
+   ],
+   "n_reactions": 27,
+   "pubId": "StricklerSystematic2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsami.9b13697",
+    "journal": "ACS Appl. Mater. Interfaces",
+    "title": "Systematic Investigation of Iridium-Based Bimetallic Thin Film Catalysts for the Oxygen Evolution Reaction in Acidic Media",
+    "year": 2019
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cr",
+    "Ir",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "b1c681fbf51a0947650477c3bbfea5d917047b97591c75fa744bd4ccda285d17",
+    "url": "https://catbench.org/benchmark/StricklerSystematic2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 10,
+    "H2NO": 5,
+    "HNO": 16,
+    "N": 10,
+    "NH": 10,
+    "NH2": 9,
+    "NH3": 1,
+    "NO": 10,
+    "OH": 10
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 10,
+    "N": 61,
+    "O": 10
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "NO"
+   ],
+   "materials": {
+    "metal": 81
+   },
+   "metals": [
+    "Cr",
+    "Fe",
+    "Nb",
+    "Sc",
+    "Ti",
+    "V",
+    "Zr"
+   ],
+   "n_reactions": 81,
+   "pubId": "TangActive2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acselectrochem.4c00132",
+    "journal": "ACS Electrochemistry",
+    "title": "Active Sites on Titanium and Hydrogen-Covered Transition Metal Surfaces for Nitrate Reduction",
+    "year": 2025
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cr",
+    "Fe",
+    "H",
+    "Nb",
+    "Sc",
+    "Ti",
+    "V",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "06aac21a9d26811d367c3775d4b5d0aed05ee3932aa2313c16ce68a097d8c1ef",
+    "url": "https://catbench.org/benchmark/TangActive2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C2H2O3": 2,
+    "C2H3O3": 2,
+    "C2HO2": 2,
+    "C2HO3": 2,
+    "CH": 1,
+    "CH2": 1,
+    "CH2O": 2,
+    "CH2O2": 1,
+    "CH3": 1,
+    "CH3O": 1,
+    "CH3O2": 1,
+    "CHO": 2,
+    "CO": 2,
+    "COOH/OCHO": 3,
+    "H": 1,
+    "OH": 2
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 15,
+    "C2+": 8,
+    "H": 1,
+    "O": 2
+   },
+   "gases": [
+    "CO",
+    "CO2",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 26
+   },
+   "metals": [
+    "Cu"
+   ],
+   "n_reactions": 26,
+   "pubId": "TangComplementary2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "JPCC",
+    "title": "Complementary Alkaline Pathways of CO2 Reduction on Cu(100) to C1 and C2 Products",
+    "year": 2024
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Cu"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "2a3804739e84cf7bcfe91a46fa1761e7af0c69b8902d6dabec302f459131206c",
+    "url": "https://catbench.org/benchmark/TangComplementary2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C": 8,
+    "CH": 8,
+    "CH2": 8,
+    "CH2O": 10,
+    "CH2O2": 2,
+    "CH3": 8,
+    "CH3O": 4,
+    "CHO": 25,
+    "CO": 31,
+    "COOH/OCHO": 16,
+    "H": 22,
+    "OH": 28
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 120,
+    "H": 22,
+    "O": 28
+   },
+   "gases": [
+    "CO",
+    "CO2",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 170
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Cu",
+    "In",
+    "Ir",
+    "Mo",
+    "Ni",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Sn",
+    "Zn"
+   ],
+   "n_reactions": 170,
+   "pubId": "TangFrom2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1016/j.apcatb.2020.119384",
+    "journal": "Applied Catalysis B: Environmental",
+    "title": "From Electricity to Fuels: Descriptors for C1 Selectivity in Electrochemical CO2 Reduction",
+    "year": 2020
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Cu",
+    "In",
+    "Ir",
+    "Mo",
+    "Ni",
+    "Pb",
+    "Pd",
+    "Pt",
+    "Rh",
+    "Sn",
+    "Zn"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "12a8a61a8a999a7197d594963022e2fc55d920ae57eba0129e2d189400a0ec3c",
+    "url": "https://catbench.org/benchmark/TangFrom2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 65
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 65
+   },
+   "gases": [
+    "H2"
+   ],
+   "materials": {
+    "metal": 65
+   },
+   "metals": [
+    "Ag",
+    "Cu",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "n_reactions": 65,
+   "pubId": "TangModeling2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpcc.0c08310",
+    "journal": "The Journal of Physical Chemistry C",
+    "title": "Modeling Hydrogen Evolution Reaction Kinetics through Explicit Water\u2013Metal Interfaces",
+    "year": 2020
+   },
+   "reactions": [
+    "HER"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Cu",
+    "H",
+    "Ir",
+    "Pd",
+    "Pt",
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "4b1a92e246e54bd372daccfe482c647756b7d432945f34c3bf8ffd2b740bf027",
+    "url": "https://catbench.org/benchmark/TangModeling2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H2NO": 7,
+    "HNO": 13,
+    "N": 7,
+    "NH": 7,
+    "NH2": 7,
+    "NH3": 7,
+    "NO": 7,
+    "OH": 7
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "N": 55,
+    "O": 7
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "NO"
+   ],
+   "materials": {
+    "metal": 62
+   },
+   "metals": [
+    "Ag",
+    "Cu",
+    "Ni",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 62,
+   "pubId": "TangNitrate2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.4c06394",
+    "journal": "ACS Catalysis",
+    "title": "Nitrate Reduction Modeling under Acidic Conditions with Late Transition Metals",
+    "year": 2025
+   },
+   "reactions": [
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Cu",
+    "Ni",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "5675405ae1ddf288042f8088ab14a24cb44617f4abd7b2e19b7e33ba3bdd345f",
+    "url": "https://catbench.org/benchmark/TangNitrate2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CO": 2,
+    "COOH/OCHO": 6,
+    "H": 11,
+    "OH": 11
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "QE-5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 8,
+    "H": 11,
+    "O": 11
+   },
+   "gases": [
+    "CO",
+    "CO2",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 30
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ni",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 30,
+   "pubId": "TangRevamped2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": null,
+    "journal": "JPCC",
+    "title": "Revamped Electrode Model for Driving Electrochemical Reactions under Alkaline Conditions",
+    "year": 2024
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Ni",
+    "Pt",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "c03580d13a0065bc66681edbcd306b6066716aa97d8af1a0bb6397c5716ee2ab",
+    "url": "https://catbench.org/benchmark/TangRevamped2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 10,
+    "O": 59,
+    "OH": 39,
+    "OOH": 9
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 10,
+    "O": 107
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "metal": 117
+   },
+   "metals": [
+    "Pt"
+   ],
+   "n_reactions": 117,
+   "pubId": "TettehCompressively2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsami.2c00398",
+    "journal": "ACS Applied Materials &amp; Interfaces",
+    "title": "Strained Pt(221) Facet in a PtCo@Pt-Rich Catalyst Boosts Oxygen Reduction and Hydrogen Evolution Activity",
+    "year": 2022
+   },
+   "reactions": [
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "6b864a4dda4043cbfaa6bcdb22f6584a3644b36564686cbdede944a9a4c6bae4",
+    "url": "https://catbench.org/benchmark/TettehCompressively2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 44,
+    "N": 44,
+    "NH3": 44
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum Espresso"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 44,
+    "N": 88
+   },
+   "gases": [
+    "H2",
+    "N2",
+    "NH3"
+   ],
+   "materials": {
+    "metal": 132
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Mo",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "W"
+   ],
+   "n_reactions": 132,
+   "pubId": "WangAchieving2021",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1073/pnas.2106527118",
+    "journal": "Proceedings of the National Academy of Sciences",
+    "title": "Achieving industrial ammonia synthesis rates at near-ambient conditions through modified scaling relations on a confined dual site",
+    "year": 2021
+   },
+   "reactions": [
+    "HER",
+    "NRR"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Cu",
+    "Fe",
+    "Ir",
+    "Mo",
+    "Ni",
+    "Os",
+    "Pd",
+    "Pt",
+    "Re",
+    "Rh",
+    "Ru",
+    "W"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "ff27b739c08cbf25075bd15091f48a9c203f6b1f885d7bfca422a896d5701f84",
+    "url": "https://catbench.org/benchmark/WangAchieving2021.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C3H4": 10,
+    "C3H6": 10,
+    "C3H8": 10
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum Espresso"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 30
+   },
+   "gases": [
+    "CH3CCH",
+    "CH3CH2CH3",
+    "CH3CHCH2"
+   ],
+   "materials": {
+    "metal": 30
+   },
+   "metals": [
+    "Ag",
+    "Au",
+    "Co",
+    "Ir",
+    "Ni",
+    "Os",
+    "Pd",
+    "Re",
+    "Rh",
+    "Ru"
+   ],
+   "n_reactions": 30,
+   "pubId": "WangTheory-aided2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.0c05711",
+    "journal": "ACS Catalysis",
+    "title": "Theory-Aided Discovery of Metallic Catalysts for Selective Propane Dehydrogenation to Propylene",
+    "year": 2021
+   },
+   "reactions": [
+    "C2+ chemistry"
+   ],
+   "slab_elements": [
+    "Ag",
+    "Au",
+    "Co",
+    "Ir",
+    "Ni",
+    "Os",
+    "Pd",
+    "Re",
+    "Rh",
+    "Ru"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "99ba988caf8990600c3f6db2b9f78f8a42deaf20e70c8bbdebff1b34ec17f0db",
+    "url": "https://catbench.org/benchmark/WangTheory-aided2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C7H6O": 2,
+    "C7H6O2": 4,
+    "C7H7O": 2,
+    "C7H7O2": 4,
+    "H": 4,
+    "O": 7,
+    "OH": 8,
+    "OOH": 7
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP_5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C2+": 12,
+    "H": 4,
+    "O": 22
+   },
+   "gases": [
+    "C7H8O",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 38
+   },
+   "metals": [
+    "Fe",
+    "Ni"
+   ],
+   "n_reactions": 38,
+   "pubId": "WeiInsights2022",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.2c05656",
+    "journal": "ACS Catalysis",
+    "title": "Insights into Active Sites and Mechanisms of Benzyl Alcohol Oxidation on Nickel\u2013Iron Oxyhydroxide Electrodes",
+    "year": 2023
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Fe",
+    "H",
+    "Ni",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "14223910ea5d50cce2e5122fea9b63af2baaf278791f414b1a50ded1e7fb1584",
+    "url": "https://catbench.org/benchmark/WeiInsights2022.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 18,
+    "OH": 18,
+    "OOH": 18
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U",
+     "dispersion",
+     "solvation"
+    ],
+    "functional": [
+     "PBE+U+D3+VASPsol"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 54
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 54
+   },
+   "metals": [
+    "Co",
+    "Cu",
+    "Ni"
+   ],
+   "n_reactions": 54,
+   "pubId": "WeiTuning2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.4c02229",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Tuning Two-Dimensional Phthalocyanine Dual Site Metal\u2013Organic Framework Catalysts for the Oxygen Reduction Reaction",
+    "year": 2024
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Co",
+    "Cu",
+    "H",
+    "N",
+    "Ni"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "d67f93b233743aebcf18883d75dab55a8edfc9e719e13dfc0ec6fdb4061e32be",
+    "url": "https://catbench.org/benchmark/WeiTuning2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CH3": 24,
+    "Co": 204,
+    "Cu": 242,
+    "Pt": 212
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "DFT-CODE"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 24,
+    "adatom": 658
+   },
+   "gases": [
+    "CH4",
+    "Co",
+    "Cu",
+    "H2",
+    "Pt"
+   ],
+   "materials": {
+    "alloy": 148,
+    "metal": 534
+   },
+   "metals": [
+    "Co",
+    "Cu",
+    "Pt"
+   ],
+   "n_reactions": 682,
+   "pubId": "WerghiDynamic2024",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.4c09424",
+    "journal": "Journal of the American Chemical Society",
+    "title": "Dynamic Behavior of Pt Multimetallic Alloys for Active and Stable Propane Dehydrogenation Catalysts",
+    "year": 2024
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "metal adatom"
+   ],
+   "slab_elements": [
+    "Co",
+    "Cu",
+    "Pt"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "6366c96d5b18202ab06624ab6a4efad2e59131ded48bb167dff42c3f9dc34d36",
+    "url": "https://catbench.org/benchmark/WerghiDynamic2024.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "C2H4O": 2,
+    "C2H6O": 2,
+    "CH4": 2,
+    "CO": 2,
+    "H": 2
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 4,
+    "C2+": 4,
+    "H": 2
+   },
+   "gases": [
+    "CH3CH2OH",
+    "CH3CHO",
+    "CH4",
+    "CO",
+    "H2"
+   ],
+   "materials": {
+    "metal": 10
+   },
+   "metals": [
+    "Rh"
+   ],
+   "n_reactions": 10,
+   "pubId": "YangIntrinsic2016",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/jacs.5b12087",
+    "journal": "J. Am. Chem. Soc.",
+    "title": "Intrinsic Selectivity and Structure Sensitivity of Rhodium Catalysts for C2+ Oxygenate Production",
+    "year": 2016
+   },
+   "reactions": [
+    "C2+ chemistry",
+    "CO2RR/C1",
+    "HER"
+   ],
+   "slab_elements": [
+    "Rh"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "40ea8dec9964e76daf50b9028dea0fb2bdc51c3c1d484b228734bd04c6511a47",
+    "url": "https://catbench.org/benchmark/YangIntrinsic2016.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CHO": 1640,
+    "CO": 3209,
+    "H": 3209,
+    "OH": 3219
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [],
+    "functional": [
+     "PBE"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 4849,
+    "H": 3209,
+    "O": 3219
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 12,
+    "nitride": 11265
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Ni",
+    "Os",
+    "Pd",
+    "Re",
+    "Ru",
+    "Sc",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "n_reactions": 11277,
+   "pubId": "YohannesCombined2023",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.3c01249",
+    "journal": "ACS Catalysis",
+    "title": "Combined High throughput DFT and ML Screening of Transition Metal Nitrides for Electrochemical CO2 Reduction",
+    "year": 2023
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "C",
+    "Co",
+    "Cr",
+    "Cu",
+    "Fe",
+    "Hf",
+    "Ir",
+    "Mn",
+    "Mo",
+    "N",
+    "Nb",
+    "Ni",
+    "O",
+    "Os",
+    "Pd",
+    "Re",
+    "Ru",
+    "Sc",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Y",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "0ccb9138829b52922f272eb80acd42ae2d3be785411666b3b735cbab679bf9d7",
+    "url": "https://catbench.org/benchmark/YohannesCombined2023.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "B": 3490,
+    "CO": 1260,
+    "H": 538,
+    "N": 669,
+    "NH3": 1015,
+    "OH": 1300
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE_D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 1260,
+    "H": 538,
+    "N": 1684,
+    "O": 1300,
+    "other": 3490
+   },
+   "gases": [
+    "B12",
+    "CO",
+    "H2",
+    "H3N",
+    "N2",
+    "OH"
+   ],
+   "materials": {
+    "boride": 8272
+   },
+   "metals": [
+    "Cr",
+    "Fe",
+    "Hf",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Os",
+    "Re",
+    "Ru",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "n_reactions": 8272,
+   "pubId": "ZhangDopant-dependent2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.5c08265",
+    "journal": "ACS Catalysis",
+    "title": "Dopant-Dependent Boron Arrangement and Chemistry of Metal Boride Surface",
+    "year": 2026
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "HER",
+    "NRR",
+    "OER/ORR",
+    "other"
+   ],
+   "slab_elements": [
+    "B",
+    "Cr",
+    "Fe",
+    "Hf",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Os",
+    "Re",
+    "Ru",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "3f8d0a7ed21f9af4b28920d3479f4fe02a77ef3bf84f117bed0ceceb86406aca",
+    "url": "https://catbench.org/benchmark/ZhangDopant-dependent2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "B": 727,
+    "H": 10009
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE_D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 10009,
+    "other": 727
+   },
+   "gases": [
+    "B12",
+    "H2"
+   ],
+   "materials": {
+    "boride": 10736
+   },
+   "metals": [
+    "Mo"
+   ],
+   "n_reactions": 10736,
+   "pubId": "ZhangOff-equilibrium2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.5c04054",
+    "journal": "ACS Catalysis",
+    "title": "Off-Equilibrium Reactivity of Boron-Enriched Metal Diboride Surfaces in Electroreduction Conditions",
+    "year": 2025
+   },
+   "reactions": [
+    "HER",
+    "other"
+   ],
+   "slab_elements": [
+    "B",
+    "Mo"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "734505e245df5628ec59cb7b66ee3ca20ba7c4d6936c95c914b8c0cced665e2e",
+    "url": "https://catbench.org/benchmark/ZhangOff-equilibrium2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "H": 168,
+    "N": 182,
+    "N2H": 196,
+    "NH": 196,
+    "NH2": 168,
+    "NH3": 168,
+    "O": 14,
+    "OH": 14
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP"
+    ],
+    "flags": [
+     "dispersion"
+    ],
+    "functional": [
+     "PBE_D3"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "H": 168,
+    "N": 910,
+    "O": 28
+   },
+   "gases": [
+    "H2",
+    "H2O",
+    "N2"
+   ],
+   "materials": {
+    "boride": 237,
+    "mixed-anion": 869
+   },
+   "metals": [
+    "Cr",
+    "Hf",
+    "Mn",
+    "Mo",
+    "Nb",
+    "Re",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "n_reactions": 1106,
+   "pubId": "ZhangUnlocking2025",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acs.jpclett.5c03160",
+    "journal": "The Journal of Physical Chemistry Letters",
+    "title": "Unlocking Switchable Reactivity of MBene via Asymmetric Surface Adsorption",
+    "year": 2025
+   },
+   "reactions": [
+    "HER",
+    "NRR",
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "B",
+    "Br",
+    "C",
+    "Cl",
+    "Cr",
+    "F",
+    "H",
+    "Hf",
+    "Mn",
+    "Mo",
+    "N",
+    "Nb",
+    "O",
+    "P",
+    "Re",
+    "Ta",
+    "Tc",
+    "Ti",
+    "V",
+    "W",
+    "Zr"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "94a703547be011548cbcfc2c887c2b84d6b700b8d9500a0b8b4ee84cdab84721",
+    "url": "https://catbench.org/benchmark/ZhangUnlocking2025.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 10,
+    "OH": 10,
+    "OOH": 10
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.1"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U-400eV_Os"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 30
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "mixed-anion": 27,
+    "sulfide": 3
+   },
+   "metals": [
+    "Co"
+   ],
+   "n_reactions": 30,
+   "pubId": "ZhaoImproved2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acsaem.9b01527",
+    "journal": "ACS Appl. Ener. Mater.",
+    "title": "Improved Oxygen Reduction Reaction Activity of Nanostructured CoS2 through Electrochemical Tuning",
+    "year": 2019
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Co",
+    "H",
+    "O",
+    "S"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "25b206a66117ff5873c24b70310407ecefd50bcccf8868a7bb48318e00dd3bde",
+    "url": "https://catbench.org/benchmark/ZhaoImproved2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 43,
+    "OH": 43,
+    "OOH": 43
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP 4.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 129
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 129
+   },
+   "metals": [
+    "Co",
+    "Cr",
+    "Fe",
+    "Mn",
+    "Ni",
+    "Ti",
+    "V"
+   ],
+   "n_reactions": 129,
+   "pubId": "ZhaoTrends2019",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1002/cctc.201900846",
+    "journal": "CHEMCATCHEM",
+    "title": "Trends in Oxygen Electrocatalysis of 3d Layered (Oxy)(Hydro)Oxides",
+    "year": 2019
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Co",
+    "Cr",
+    "Fe",
+    "H",
+    "Mn",
+    "Ni",
+    "O",
+    "Ti",
+    "V"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "84ae2dd6d61999f310a29dc3d777bf53d32f97993ea2d690ad2b5c2ede617671",
+    "url": "https://catbench.org/benchmark/ZhaoTrends2019.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "O": 5,
+    "OH": 5,
+    "OOH": 6
+   },
+   "dft": {
+    "base": [
+     "PBE"
+    ],
+    "code": [
+     "VASP-5.4.4"
+    ],
+    "flags": [
+     "U"
+    ],
+    "functional": [
+     "PBE+U"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "O": 16
+   },
+   "gases": [
+    "H2",
+    "H2O"
+   ],
+   "materials": {
+    "oxide": 16
+   },
+   "metals": [
+    "Fe",
+    "Ir",
+    "K",
+    "Ni"
+   ],
+   "n_reactions": 16,
+   "pubId": "ZhengOrigin2020",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1073/pnas.2101817118",
+    "journal": "Proceedings of the National Academy of Sciences",
+    "title": "Origin of enhanced water oxidation activity in an iridium single atom anchored on NiFe oxyhydroxide catalyst",
+    "year": 2021
+   },
+   "reactions": [
+    "OER/ORR"
+   ],
+   "slab_elements": [
+    "Fe",
+    "H",
+    "Ir",
+    "K",
+    "Ni",
+    "O"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "ba2661a58de611c1c76aec2760514060531ff776504bc9e44b0c737346b51f1a",
+    "url": "https://catbench.org/benchmark/ZhengOrigin2020.json.gz"
+   }
+  },
+  {
+   "adsorbates": {
+    "CHO": 8,
+    "CO": 16,
+    "N": 5,
+    "O": 8,
+    "OH": 12
+   },
+   "dft": {
+    "base": [
+     "BEEF-vdW"
+    ],
+    "code": [
+     "Quantum ESPRESSO 5.1"
+    ],
+    "flags": [],
+    "functional": [
+     "BEEF-vdW"
+    ],
+    "source": "survey"
+   },
+   "families": {
+    "C1": 16,
+    "N": 5,
+    "O": 14,
+    "other": 14
+   },
+   "gases": [
+    "CO",
+    "H2",
+    "H2O",
+    "N2"
+   ],
+   "materials": {
+    "phosphide": 49
+   },
+   "metals": [
+    "Co",
+    "Fe",
+    "Mo",
+    "Ni"
+   ],
+   "n_reactions": 49,
+   "pubId": "mgfieldslanders2018",
+   "publication": {
+    "dftCode": null,
+    "dftFunctional": null,
+    "doi": "10.1021/acscatal.6b03403",
+    "journal": null,
+    "title": "Scaling Relations for Adsorption Energies on Doped Molybdenum Phosphide Surfaces",
+    "year": 2017
+   },
+   "reactions": [
+    "CO2RR/C1",
+    "NRR",
+    "OER/ORR",
+    "other"
+   ],
+   "slab_elements": [
+    "Co",
+    "Fe",
+    "H",
+    "Mo",
+    "Ni",
+    "P"
+   ],
+   "source": {
+    "kind": "catbench.org mirror",
+    "sha256": "e3abf5f5302c486453c3a221453eb1c8f31eb2ccf46261ad5a30d53904451125",
+    "url": "https://catbench.org/benchmark/mgfieldslanders2018.json.gz"
+   }
+  }
+ ],
+ "functionals_file_sha256": "35927df3d0377ffd3794df405d76cd7cd367cbe8e6c54fa61aa07598ec075b4a",
+ "missing": [
+  "BehrensThe2012",
+  "BoesAdsorption2018",
+  "CatappTrends2008",
+  "ChanMolybdenum2014",
+  "FalsigOn2014",
+  "FerrinHydrogen2012",
+  "GauthierImplications2019",
+  "GrabowDescriptor-Based2011",
+  "HonkalaAmmonia2005",
+  "In Preparation",
+  "JiangTrends2009",
+  "Kulkarni et. al. (2015)",
+  "LogadottirAmmonia2003",
+  "MedfordAssessing2014",
+  "MedfordElementary2012",
+  "MedfordThermochemistry2014",
+  "MontoyaInsights2013",
+  "Studt et al submitted",
+  "StudtCO2012",
+  "TangExploring2021",
+  "TangNickel--silver2014",
+  "TsaiActive2014",
+  "TsaiTuning2014",
+  "Unpublished",
+  "WangUniversal2011",
+  "YooTheoretical2014"
+ ],
+ "n_datasets": 122,
+ "publications_file_sha256": "6e1d0eb553983fe87adc2e46fd82983cc834a508c1b1dd88f1411d40edaa704e",
+ "rule": {
+  "anions": {
+   "As": "arsenide",
+   "B": "boride",
+   "Br": "bromide",
+   "C": "carbide",
+   "Cl": "chloride",
+   "F": "fluoride",
+   "I": "iodide",
+   "N": "nitride",
+   "O": "oxide",
+   "P": "phosphide",
+   "S": "sulfide",
+   "Se": "selenide",
+   "Si": "silicide",
+   "Te": "telluride"
+  },
+  "families": [
+   "C2+",
+   "C1",
+   "N",
+   "S",
+   "O",
+   "H",
+   "adatom",
+   "other"
+  ],
+  "family_reaction": {
+   "C1": "CO2RR/C1",
+   "C2+": "C2+ chemistry",
+   "H": "HER",
+   "N": "NRR",
+   "O": "OER/ORR",
+   "S": "S chemistry",
+   "adatom": "metal adatom",
+   "other": "other"
+  },
+  "material": "anion present -> its class (two anions: mixed-anion); else one metal: metal, more: alloy; H in a slab is ignored"
+ },
+ "rule_version": "1",
+ "schema": "oh-my-mlip.catbench.cathub_index/1"
+}
