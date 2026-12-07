@@ -59,7 +59,9 @@ def test_oh_and_ho_are_one_adsorbate():
 
 
 def test_material_class_rules():
-    assert ci.material_class(ci.parse_formula("Pt16H4")) == "metal"   # H in a slab is ignored
+    assert ci.material_class(ci.parse_formula("Pt16H4")) == "metal+H"
+    assert ci.material_class(ci.parse_formula("H81Ti36")) == "metal+H"
+    assert ci.material_class(ci.parse_formula("Cu3Pt")) == "alloy"
     assert ci.material_class(ci.parse_formula("Mo4S4N2")) == "mixed-anion"
     assert ci.material_class(ci.parse_formula("C44N3OSc")) == "mixed-anion"
 
@@ -133,3 +135,26 @@ def test_filter_that_keeps_nothing_fails(cache, tmp_path):
 ])
 def test_functional_family(raw, base, flags):
     assert ci.functional_family(raw) == {"base": base, "flags": flags}
+
+
+def test_select_rule_overrides_and_actions():
+    def ds(pub, base, flags, materials):
+        return {"pubId": pub, "n_reactions": sum(materials.values()), "materials": materials,
+                "dft": {"base": base, "flags": flags, "functional": base}}
+    idx = {"rule_version": "1", "datasets": [
+        ds("Pure", ["RPBE"], [], {"metal": 5}),
+        ds("Mixed", ["PBE"], ["dispersion"], {"metal": 2, "oxide": 3}),
+        ds("PlusU", ["PBE"], ["U"], {"metal": 4}),
+        ds("Beef", ["BEEF-vdW"], [], {"alloy": 9}),
+        ds("Oxide", ["PBE"], [], {"oxide": 4}),
+        ds("Drop", ["PBE"], [], {"metal": 1}),
+    ]}
+    res = ci.select(idx, ["PBE", "RPBE"], ["U", "solvation"], ["metal", "alloy"], ["Beef"], ["Drop"])
+    got = {r["pubId"]: r for r in res["selected"]}
+    assert set(got) == {"Pure", "Mixed", "Beef"}
+    assert got["Pure"]["action"] == "use as is" and not got["Pure"]["d3"]
+    assert got["Mixed"]["n_kept"] == 2 and got["Mixed"]["d3"] and "filter --dataset Mixed" in got["Mixed"]["action"]
+    assert got["Beef"]["rule"] == "include override"
+    reasons = {r["pubId"]: r["reason"] for r in res["rejected"]}
+    assert reasons["PlusU"].startswith("flags") and reasons["Drop"].startswith("excluded")
+    assert reasons["Oxide"].startswith("no metal/alloy")

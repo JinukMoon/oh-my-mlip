@@ -3705,7 +3705,8 @@
     "H2"
    ],
    "materials": {
-    "metal": 20,
+    "metal": 2,
+    "metal+H": 18,
     "oxide": 5
    },
    "metals": [
@@ -4398,7 +4399,8 @@
     "H2"
    ],
    "materials": {
-    "metal": 94
+    "metal": 8,
+    "metal+H": 86
    },
    "metals": [
     "Pd"
@@ -4737,7 +4739,8 @@
     "N2"
    ],
    "materials": {
-    "metal": 32
+    "metal": 7,
+    "metal+H": 25
    },
    "metals": [
     "Ti"
@@ -7444,7 +7447,8 @@
     "H2"
    ],
    "materials": {
-    "metal": 5
+    "metal": 1,
+    "metal+H": 4
    },
    "metals": [
     "Pt"
@@ -7622,7 +7626,7 @@
     "NO"
    ],
    "materials": {
-    "metal": 81
+    "metal+H": 81
    },
    "metals": [
     "Cr",
@@ -7856,7 +7860,8 @@
     "H2"
    ],
    "materials": {
-    "metal": 65
+    "metal": 6,
+    "metal+H": 59
    },
    "metals": [
     "Ag",
@@ -9216,7 +9221,7 @@
    "adatom": "metal adatom",
    "other": "other"
   },
-  "material": "anion present -> its class (two anions: mixed-anion); else one metal: metal, more: alloy; H in a slab is ignored"
+  "material": "anion present -> its class (two anions: mixed-anion); else one metal: metal, more: alloy; H in a metallic slab adds +H (metal+H, alloy+H)"
  },
  "rule_version": "1",
  "schema": "oh-my-mlip.catbench.cathub_index/1"

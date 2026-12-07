@@ -54,7 +54,7 @@ INDEX_SCHEMA = "oh-my-mlip.catbench.cathub_index/1"
 # ── category rule (versioned; changing any table below bumps RULE_VERSION) ────
 RULE_VERSION = "1"
 # Elements that make a surface an oxide, nitride, ... when present in the clean slab.
-# H in a slab (a hydroxylated or hydrided surface) does not change its class.
+# H in an otherwise metallic slab gives metal+H / alloy+H (H-covered surface or hydride).
 ANIONS = {"O": "oxide", "N": "nitride", "S": "sulfide", "C": "carbide", "P": "phosphide",
           "Se": "selenide", "Te": "telluride", "F": "fluoride", "Cl": "chloride",
           "Br": "bromide", "I": "iodide", "B": "boride", "Si": "silicide", "As": "arsenide"}
@@ -121,7 +121,10 @@ def material_class(slab: Counter) -> str:
         return anions[0]
     if not metals:
         return "other"
-    return "metal" if len(metals) == 1 else "alloy"
+    base = "metal" if len(metals) == 1 else "alloy"
+    # H in the slab: an H-covered surface or a hydride; the formula cannot tell them apart,
+    # so it is its own class and the caller decides (--material metal,alloy leaves it out).
+    return base + "+H" if "H" in slab else base
 
 
 def reaction_fields(key: str, entry: dict) -> dict:
@@ -362,7 +365,7 @@ def build(pubids: list[str], cache: Path, raw_dir: Path | None, publications: di
         "rule_version": RULE_VERSION,
         "rule": {"anions": ANIONS, "families": [n for n, _ in FAMILY_RULES], "family_reaction": FAMILY_REACTION,
                  "material": "anion present -> its class (two anions: mixed-anion); else one metal: metal, "
-                             "more: alloy; H in a slab is ignored"},
+                             "more: alloy; H in a metallic slab adds +H (metal+H, alloy+H)"},
         "publications_file_sha256": (hashlib.sha256(publications_file.read_bytes()).hexdigest()
                                      if publications_file else None),
         "functionals_file_sha256": (hashlib.sha256(functionals_file.read_bytes()).hexdigest()
@@ -420,6 +423,51 @@ def search(index: dict, q: dict, top: int) -> list[dict]:
                      "doi": (e.get("publication") or {}).get("doi")})
     rows.sort(key=lambda r: (-r["score"], -r["n_reactions"], r["pubId"]))
     return rows[:top]
+
+
+# ── select (dataset-level rule) ───────────────────────────────────────────────
+def select(index: dict, functional: list[str], exclude_flags: list[str], material: list[str],
+           include: list[str], exclude: list[str]) -> dict:
+    """Datasets whose every base functional is in `functional`, carrying none of
+    `exclude_flags`, with at least one reaction of `material`; `include`/`exclude`
+    override the rule by pubId and are reported as such. A dataset whose reactions
+    are all `material` is used as is; a mixed one gets the filter command that keeps
+    its `material` reactions. 'dispersion' in a dataset's flags means its labels
+    include a dispersion correction, so it runs with D3 on."""
+    want_f = {f.upper() for f in functional}
+    rows, rejected = [], []
+    for e in index["datasets"]:
+        pub, dft = e["pubId"], e.get("dft") or {}
+        bases, flags = dft.get("base") or [], dft.get("flags") or []
+        n_mat = sum(e["materials"].get(m, 0) for m in material)
+        why = None
+        if pub in exclude:
+            why = "excluded by --exclude"
+        elif pub not in include:
+            if not bases:
+                why = "no functional recorded"
+            elif not {b.upper() for b in bases} <= want_f:
+                why = f"functional {bases}"
+            elif set(flags) & set(exclude_flags):
+                why = f"flags {sorted(set(flags) & set(exclude_flags))}"
+            elif n_mat == 0:
+                why = f"no {'/'.join(material)} reaction ({e['materials']})"
+        if why:
+            rejected.append({"pubId": pub, "reason": why})
+            continue
+        whole = n_mat == e["n_reactions"]
+        rows.append({
+            "pubId": pub, "n_reactions": e["n_reactions"], "n_kept": n_mat,
+            "functional": dft.get("functional"), "d3": "dispersion" in flags,
+            "rule": "include override" if pub in include else "rule",
+            "action": "use as is" if whole else
+            f"python3 scripts/catbench_index.py filter --dataset {pub} --material {','.join(material)} "
+            f"--out <dir> --tag {pub}_{'_'.join(material)}",
+        })
+    return {"query": {"functional": functional, "exclude_flags": exclude_flags, "material": material,
+                      "include": include, "exclude": exclude},
+            "rule_version": index.get("rule_version"), "n_selected": len(rows),
+            "n_reactions_kept": sum(r["n_kept"] for r in rows), "selected": rows, "rejected": rejected}
 
 
 # ── filter ────────────────────────────────────────────────────────────────────
@@ -493,6 +541,14 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--functionals", default=None)
         p.add_argument("--out" if name == "build" else "--index",
                        default=str(HOME / "data" / "catbench" / "cathub_index.json"))
+    sl = sub.add_parser("select", help="datasets passing a functional/material rule, with the filter command for mixed ones")
+    sl.add_argument("--index", default=str(HOME / "data" / "catbench" / "cathub_index.json"))
+    sl.add_argument("--functional", required=True, help="allowed base functionals, e.g. PBE,RPBE")
+    sl.add_argument("--exclude-flags", default="", help="of U,dispersion,solvation")
+    sl.add_argument("--material", required=True, help="e.g. metal,alloy")
+    sl.add_argument("--include", default="", help="pubIds taken whatever the rule says")
+    sl.add_argument("--exclude", default="", help="pubIds dropped whatever the rule says")
+    sl.add_argument("--json", action="store_true")
     for name in ("search", "filter"):
         p = sub.add_parser(name)
         p.add_argument("--elements")
@@ -546,6 +602,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"catbench_index: {args.index} differs from a rebuild of the cached sources", file=sys.stderr)
             return 1
         print(f"catbench_index: {args.index} matches a rebuild ({index['n_datasets']} datasets)")
+        return 0
+    if args.cmd == "select":
+        index = json.loads(Path(args.index).read_text(encoding="utf-8"))
+        res = select(index, _split(args.functional), _split(args.exclude_flags), _split(args.material),
+                     _split(args.include), _split(args.exclude))
+        if args.json:
+            print(json.dumps(res, indent=1))
+        else:
+            print(f"{res['n_selected']} datasets, {res['n_reactions_kept']} reactions (rule v{res['rule_version']})")
+            for r in res["selected"]:
+                print(f"  {r['pubId']:<30} {r['n_kept']:>5}/{r['n_reactions']:<5} d3={'on ' if r['d3'] else 'off'} "
+                      f"{','.join(r['functional'] or [])}  [{r['rule']}] {r['action']}")
         return 0
     q = query_from(args)
     if args.cmd == "search":
