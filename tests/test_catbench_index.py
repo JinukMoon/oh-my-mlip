@@ -158,3 +158,7 @@ def test_select_rule_overrides_and_actions():
     reasons = {r["pubId"]: r["reason"] for r in res["rejected"]}
     assert reasons["PlusU"].startswith("flags") and reasons["Drop"].startswith("excluded")
     assert reasons["Oxide"].startswith("no metal/alloy")
+
+
+def test_si_is_an_alloying_element():
+    assert ci.material_class(ci.parse_formula("Ni12Si4")) == "alloy"

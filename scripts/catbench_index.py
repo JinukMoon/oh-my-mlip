@@ -52,12 +52,12 @@ DEFAULT_CACHE = Path(os.environ.get("OMM_CATHUB_CACHE", Path.home() / ".cache" /
 INDEX_SCHEMA = "oh-my-mlip.catbench.cathub_index/1"
 
 # ── category rule (versioned; changing any table below bumps RULE_VERSION) ────
-RULE_VERSION = "1"
+RULE_VERSION = "2"   # 2: Si is an alloying element (Ni3Si is an alloy), not an anion
 # Elements that make a surface an oxide, nitride, ... when present in the clean slab.
 # H in an otherwise metallic slab gives metal+H / alloy+H (H-covered surface or hydride).
 ANIONS = {"O": "oxide", "N": "nitride", "S": "sulfide", "C": "carbide", "P": "phosphide",
           "Se": "selenide", "Te": "telluride", "F": "fluoride", "Cl": "chloride",
-          "Br": "bromide", "I": "iodide", "B": "boride", "Si": "silicide", "As": "arsenide"}
+          "Br": "bromide", "I": "iodide", "B": "boride", "As": "arsenide"}
 NOT_METAL = set(ANIONS) | {"H", "He", "Ne", "Ar", "Kr", "Xe"}
 # Adsorbate family, first match wins, from the adsorbate's element counts.
 FAMILY_RULES = [

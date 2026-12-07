@@ -29,9 +29,8 @@
     "O2"
    ],
    "materials": {
-    "alloy": 2026,
-    "metal": 570,
-    "silicide": 32
+    "alloy": 2058,
+    "metal": 570
    },
    "metals": [
     "Ag",
@@ -63,6 +62,7 @@
     "Rh",
     "Ru",
     "Sc",
+    "Si",
     "Sm",
     "Sn",
     "Ta",
@@ -321,9 +321,9 @@
     "H2O"
    ],
    "materials": {
-    "carbide": 27,
-    "mixed-anion": 84,
-    "silicide": 30
+    "alloy": 30,
+    "carbide": 57,
+    "mixed-anion": 54
    },
    "metals": [
     "Ag",
@@ -335,7 +335,8 @@
     "Pd",
     "Pt",
     "Rh",
-    "Ru"
+    "Ru",
+    "Si"
    ],
    "n_reactions": 141,
    "pubId": "BackSingle2018",
@@ -1944,8 +1945,8 @@
    ],
    "materials": {
     "metal": 291,
-    "mixed-anion": 16,
-    "oxide": 594
+    "mixed-anion": 8,
+    "oxide": 602
    },
    "metals": [
     "Ag",
@@ -1982,6 +1983,7 @@
     "Ru",
     "Sb",
     "Sc",
+    "Si",
     "Sn",
     "Sr",
     "Ta",
@@ -4510,10 +4512,9 @@
     "H2O"
    ],
    "materials": {
-    "alloy": 247,
+    "alloy": 267,
     "arsenide": 20,
-    "metal": 48,
-    "silicide": 22
+    "metal": 50
    },
    "metals": [
     "Ag",
@@ -4537,6 +4538,7 @@
     "Rh",
     "Ru",
     "Sb",
+    "Si",
     "Sn",
     "W",
     "Zn"
@@ -9198,7 +9200,6 @@
    "P": "phosphide",
    "S": "sulfide",
    "Se": "selenide",
-   "Si": "silicide",
    "Te": "telluride"
   },
   "families": [
@@ -9223,6 +9224,6 @@
   },
   "material": "anion present -> its class (two anions: mixed-anion); else one metal: metal, more: alloy; H in a metallic slab adds +H (metal+H, alloy+H)"
  },
- "rule_version": "1",
+ "rule_version": "2",
  "schema": "oh-my-mlip.catbench.cathub_index/1"
 }
