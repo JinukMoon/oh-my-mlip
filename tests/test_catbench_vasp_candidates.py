@@ -1,0 +1,100 @@
+"""catbench_vasp_candidates.py: grouping by cell/settings/composition, slab rule, scoping,
+prefer and explicit picks; never a silent choice."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import catbench_vasp_candidates as vc  # noqa: E402
+
+
+def calc(root: Path, rel: str, species: dict, e0: float, cell=10.0, incar="ENCUT = 400\nISPIN = 2\n"):
+    d = root / rel
+    d.mkdir(parents=True)
+    names, counts = " ".join(species), " ".join(str(v) for v in species.values())
+    (d / "CONTCAR").write_text(f"x\n1.0\n{cell} 0 0\n0 {cell} 0\n0 0 30\n{names}\n{counts}\nDirect\n")
+    (d / "OSZICAR").write_text(f"   1 F= {e0} E0= {e0}  d E =0  mag= 1.0\n")
+    if incar is not None:
+        (d / "INCAR").write_text(incar)
+
+
+def tree(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "final/bare", {"Pt": 16}, -100.0)
+    calc(src, "final/OH", {"Pt": 16, "O": 1, "H": 1}, -110.0)
+    calc(src, "final/O", {"Pt": 16, "O": 1}, -105.0)
+    calc(src, "old/bare", {"Pt": 16}, -100.1)                       # a repeat of the clean slab
+    calc(src, "other_cell/bare", {"Pt": 16}, -99.0, cell=11.0)      # same formula, other cell
+    calc(src, "other_cell/O", {"Pt": 16, "O": 1}, -104.0, cell=11.0)
+    calc(src, "final/O_rpbe", {"Pt": 16, "O": 1}, -104.5, incar="ENCUT = 400\nISPIN = 2\nGGA = RP\n")
+    calc(src, "gas/H2O", {"H": 2, "O": 1}, -14.2)
+    calc(src, "gas/H2O_zpe", {"H": 2, "O": 1}, -14.1)
+    return src
+
+
+def run(tmp_path, *extra):
+    out = tmp_path / f"c{len(list(tmp_path.glob('c*.json')))}.json"
+    rc = vc.main(["--source", str(tmp_path / "raw"), "--out", str(out), *extra])
+    return rc, json.loads(out.read_text())
+
+
+def test_groups_cells_settings_and_repeats(tmp_path):
+    tree(tmp_path)
+    rc, r = run(tmp_path, "--slab", "/bare$")
+    assert rc == 0
+    keyed = {(g["slab_formula"], g["adsorbate"], len(g["slab_candidates"])): g for g in r["groups"]}
+    # Pt16 + O in the 10 A cell: two clean-slab candidates (final, old) -> needs a pick
+    g = next(g for g in r["groups"] if g["adsorbate"] == "O" and len(g["slab_candidates"]) == 2)
+    assert g["needs_pick"] and {c["path"] for c in g["slab_candidates"]} == {"final/bare", "old/bare"}
+    # the other cell is its own group, never mixed with the 10 A one
+    assert any(g["adsorbate"] == "O" and [c["path"] for c in g["slab_candidates"]] == ["other_cell/bare"]
+               for g in r["groups"])
+    # a different GGA is never paired, only listed
+    assert any(m["adslab"] == "final/O_rpbe" and "GGA" in m["differ"] for m in r["settings_differ"])
+    assert ("Pt16", "OH", 2) in keyed
+    assert r["gas_groups"][0]["needs_pick"] and r["counts"]["gas_needs_pick"] == 1
+
+
+def test_without_a_slab_rule_sequential_steps_are_listed(tmp_path):
+    tree(tmp_path)
+    _, r = run(tmp_path)
+    assert any(g["slab_formula"] == "OPt16" and g["adsorbate"] == "H" for g in r["groups"])   # O* -> OH*
+
+
+def test_within_prefer_and_picks(tmp_path):
+    tree(tmp_path)
+    _, r = run(tmp_path, "--slab", "/bare$", "--within", "final", "--within", "gas")
+    assert r["counts"]["needs_pick"] == 0 and r["counts"]["groups"] == 2
+    _, r = run(tmp_path, "--slab", "/bare$", "--prefer", "final/")
+    assert all(g.get("picked", {}).get("slab", "final/bare") == "final/bare" for g in r["groups"]
+               if g["needs_pick"])
+    gid = next(g["id"] for g in r["groups"] if g["needs_pick"])
+    picks = tmp_path / "p.json"
+    picks.write_text(json.dumps({gid: {"slab": "old/bare", "adslab": "final/O"}, "gas:H2O": "gas/H2O"}))
+    rc, r = run(tmp_path, "--slab", "/bare$", "--pick", str(picks))
+    assert rc == 0 and r["counts"]["gas_needs_pick"] == 0
+    picks.write_text(json.dumps({gid: {"slab": "nowhere", "adslab": "final/O"}}))
+    rc, r = run(tmp_path, "--slab", "/bare$", "--pick", str(picks))
+    assert rc == 1 and "not one of its candidates" in r["pick_errors"][0]
+
+
+def test_u_is_compared_per_element(tmp_path):
+    src = tmp_path / "raw"
+    calc(src, "a/bare", {"O": 32, "Ru": 16}, -1.0, incar="LDAU = .TRUE.\nLDAUU = 0 0\n")
+    calc(src, "a/OH", {"O": 33, "Ru": 16, "H": 1}, -2.0, incar="LDAU = .TRUE.\nLDAUU = 0 0 0\n")
+    calc(src, "b/bare", {"O": 32, "Ru": 16}, -1.0, incar="LDAU = .TRUE.\nLDAUU = 0 2\n")
+    _, r = run(tmp_path, "--slab", "/bare$")
+    g = next(g for g in r["groups"] if g["adsorbate"] == "OH")
+    assert [c["path"] for c in g["slab_candidates"]] == ["a/bare"]      # U on Ru differs: not paired
+    assert any(m["slab"] == "b/bare" and m["differ"]["U"] == ["Ru:2", "-"] for m in r["settings_differ"])
+
+
+def test_symlinks_are_not_followed_and_out_is_not_overwritten(tmp_path):
+    src = tree(tmp_path)
+    (src / "link").symlink_to(src / "final")
+    rc, r = run(tmp_path, "--slab", "/bare$")
+    assert not any(c["path"].startswith("link") for g in r["groups"] for c in g["slab_candidates"])
+    out = tmp_path / "taken.json"
+    out.write_text("{}")
+    assert vc.main(["--source", str(src), "--out", str(out)]) == 2
