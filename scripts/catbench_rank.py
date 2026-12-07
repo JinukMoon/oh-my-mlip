@@ -16,14 +16,16 @@ decide the ranking) next to the pooled one.
 A model run with D3 on a D3 dataset is stored by catbench as `<version>_D3`; it is ranked
 under its version name (marked d3) so that one model lines up across D3 and non-D3 datasets.
 
-Only complete models (every reaction of the dataset) are ranked for a recommendation: an
-incomplete one is listed with its MAE but is never best or runner-up, since its MAE is over
-an easier or harder subset.
+The compared models: the complete ones (every reaction any model has); if fewer than two
+are complete, the models with the most reactions; if still fewer than two, all models. An
+incomplete model outside that pool is listed with its MAE but is never best or runner-up,
+since its MAE is over an easier or harder subset.
 
-Clear winner (rule version below): the best and runner-up complete models are compared on the
-reactions both have, by a paired bootstrap of the difference in mean absolute error
-(fixed seed). The line recommends the best model only when
-  n_shared >= MIN_REACTIONS  and  P(best has the lower MAE) >= MIN_PROB;
+Clear winner (rule version below): the compared models are ranked on the reactions all of
+them have, and the best is tested against EVERY other compared model by a paired bootstrap
+of the difference in mean absolute error (fixed seed). The line recommends the best model
+only when
+  n_shared >= MIN_REACTIONS  and  min over the others of P(best has the lower MAE) >= MIN_PROB;
 otherwise it says "no clear winner" and why.
 
   python3 scripts/catbench_rank.py --result <campaign>/result [--result <other>/result ...]
